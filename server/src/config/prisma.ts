@@ -15,7 +15,7 @@ export const tenantScopedPrisma = (collegeId: string | null) => {
       $allModels: {
         async $allOperations({ model, operation, args, query }) {
           // Models that are explicitly scoped by collegeId
-          const tenantModels = ['User', 'Classroom', 'Problem', 'Contest'];
+          const tenantModels = ['User', 'Classroom', 'Contest'];
           
           if (tenantModels.includes(model)) {
             const anyArgs = args as any;
@@ -27,21 +27,7 @@ export const tenantScopedPrisma = (collegeId: string | null) => {
             }
             
             if (operation === 'findMany' || operation === 'findFirst' || operation === 'findUnique') {
-              if (model === 'Problem') {
-                 // For problems: allow own problems OR global problems
-                 const currentWhere = anyArgs.where;
-                 if (currentWhere.collegeId === undefined && !currentWhere.OR) {
-                    anyArgs.where = {
-                      ...currentWhere,
-                      OR: [
-                        { collegeId },
-                        { collegeId: null }
-                      ]
-                    };
-                 }
-              } else {
-                 anyArgs.where.collegeId = collegeId;
-              }
+              anyArgs.where.collegeId = collegeId;
             } else if (operation === 'create' || operation === 'createMany') {
               // Auto-inject collegeId on create
               if (anyArgs.data) {

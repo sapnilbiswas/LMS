@@ -83,12 +83,31 @@ export function AdminProblemBank() {
                     </span>
                   </td>
                   <td className="px-6 py-4">
-                    <span className="inline-flex items-center px-2 py-1 rounded font-label-caps text-[10px] bg-primary-container/20 text-primary">
-                      PUBLISHED
+                    <span className={`inline-flex items-center px-2 py-1 rounded font-label-caps text-[10px] ${
+                      prob.visibility === 'PUBLIC' ? 'bg-primary-container/20 text-primary' :
+                      prob.visibility === 'DRAFT' ? 'bg-surface-variant text-on-surface-variant' :
+                      'bg-secondary-container/20 text-secondary'
+                    }`}>
+                      {prob.visibility || 'DRAFT'}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                      {prob.visibility !== 'PUBLIC' && (
+                        <button 
+                          onClick={async () => {
+                            try {
+                              await api.post(`/admin/problems/${prob.id}/publish`, {});
+                              fetchProblems();
+                            } catch (e) {
+                              alert('Failed to publish problem');
+                            }
+                          }}
+                          className="text-primary font-label-caps text-xs hover:underline mr-2"
+                        >
+                          Publish
+                        </button>
+                      )}
                       <Link to={`/admin/problems/${prob.id}`} className="text-on-surface-variant hover:text-primary transition-colors">
                         <Edit size={18} />
                       </Link>

@@ -1,162 +1,120 @@
-generator client { 
-  provider = "prisma-client-js" 
-}
-datasource db { 
-  provider = "postgresql"
-  url = env("DATABASE_URL") 
+generator client {
+  provider = "prisma-client-js"
 }
 
-enum Role { 
-  SUPER_ADMIN 
-  ADMIN 
-  USER 
-}
-enum CollegeStatus { 
-  ACTIVE 
-  SUSPENDED 
-}
-enum Difficulty { 
-  EASY 
-  MEDIUM 
-  HARD 
-}
-enum ProblemVisibility { 
-  DRAFT 
-  READY 
-  CONTEST_ONLY 
-  PUBLIC 
-  ARCHIVED 
-}
-enum SubmissionContext { 
-  CONTEST 
-  PRACTICE 
-}
-enum Verdict { 
-  PENDING 
-  JUDGING 
-  AC 
-  WA 
-  TLE 
-  MLE 
-  RE 
-  CE 
-  SE // SE = system error
-} 
-enum ScoringMode { 
-  ICPC 
-  POINTS 
-}
-enum ProctorEventType { 
-  TAB_BLUR 
-  FULLSCREEN_EXIT 
-  COPY 
-  PASTE 
-  DEVTOOLS 
-  WINDOW_RESIZE 
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model College {
-  id String @id @default(cuid())
-  name String
-  slug String @unique          // student signup code
-  status CollegeStatus @default(ACTIVE)
-  createdAt DateTime @default(now())
-  users User[]
+  id         String        @id @default(cuid())
+  name       String
+  slug       String        @unique
+  status     CollegeStatus @default(ACTIVE)
+  createdAt  DateTime      @default(now())
   classrooms Classroom[]
-  contests Contest[]
-  problems Problem[]
+  contests   Contest[]
+  problems   Problem[]
+  users      User[]
 }
 
 model User {
-  id String @id @default(cuid())
-  email String @unique
-  passwordHash String
-  name String
-  role Role @default(USER)
-  collegeId String?            // NULL only for SUPER_ADMIN
-  createdAt DateTime @default(now())
-  college College? @relation(fields: [collegeId], references: [id])
-  submissions Submission[]
+  id               String                @id @default(cuid())
+  email            String                @unique
+  passwordHash     String
+  name             String
+  role             Role                  @default(USER)
+  collegeId        String?
+  createdAt        DateTime              @default(now())
   classroomMembers ClassroomMember[]
-  registrations ContestRegistration[]
-  proctorEvents ProctorEvent[]
+  registrations    ContestRegistration[]
+  proctorEvents    ProctorEvent[]
+  submissions      Submission[]
+  college          College?              @relation(fields: [collegeId], references: [id])
+
   @@index([collegeId])
 }
 
 model Classroom {
-  id String @id @default(cuid())
-  collegeId String             // tenant owner
-  name String
-  inviteCode String @unique
+  id          String            @id @default(cuid())
+  collegeId   String
+  name        String
+  inviteCode  String            @unique
   createdById String
-  createdAt DateTime @default(now())
-  college College @relation(fields: [collegeId], references: [id], onDelete: Cascade)
-  members ClassroomMember[]
-  contests Contest[]
+  createdAt   DateTime          @default(now())
+  college     College           @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  members     ClassroomMember[]
+  contests    Contest[]
+
   @@index([collegeId])
 }
 
 model ClassroomMember {
   classroomId String
-  userId String
-  joinedAt DateTime @default(now())
-  classroom Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String
+  joinedAt    DateTime  @default(now())
+  classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@id([classroomId, userId])
 }
 
 model Problem {
-  id String @id @default(cuid())
-  collegeId String?                 // NULL = global problem (Super Admin), usable by all colleges
-  title String
-  slug String @unique
-  statementMd String
-  difficulty Difficulty
-  tags String[]
-  visibility ProblemVisibility @default(DRAFT)
-  cpuTimeLimit Int @default(2)      // seconds
-  memoryLimit Int @default(256000)  // KB
-  editorialMd String?               // exposed only when PUBLIC
-  lockedUntil DateTime?             // if PUBLIC but live in a contest, hide from practice until this
-  publishedAt DateTime?
-  createdById String
-  createdAt DateTime @default(now())
-  college College? @relation(fields: [collegeId], references: [id])
-  testcases Testcase[]
+  id              String            @id @default(cuid())
+  collegeId       String?
+  title           String
+  slug            String            @unique
+  statementMd     String
+  difficulty      Difficulty
+  tags            String[]
+  visibility      ProblemVisibility @default(DRAFT)
+  cpuTimeLimit    Int               @default(2)
+  memoryLimit     Int               @default(256000)
+  editorialMd     String?
+  lockedUntil     DateTime?
+  publishedAt     DateTime?
+  createdById     String
+  createdAt       DateTime          @default(now())
   contestProblems ContestProblem[]
-  submissions Submission[]
+  college         College?          @relation(fields: [collegeId], references: [id])
+  submissions     Submission[]
+  testcases       Testcase[]
+
   @@index([collegeId])
 }
 
 model Testcase {
-  id String @id @default(cuid())
+  id        String  @id @default(cuid())
   problemId String
-  inputKey String   // S3 key (blob never in DB)
-  outputKey String  // S3 key
-  isSample Boolean @default(false)
-  ordering Int
-  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  inputKey  String
+  outputKey String
+  isSample  Boolean @default(false)
+  ordering  Int
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
   @@index([problemId])
 }
 
 model Contest {
-  id String @id @default(cuid())
-  collegeId String                  // tenant owner
-  title String
-  description String?
-  startTime DateTime
-  endTime DateTime
-  scoringMode ScoringMode @default(ICPC)
-  isPublic Boolean @default(false)  // open to all students of THIS college vs classroom-scoped
-  classroomId String?
-  createdById String
-  createdAt DateTime @default(now())
-  college College @relation(fields: [collegeId], references: [id], onDelete: Cascade)
-  classroom Classroom? @relation(fields: [classroomId], references: [id])
+  id              String                @id @default(cuid())
+  collegeId       String
+  title           String
+  description     String?
+  startTime       DateTime
+  endTime         DateTime
+  scoringMode     ScoringMode           @default(ICPC)
+  isPublic        Boolean               @default(false)
+  classroomId     String?
+  createdById     String
+  createdAt       DateTime              @default(now())
+  classroom       Classroom?            @relation(fields: [classroomId], references: [id])
+  college         College               @relation(fields: [collegeId], references: [id], onDelete: Cascade)
   contestProblems ContestProblem[]
-  registrations ContestRegistration[]
-  submissions Submission[]
-  snapshots LeaderboardSnapshot[]
+  registrations   ContestRegistration[]
+  snapshots       LeaderboardSnapshot[]
+  submissions     Submission[]
+
   @@index([collegeId])
   @@index([startTime, endTime])
 }
@@ -164,64 +122,125 @@ model Contest {
 model ContestProblem {
   contestId String
   problemId String
-  label String       // "A","B","C"
-  points Int @default(100)
-  ordering Int
-  contest Contest @relation(fields: [contestId], references: [id], onDelete: Cascade)
-  problem Problem @relation(fields: [problemId], references: [id], onDelete: Restrict)
+  label     String
+  points    Int     @default(100)
+  ordering  Int
+  contest   Contest @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  problem   Problem @relation(fields: [problemId], references: [id])
+
   @@id([contestId, problemId])
   @@index([contestId])
 }
 
 model ContestRegistration {
-  contestId String
-  userId String
+  contestId    String
+  userId       String
   registeredAt DateTime @default(now())
-  contest Contest @relation(fields: [contestId], references: [id], onDelete: Cascade)
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contest      Contest  @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@id([contestId, userId])
 }
 
 model Submission {
-  id String @id @default(cuid())
-  userId String
-  problemId String
-  contestId String?          // NULL => practice (unrated)
-  context SubmissionContext
-  language String
+  id           String            @id @default(cuid())
+  userId       String
+  problemId    String
+  contestId    String?
+  context      SubmissionContext
+  language     String
   judge0LangId Int
-  codeKey String             // S3 key for source
-  verdict Verdict @default(PENDING)
-  runtimeMs Int?
-  memoryKb Int?
-  passedCount Int?
-  totalCount Int?
-  createdAt DateTime @default(now())
-  judgedAt DateTime?
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  problem Problem @relation(fields: [problemId], references: [id], onDelete: Restrict)
-  contest Contest? @relation(fields: [contestId], references: [id], onDelete: SetNull)
+  codeKey      String
+  verdict      Verdict           @default(PENDING)
+  runtimeMs    Int?
+  memoryKb     Int?
+  passedCount  Int?
+  totalCount   Int?
+  createdAt    DateTime          @default(now())
+  judgedAt     DateTime?
+  contest      Contest?          @relation(fields: [contestId], references: [id])
+  problem      Problem           @relation(fields: [problemId], references: [id])
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([contestId, userId])
   @@index([problemId])
   @@index([userId, createdAt])
 }
 
 model LeaderboardSnapshot {
-  id String @id @default(cuid())
+  id        String   @id @default(cuid())
   contestId String
-  takenAt DateTime @default(now())
-  ranking Json
-  contest Contest @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  takenAt   DateTime @default(now())
+  ranking   Json
+  contest   Contest  @relation(fields: [contestId], references: [id], onDelete: Cascade)
+
   @@index([contestId, takenAt])
 }
 
 model ProctorEvent {
-  id String @id @default(cuid())
+  id        String           @id @default(cuid())
   contestId String
-  userId String
-  type ProctorEventType
-  meta Json?
-  createdAt DateTime @default(now())
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  type      ProctorEventType
+  meta      Json?
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([contestId, userId])
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  USER
+}
+
+enum CollegeStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum ProblemVisibility {
+  DRAFT
+  READY
+  CONTEST_ONLY
+  PUBLIC
+  ARCHIVED
+}
+
+enum SubmissionContext {
+  CONTEST
+  PRACTICE
+}
+
+enum Verdict {
+  PENDING
+  JUDGING
+  AC
+  WA
+  TLE
+  MLE
+  RE
+  CE
+  SE
+}
+
+enum ScoringMode {
+  ICPC
+  POINTS
+}
+
+enum ProctorEventType {
+  TAB_BLUR
+  FULLSCREEN_EXIT
+  COPY
+  PASTE
+  DEVTOOLS
+  WINDOW_RESIZE
 }

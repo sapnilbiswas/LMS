@@ -18,7 +18,7 @@ export class AdminProblemController {
       const problem = await ProblemService.createProblem(
         req.prisma,
         req.user!.id,
-        req.collegeId ?? null,
+        null, // Always create global problems
         data
       );
       res.status(201).json(toProblemDto(problem));
