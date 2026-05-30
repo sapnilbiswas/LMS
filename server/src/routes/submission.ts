@@ -10,6 +10,7 @@ router.use(requireAuth);
 router.use(withTenant);
 
 router.post('/', submissionRateLimiter, SubmissionController.submit);
+router.post('/run', submissionRateLimiter, SubmissionController.runCode);
 router.get('/', SubmissionController.listMySubmissions);
 
 export default router;

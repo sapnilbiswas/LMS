@@ -3,16 +3,82 @@ import { prisma } from '../config/prisma';
 
 export class LeaderboardService {
   /**
-   * Updates the user's score in Redis for a specific contest.
-   * Uses Redis Sorted Sets (ZADD). 
-   * In a real ICPC scenario, score is derived from solved count + penalty time.
-   * For this simple implementation, we just use raw points (e.g. from the problem).
+   * Recalculates and updates the user's score in Redis for a specific contest.
+   * Handles both POINTS and ICPC scoring models.
    */
-  static async updateScore(contestId: string, userId: string, points: number) {
+  static async recalculateUserScore(contestId: string, userId: string) {
+    const contest = await prisma.contest.findUnique({
+      where: { id: contestId },
+      include: { contestProblems: true }
+    });
+
+    if (!contest) return;
+
+    const submissions = await prisma.submission.findMany({
+      where: { contestId, userId },
+      orderBy: { createdAt: 'asc' }
+    });
+
+    let finalScore = 0;
+
+    if (contest.scoringMode === 'POINTS') {
+      const solvedProblems = new Set<string>();
+      
+      for (const sub of submissions) {
+        if (sub.verdict === 'AC' && !solvedProblems.has(sub.problemId)) {
+          solvedProblems.add(sub.problemId);
+          const cp = contest.contestProblems.find(p => p.problemId === sub.problemId);
+          if (cp) {
+            finalScore += cp.points;
+          }
+        }
+      }
+    } else if (contest.scoringMode === 'ICPC') {
+      let solvedCount = 0;
+      let totalPenalty = 0;
+
+      // Group submissions by problem
+      const problemSubmissions = new Map<string, typeof submissions>();
+      for (const sub of submissions) {
+        if (!problemSubmissions.has(sub.problemId)) {
+          problemSubmissions.set(sub.problemId, []);
+        }
+        problemSubmissions.get(sub.problemId)!.push(sub);
+      }
+
+      for (const subs of problemSubmissions.values()) {
+        let wrongAttempts = 0;
+        let solved = false;
+        let solveTimeMs = 0;
+
+        for (const sub of subs) {
+          if (sub.verdict === 'AC') {
+            solved = true;
+            // Use judgedAt if available, otherwise createdAt
+            const timestamp = sub.judgedAt ? sub.judgedAt.getTime() : sub.createdAt.getTime();
+            solveTimeMs = timestamp - contest.startTime.getTime();
+            break;
+          } else if (['WA', 'TLE', 'MLE', 'RE', 'CE'].includes(sub.verdict)) {
+            wrongAttempts++;
+          }
+        }
+
+        if (solved) {
+          solvedCount++;
+          // penalty in minutes
+          const timePenalty = Math.max(0, Math.floor(solveTimeMs / 60000)); 
+          const wrongPenalty = wrongAttempts * 20; // 20 mins per wrong attempt
+          totalPenalty += (timePenalty + wrongPenalty);
+        }
+      }
+
+      // Encode score for Redis Sorted Set: Solved Count * 100,000 - Penalty
+      // This ensures higher solved count always wins, and lower penalty wins ties.
+      finalScore = (solvedCount * 100000) - totalPenalty;
+    }
+
     const key = `leaderboard:${contestId}`;
-    
-    // Increment the user's score in the sorted set
-    await redisConnection.zincrby(key, points, userId);
+    await redisConnection.zadd(key, finalScore, userId);
   }
 
   /**

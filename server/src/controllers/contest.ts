@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
 import { ContestService } from '../services/contest';
+import { getS3Text } from '../config/s3';
 
 export class ContestController {
   static async register(req: Request, res: Response) {
@@ -80,6 +81,30 @@ export class ContestController {
 
       if (!contest) {
         return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Contest not found' } });
+      }
+
+      // Enrich sample testcases with actual input/output content (max 3 per problem)
+      for (const cp of contest.contestProblems) {
+        let samples = cp.problem.testcases.filter((tc: any) => tc.isSample).slice(0, 3);
+        if (samples.length === 0) {
+          samples = cp.problem.testcases.slice(0, 3);
+        }
+
+        cp.problem.testcases = (
+          await Promise.all(
+            samples.map(async (tc: any) => {
+              try {
+                const [input, expectedOutput] = await Promise.all([
+                  getS3Text(tc.inputKey),
+                  getS3Text(tc.outputKey)
+                ]);
+                return { ...tc, input, expectedOutput };
+              } catch {
+                return null;
+              }
+            })
+          )
+        ).filter(Boolean);
       }
 
       // If private, ensure user is registered or in classroom

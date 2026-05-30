@@ -1,6 +1,42 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
 import { SubmissionService } from '../services/submission';
+import { Judge0Service } from '../services/judge0';
+import { getS3Text } from '../config/s3';
+
+const RUN_TESTCASE_LIMIT = 3;
+
+function normalizeOutput(output: string | null | undefined): string {
+  if (!output) return '';
+  return output.replace(/\r\n/g, '\n').trim();
+}
+
+function evaluateRunResult(result: any, ctx: { input: string; expectedOutput: string | null; isCustom: boolean }) {
+  let status = result.status;
+  let passed = status?.id === 3;
+
+  if (!ctx.isCustom && ctx.expectedOutput != null && passed) {
+    const actual = normalizeOutput(result.stdout);
+    const expected = normalizeOutput(ctx.expectedOutput);
+    if (actual !== expected) {
+      status = { id: 4, description: 'Wrong Answer' };
+      passed = false;
+    }
+  }
+
+  return {
+    status,
+    passed,
+    time: result.time,
+    memory: result.memory,
+    stdout: result.stdout,
+    stderr: result.stderr,
+    compile_output: result.compile_output,
+    input: ctx.input,
+    expectedOutput: ctx.expectedOutput,
+    isCustom: ctx.isCustom
+  };
+}
 
 export class SubmissionController {
   static async submit(req: Request, res: Response) {
@@ -113,6 +149,105 @@ export class SubmissionController {
 
       res.json(submissions);
     } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async runCode(req: Request, res: Response) {
+    try {
+      const schema = z.object({
+        problemId: z.string().min(1),
+        language: z.string().min(1),
+        judge0LangId: z.number().int().positive(),
+        code: z.string().min(1).max(50000), // Max 50KB code length
+        customInput: z.string().optional()
+      });
+      const data = schema.parse(req.body);
+      
+      const prisma = req.prisma;
+      const problem = await prisma.problem.findUnique({
+        where: { id: data.problemId }
+      });
+
+      if (!problem) {
+        return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Problem not found' } });
+      }
+
+      let judge0Payloads: any[] = [];
+      let testcaseContext: { isCustom: boolean; input: string; expectedOutput: string | null }[] = [];
+
+      // If user provided custom input
+      if (data.customInput !== undefined && data.customInput !== null) {
+        judge0Payloads.push({
+          source_code: data.code,
+          language_id: data.judge0LangId,
+          stdin: data.customInput,
+          cpu_time_limit: problem.cpuTimeLimit || 2.0,
+          memory_limit: problem.memoryLimit || 256000
+        });
+        testcaseContext.push({
+          isCustom: true,
+          input: data.customInput,
+          expectedOutput: null
+        });
+      } else {
+        let testcasesToRun = await prisma.testcase.findMany({
+          where: { problemId: data.problemId, isSample: true },
+          orderBy: { ordering: 'asc' },
+          take: RUN_TESTCASE_LIMIT
+        });
+
+        if (testcasesToRun.length === 0) {
+          testcasesToRun = await prisma.testcase.findMany({
+            where: { problemId: data.problemId },
+            orderBy: { ordering: 'asc' },
+            take: RUN_TESTCASE_LIMIT
+          });
+        }
+
+        for (const tc of testcasesToRun) {
+          try {
+            const [inputStr, outputStr] = await Promise.all([
+              getS3Text(tc.inputKey),
+              getS3Text(tc.outputKey)
+            ]);
+
+            judge0Payloads.push({
+              source_code: data.code,
+              language_id: data.judge0LangId,
+              stdin: inputStr,
+              expected_output: outputStr,
+              cpu_time_limit: problem.cpuTimeLimit || 2.0,
+              memory_limit: problem.memoryLimit || 256000
+            });
+
+            testcaseContext.push({
+              isCustom: false,
+              input: inputStr,
+              expectedOutput: outputStr
+            });
+          } catch (err) {
+            console.error('Failed to load testcase from storage', tc.id, err);
+          }
+        }
+      }
+
+      if (judge0Payloads.length === 0) {
+        return res.status(400).json({
+          error: { code: 'NO_TESTCASES', message: 'No testcases available to run against for this problem.' }
+        });
+      }
+
+      const results = await Judge0Service.runSynchronousBatch(judge0Payloads);
+      const formattedResults = results.map((r, i) => evaluateRunResult(r, testcaseContext[i]));
+
+      res.json({ results: formattedResults });
+
+    } catch (err: any) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
+      }
+      console.error(err);
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
   }

@@ -130,8 +130,8 @@ export function StudentLayout() {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 h-screen overflow-hidden flex flex-col">
-        <div className="flex-1 overflow-y-auto">
+      <main className="flex-1 h-screen overflow-hidden flex flex-col min-h-0">
+        <div className="flex-1 overflow-hidden min-h-0">
           <Outlet />
         </div>
       </main>

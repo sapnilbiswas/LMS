@@ -1,20 +1,11 @@
 import { Worker } from 'bullmq';
 import { redisConnection } from '../config/queue';
 import { prisma } from '../config/prisma';
-import { s3, getBucketName } from '../config/s3';
-import { GetObjectCommand } from '@aws-sdk/client-s3';
+import { getS3Text } from '../config/s3';
 import { Judge0Service } from '../services/judge0';
 import { io } from '../server-student';
 import { logger } from '../utils/logger';
 import { Verdict } from '@prisma/client';
-
-const getS3Text = async (key: string): Promise<string> => {
-  const response = await s3.send(new GetObjectCommand({
-    Bucket: getBucketName(),
-    Key: key
-  }));
-  return response.Body ? response.Body.transformToString() : '';
-};
 
 // Map Judge0 status IDs to our enum
 const mapJudge0Status = (statusId: number): Verdict => {
@@ -117,20 +108,10 @@ export const judgeWorker = new Worker('judge', async (job) => {
       }
     });
 
-    // Update Leaderboard if in CONTEST and AC
-    if (updatedSubmission.context === 'CONTEST' && updatedSubmission.contestId && finalStatus === 'AC') {
-      const cp = await prisma.contestProblem.findUnique({
-        where: {
-          contestId_problemId: {
-            contestId: updatedSubmission.contestId,
-            problemId: updatedSubmission.problemId
-          }
-        }
-      });
-      if (cp) {
-        const { LeaderboardService } = require('../services/leaderboard');
-        await LeaderboardService.updateScore(updatedSubmission.contestId, updatedSubmission.userId, cp.points);
-      }
+    // Update Leaderboard if in CONTEST
+    if (updatedSubmission.context === 'CONTEST' && updatedSubmission.contestId) {
+      const { LeaderboardService } = require('../services/leaderboard');
+      await LeaderboardService.recalculateUserScore(updatedSubmission.contestId, updatedSubmission.userId);
     }
 
     // 8. Emit WS event to user

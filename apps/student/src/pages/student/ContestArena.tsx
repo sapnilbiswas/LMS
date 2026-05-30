@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../../api/axios';
 import { 
   ArrowLeft, Clock, ShieldAlert, Play, Send, 
   Code2, Terminal, Cpu, CheckCircle2, XCircle, 
-  Loader2, Sparkles, List
+  Loader2, Sparkles, List, AlertCircle
 } from 'lucide-react';
 import Editor from '@monaco-editor/react';
 
@@ -23,6 +23,18 @@ const LANGUAGE_TEMPLATES: Record<string, { id: number; template: string }> = {
   }
 };
 
+function isCasePassed(result: any) {
+  return result?.passed === true || result?.status?.id === 3;
+}
+
+function getRunVerdictSummary(results: any[]) {
+  if (results.every(isCasePassed)) return { label: 'Accepted', className: 'text-green-500' };
+  if (results.some((r) => r.status?.id === 6)) return { label: 'Compile Error', className: 'text-red-500' };
+  if (results.some((r) => r.status?.id === 5)) return { label: 'Time Limit Exceeded', className: 'text-red-500' };
+  if (results.some((r) => r.status?.id >= 7 && r.status?.id <= 12)) return { label: 'Runtime Error', className: 'text-red-500' };
+  return { label: 'Wrong Answer', className: 'text-red-500' };
+}
+
 export function ContestArena() {
   const { id } = useParams();
   const [contest, setContest] = useState<any>(null);
@@ -35,6 +47,25 @@ export function ContestArena() {
   const [isRunning, setIsRunning] = useState(false);
   const [verdict, setVerdict] = useState<any>(null);
   const [recentSubmissions, setRecentSubmissions] = useState<any[]>([]);
+
+  const [isCompiling, setIsCompiling] = useState(false);
+  const [runResults, setRunResults] = useState<any[] | null>(null);
+  const [isRunPanelOpen, setIsRunPanelOpen] = useState(false);
+
+  const [activeRunTab, setActiveRunTab] = useState<'testcase' | 'result'>('result');
+  const [activeTestCaseIndex, setActiveTestCaseIndex] = useState(0);
+  const editorContainerRef = useRef<HTMLDivElement>(null);
+  const [editorHeight, setEditorHeight] = useState(400);
+
+  useEffect(() => {
+    const el = editorContainerRef.current;
+    if (!el) return;
+    const updateHeight = () => setEditorHeight(el.clientHeight);
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isRunPanelOpen, selectedProblemIndex]);
 
   useEffect(() => {
     fetchContest();
@@ -69,7 +100,35 @@ export function ContestArena() {
     }
   };
 
-  const handleSubmit = async (isSubmitOnly: boolean = true) => {
+  const handleRun = async () => {
+    if (!contest) return;
+    const currentProblem = contest.contestProblems[selectedProblemIndex].problem;
+    
+    setIsCompiling(true);
+    setRunResults(null);
+    setIsRunPanelOpen(true);
+
+    const payload = {
+      problemId: currentProblem.id,
+      language: selectedLang.toUpperCase(),
+      judge0LangId: LANGUAGE_TEMPLATES[selectedLang].id,
+      code
+    };
+
+    try {
+      const { data } = await api.post('/submissions/run', payload);
+      setRunResults(data.results);
+      setActiveRunTab('result');
+      setActiveTestCaseIndex(0);
+    } catch (err: any) {
+      alert(err.response?.data?.error?.message || 'Failed to run code');
+      setIsRunPanelOpen(false);
+    } finally {
+      setIsCompiling(false);
+    }
+  };
+
+  const handleSubmit = async () => {
     if (!contest) return;
     const currentProblem = contest.contestProblems[selectedProblemIndex].problem;
     
@@ -158,15 +217,15 @@ export function ContestArena() {
               <option value="java">Java (OpenJDK 13)</option>
             </select>
             <button 
-              onClick={() => handleSubmit(false)}
-              disabled={isRunning}
+              onClick={handleRun}
+              disabled={isRunning || isCompiling}
               className="px-4 py-2 bg-[#1e293b] border border-[#334155] rounded-xl font-label-caps flex items-center gap-2 hover:bg-[#2d3748] transition-colors disabled:opacity-50"
             >
-              {isRunning ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />} Run
+              {isCompiling ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />} Run
             </button>
             <button 
-              onClick={() => handleSubmit(true)}
-              disabled={isRunning}
+              onClick={handleSubmit}
+              disabled={isRunning || isCompiling}
               className="px-4 py-2 bg-primary text-white rounded-xl font-label-caps flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
             >
               {isRunning ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Submit
@@ -175,7 +234,7 @@ export function ContestArena() {
         </div>
       </header>
 
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden min-h-0">
         {/* Left pane: Problem Selector & Description */}
         <div className="w-[45%] border-r border-[#2d3748] flex flex-col bg-[#0b0f19] overflow-hidden text-white">
           
@@ -232,14 +291,14 @@ export function ContestArena() {
                           <div className="grid grid-cols-2 gap-4">
                             <div>
                               <span className="text-gray-500 block mb-1 text-[10px]">INPUT</span>
-                              <pre className="bg-[#1f2937] p-2.5 rounded-lg text-gray-200 overflow-x-auto">
-                                {tc.inputKey || '3\n'}
+                              <pre className="bg-[#1f2937] p-2.5 rounded-lg text-gray-200 overflow-x-auto whitespace-pre-wrap">
+                                {tc.input || '—'}
                               </pre>
                             </div>
                             <div>
                               <span className="text-gray-500 block mb-1 text-[10px]">EXPECTED OUTPUT</span>
-                              <pre className="bg-[#1f2937] p-2.5 rounded-lg text-green-400 overflow-x-auto">
-                                {tc.outputKey || '6\n'}
+                              <pre className="bg-[#1f2937] p-2.5 rounded-lg text-green-400 overflow-x-auto whitespace-pre-wrap">
+                                {tc.expectedOutput || '—'}
                               </pre>
                             </div>
                           </div>
@@ -283,7 +342,7 @@ export function ContestArena() {
         </div>
 
         {/* Right pane: Monaco Editor */}
-        <div className="w-[55%] flex flex-col bg-[#0f1424] relative text-white">
+        <div className="w-[55%] flex flex-col bg-[#0f1424] relative text-white min-h-0 overflow-hidden">
           
           {verdict && (
             <div className="absolute inset-0 bg-[#070b16]/95 z-30 flex flex-col items-center justify-center p-8 transition-all animate-in fade-in zoom-in duration-200">
@@ -356,23 +415,155 @@ export function ContestArena() {
             <span>UTF-8</span>
           </div>
 
-          <div className="flex-1 w-full relative">
-            <Editor
-              height="100%"
-              theme="vs-dark"
-              language={selectedLang === 'cpp' ? 'cpp' : selectedLang}
-              value={code}
-              onChange={(val) => setCode(val || '')}
-              options={{
-                minimap: { enabled: false },
-                fontSize: 14,
-                fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
-                scrollBeyondLastLine: false,
-                smoothScrolling: true,
-                padding: { top: 24, bottom: 24 },
-                wordWrap: 'on'
-              }}
-            />
+          <div className="flex-1 w-full relative flex flex-col min-h-0 overflow-hidden">
+            <div ref={editorContainerRef} className="flex-1 min-h-0 relative">
+              <Editor
+                height={editorHeight}
+                theme="vs-dark"
+                language={selectedLang === 'cpp' ? 'cpp' : selectedLang}
+                value={code}
+                onChange={(val) => setCode(val || '')}
+                options={{
+                  minimap: { enabled: false },
+                  fontSize: 14,
+                  fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+                  scrollBeyondLastLine: false,
+                  smoothScrolling: true,
+                  padding: { top: 24, bottom: 24 },
+                  wordWrap: 'on'
+                }}
+              />
+            </div>
+            
+            {/* Run Panel */}
+            {isRunPanelOpen && (
+              <div className="h-80 shrink-0 bg-[#1e1e1e] border-t-2 border-primary-container/40 flex flex-col relative z-10 font-sans shadow-[0_-8px_30px_rgba(0,0,0,0.5)]">
+                
+                {/* Header Tabs */}
+                <div className="flex items-center gap-1 px-4 pt-2 border-b border-[#333] bg-[#1e1e1e] text-sm">
+                  <button 
+                    onClick={() => setActiveRunTab('testcase')}
+                    className={`px-4 py-2 flex items-center gap-2 border-b-2 transition-colors ${activeRunTab === 'testcase' ? 'border-primary-container text-white font-medium' : 'border-transparent text-gray-400 hover:text-gray-200'}`}
+                  >
+                    <CheckCircle2 size={16} /> Testcase
+                  </button>
+                  <button 
+                    onClick={() => setActiveRunTab('result')}
+                    className={`px-4 py-2 flex items-center gap-2 border-b-2 transition-colors ${activeRunTab === 'result' ? 'border-primary-container text-white font-medium' : 'border-transparent text-gray-400 hover:text-gray-200'}`}
+                  >
+                    <Terminal size={16} /> Test Result
+                  </button>
+                  <div className="flex-1" />
+                  <button onClick={() => setIsRunPanelOpen(false)} className="text-gray-400 hover:text-white pb-2">
+                    <XCircle size={18} />
+                  </button>
+                </div>
+
+                {/* Content Area */}
+                <div className="flex-1 overflow-y-auto p-4 scrollbar-thin bg-[#1e1e1e]">
+                  {isCompiling ? (
+                    <div className="h-full flex flex-col items-center justify-center text-gray-400">
+                      <Loader2 className="animate-spin mb-2" size={24} />
+                      <span className="text-sm">Judging on testcases...</span>
+                    </div>
+                  ) : activeRunTab === 'testcase' ? (
+                    <div className="text-sm text-gray-400">
+                      {/* Interactive Testcase editor could go here. For now, show sample text. */}
+                      Select the <span className="font-bold text-white">Test Result</span> tab to view the evaluation of your recent run.
+                    </div>
+                  ) : activeRunTab === 'result' && runResults ? (
+                    <div className="flex flex-col h-full">
+                      {(() => {
+                        const summary = getRunVerdictSummary(runResults);
+                        const activeResult = runResults[activeTestCaseIndex];
+                        const activePassed = isCasePassed(activeResult);
+                        return (
+                          <>
+                      <div className="flex items-center gap-4 mb-4">
+                        <h2 className={`text-2xl font-semibold ${summary.className}`}>
+                          {summary.label}
+                        </h2>
+                        <span className="text-gray-400 text-sm mt-1">
+                          {runResults.filter(isCasePassed).length}/{runResults.length} testcases passed
+                        </span>
+                        <span className="text-gray-400 text-sm mt-1">
+                          Runtime: {runResults.length > 0 ? (Math.max(...runResults.map((r: any) => parseFloat(r.time || '0'))) * 1000).toFixed(0) : 0} ms
+                        </span>
+                      </div>
+
+                      <div className="flex gap-2 mb-4 overflow-x-auto pb-1">
+                        {runResults.map((res: any, idx: number) => (
+                          <button
+                            key={idx}
+                            onClick={() => setActiveTestCaseIndex(idx)}
+                            className={`px-4 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors ${
+                              activeTestCaseIndex === idx ? 'bg-[#333] text-white' : 'bg-[#1e1e1e] text-gray-400 hover:bg-[#2a2a2a]'
+                            }`}
+                          >
+                            {isCasePassed(res) ? (
+                              <CheckCircle2 size={14} className="text-green-500" />
+                            ) : (
+                              <XCircle size={14} className="text-red-500" />
+                            )}
+                            Case {idx + 1}
+                          </button>
+                        ))}
+                      </div>
+
+                      {activeResult && (
+                        <div className="space-y-4">
+                          {!activePassed && activeResult.status?.description && (
+                            <div className="flex items-center gap-2 text-red-400 text-sm font-medium">
+                              <AlertCircle size={16} />
+                              {activeResult.status.description}
+                            </div>
+                          )}
+
+                          {activeResult.compile_output && (
+                            <div>
+                              <span className="text-xs text-gray-500 mb-1 block">Compiler Output</span>
+                              <pre className="bg-[#2a2a2a] p-3 rounded-lg text-red-400 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                                {activeResult.compile_output}
+                              </pre>
+                            </div>
+                          )}
+
+                          <div>
+                            <span className="text-xs text-gray-500 mb-1 block">Input</span>
+                            <pre className="bg-[#2a2a2a] p-3 rounded-lg text-gray-200 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                              {activeResult.input}
+                            </pre>
+                          </div>
+                          <div>
+                            <span className="text-xs text-gray-500 mb-1 block">Output</span>
+                            <pre className={`bg-[#2a2a2a] p-3 rounded-lg text-sm font-mono overflow-x-auto whitespace-pre-wrap ${
+                              activePassed ? 'text-green-400' : 'text-red-400'
+                            }`}>
+                              {activeResult.stdout?.trim() || '(no output)'}
+                            </pre>
+                          </div>
+                          {!activeResult.isCustom && (
+                            <div>
+                              <span className="text-xs text-gray-500 mb-1 block">Expected</span>
+                              <pre className="bg-[#2a2a2a] p-3 rounded-lg text-green-400 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                                {activeResult.expectedOutput}
+                              </pre>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                          </>
+                        );
+                      })()}
+                    </div>
+                  ) : (
+                    <div className="h-full flex items-center justify-center text-gray-500 text-sm">
+                      Run your code to see results here.
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

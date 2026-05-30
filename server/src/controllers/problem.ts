@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { Difficulty } from '@prisma/client';
+import { getS3Text } from '../config/s3';
 
 export class ProblemController {
   static async listProblems(req: Request, res: Response) {
@@ -115,7 +116,37 @@ export class ProblemController {
         return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Problem not found or not available for practice.' } });
       }
 
-      res.json(problem);
+      let sampleTestcases = await req.prisma.testcase.findMany({
+        where: { problemId: problem.id, isSample: true },
+        orderBy: { ordering: 'asc' },
+        take: 3
+      });
+
+      if (sampleTestcases.length === 0) {
+        sampleTestcases = await req.prisma.testcase.findMany({
+          where: { problemId: problem.id },
+          orderBy: { ordering: 'asc' },
+          take: 3
+        });
+      }
+
+      const testcases = (
+        await Promise.all(
+          sampleTestcases.map(async (tc) => {
+            try {
+              const [input, expectedOutput] = await Promise.all([
+                getS3Text(tc.inputKey),
+                getS3Text(tc.outputKey)
+              ]);
+              return { id: tc.id, ordering: tc.ordering, isSample: tc.isSample, input, expectedOutput };
+            } catch {
+              return null;
+            }
+          })
+        )
+      ).filter(Boolean);
+
+      res.json({ ...problem, testcases });
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
