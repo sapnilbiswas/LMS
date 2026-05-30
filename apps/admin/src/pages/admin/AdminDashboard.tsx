@@ -67,12 +67,11 @@ export function AdminDashboard() {
         </header>
 
         {/* Dynamic Metric counters */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             { label: 'Enrolled Students', value: stats.activeStudents, icon: Users, color: 'text-blue-400', bg: 'bg-blue-500/10 border-blue-500/20' },
             { label: 'Bank Problems', value: stats.totalProblems, icon: BookOpen, color: 'text-green-400', bg: 'bg-green-500/10 border-green-500/20' },
             { label: 'Institution Contests', value: stats.upcomingContests, icon: Trophy, color: 'text-yellow-500', bg: 'bg-yellow-500/10 border-yellow-500/20' },
-            { label: 'Active Classrooms', value: stats.activeClassrooms, icon: GraduationCap, color: 'text-purple-400', bg: 'bg-purple-500/10 border-purple-500/20' },
           ].map((stat, i) => (
             <div key={i} className={`bg-[#111827]/80 backdrop-blur-md border p-6 rounded-2xl flex items-center gap-4 ${stat.bg}`}>
               <div className={`p-4 rounded-xl bg-gray-900 border border-gray-800`}>

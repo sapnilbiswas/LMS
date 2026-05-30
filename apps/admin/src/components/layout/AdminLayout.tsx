@@ -9,14 +9,14 @@ export function AdminLayout() {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/auth/admin-login');
+    window.location.href = 'http://localhost:3000';
   };
 
   const navItems = [
     { path: '/admin', label: 'Dashboard', icon: LayoutDashboard },
     { path: '/admin/problems', label: 'Problem Bank', icon: Database },
     { path: '/admin/contests', label: 'Contests', icon: Trophy },
-    { path: '/admin/classrooms', label: 'Classrooms', icon: Users },
+    { path: '/admin/leaderboard', label: 'Leaderboard', icon: Trophy },
   ];
 
   return (
