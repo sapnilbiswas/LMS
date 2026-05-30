@@ -78,12 +78,21 @@ export class ProblemController {
       
       const problem = await req.prisma.problem.findFirst({
         where: {
-          slug,
-          OR: [
-            { visibility: 'PUBLIC' },
-            { 
-              visibility: 'CONTEST_ONLY', 
-              lockedUntil: { lte: new Date() } 
+          AND: [
+            {
+              OR: [
+                { id: slug },
+                { slug }
+              ]
+            },
+            {
+              OR: [
+                { visibility: 'PUBLIC' },
+                { 
+                  visibility: 'CONTEST_ONLY', 
+                  lockedUntil: { lte: new Date() } 
+                }
+              ]
             }
           ]
         },
