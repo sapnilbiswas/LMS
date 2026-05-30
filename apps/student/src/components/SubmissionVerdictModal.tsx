@@ -1,5 +1,5 @@
 import { CheckCircle2, XCircle, Cpu, Terminal, Sparkles } from 'lucide-react';
-import { getVerdictLabel } from '../../hooks/useSubmission';
+import { getVerdictLabel } from '../hooks/useSubmission';
 
 interface SubmissionVerdictModalProps {
   verdict: any;
