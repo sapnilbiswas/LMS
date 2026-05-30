@@ -9,6 +9,8 @@ export interface User {
   email: string;
   role: UserRole;
   collegeId?: string;
+  bio?: string;
+  avatarUrl?: string;
 }
 
 interface AuthContextType {
@@ -17,6 +19,7 @@ interface AuthContextType {
   login: (token: string, userData: User) => void;
   loginWithGoogle: (credential: string) => Promise<void>;
   logout: () => void;
+  setUser: (user: User | null) => void;
 }
 
 const TOKEN_KEY = 'mirai_student_token';
@@ -105,7 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, loginWithGoogle, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, loginWithGoogle, logout, setUser }}>
       {children}
     </AuthContext.Provider>
   );

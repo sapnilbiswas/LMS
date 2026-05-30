@@ -182,6 +182,9 @@ export class Judge0Service {
           if (fs.existsSync(srcPath)) fs.unlinkSync(srcPath);
         } else if (sub.language_id === 62) {
           // Java Fallback
+          const javaCmd = fs.existsSync('/opt/homebrew/opt/openjdk/bin/java') ? '/opt/homebrew/opt/openjdk/bin/java' : (fs.existsSync('/usr/local/opt/openjdk/bin/java') ? '/usr/local/opt/openjdk/bin/java' : 'java');
+          const javacCmd = fs.existsSync('/opt/homebrew/opt/openjdk/bin/javac') ? '/opt/homebrew/opt/openjdk/bin/javac' : (fs.existsSync('/usr/local/opt/openjdk/bin/javac') ? '/usr/local/opt/openjdk/bin/javac' : 'javac');
+
           const tmpDir = os.tmpdir();
           const fileId = crypto.randomBytes(4).toString('hex');
           const dirPath = path.join(tmpDir, `java_${fileId}`);
@@ -189,9 +192,9 @@ export class Judge0Service {
           const srcPath = path.join(dirPath, `Main.java`);
           fs.writeFileSync(srcPath, sub.source_code);
           try {
-            execSync(`javac ${srcPath}`, { stdio: 'pipe' });
+            execSync(`${javacCmd} ${srcPath}`, { stdio: 'pipe' });
             const start = performance.now();
-            stdout = execSync(`java -cp ${dirPath} Main`, { input: sub.stdin || '', stdio: 'pipe', timeout: 2000 }).toString();
+            stdout = execSync(`${javaCmd} -cp ${dirPath} Main`, { input: sub.stdin || '', stdio: 'pipe', timeout: 2000 }).toString();
             time = ((performance.now() - start) / 1000).toFixed(3);
           } catch(err: any) {
             status = { id: 11, description: 'Compilation/Runtime Error' };

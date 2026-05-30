@@ -1,4 +1,4 @@
-import { ScoringMode } from '@prisma/client';
+import { ScoringMode, ContestType } from '@prisma/client';
 
 export class ContestService {
   static async createContest(prisma: any, data: {
@@ -8,6 +8,7 @@ export class ContestService {
     startTime: Date;
     endTime: Date;
     scoringMode?: ScoringMode;
+    type?: ContestType;
     isPublic?: boolean;
     isGlobal?: boolean;
     classroomId?: string;
@@ -21,10 +22,38 @@ export class ContestService {
         startTime: data.startTime,
         endTime: data.endTime,
         scoringMode: data.scoringMode,
+        type: data.type || 'CONTEST',
         isPublic: data.isPublic ?? false,
         isGlobal: data.isGlobal ?? false,
         classroomId: data.classroomId,
         createdById: data.createdById
+      }
+    });
+  }
+
+  static async updateContest(prisma: any, contestId: string, data: {
+    title?: string;
+    description?: string;
+    startTime?: Date;
+    endTime?: Date;
+    scoringMode?: ScoringMode;
+    type?: ContestType;
+    isPublic?: boolean;
+    isGlobal?: boolean;
+    classroomId?: string;
+  }) {
+    return prisma.contest.update({
+      where: { id: contestId },
+      data: {
+        ...(data.title && { title: data.title }),
+        ...(data.description !== undefined && { description: data.description }),
+        ...(data.startTime && { startTime: data.startTime }),
+        ...(data.endTime && { endTime: data.endTime }),
+        ...(data.scoringMode && { scoringMode: data.scoringMode }),
+        ...(data.type && { type: data.type }),
+        ...(data.isPublic !== undefined && { isPublic: data.isPublic }),
+        ...(data.isGlobal !== undefined && { isGlobal: data.isGlobal }),
+        ...(data.classroomId !== undefined && { classroomId: data.classroomId }),
       }
     });
   }

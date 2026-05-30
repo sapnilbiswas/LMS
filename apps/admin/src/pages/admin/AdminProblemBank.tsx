@@ -94,19 +94,35 @@ export function AdminProblemBank() {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                      {prob.visibility !== 'PUBLIC' && (
+                      {prob.visibility !== 'PUBLIC' ? (
                         <button 
                           onClick={async () => {
                             try {
                               await api.post(`/admin/problems/${prob.id}/publish`, {});
+                              toast.success('Problem published successfully');
                               fetchProblems();
                             } catch (e) {
-                              alert('Failed to publish problem');
+                              toast.error('Failed to publish problem');
                             }
                           }}
                           className="text-primary font-label-caps text-xs hover:underline mr-2"
                         >
                           Publish
+                        </button>
+                      ) : (
+                        <button 
+                          onClick={async () => {
+                            try {
+                              await api.post(`/admin/problems/${prob.id}/unpublish`, {});
+                              toast.success('Problem unpublished successfully');
+                              fetchProblems();
+                            } catch (e) {
+                              toast.error('Failed to unpublish problem');
+                            }
+                          }}
+                          className="text-[#ff9900] font-label-caps text-xs hover:underline mr-2"
+                        >
+                          Unpublish
                         </button>
                       )}
                       <Link to={`/admin/problems/${prob.id}`} className="text-on-surface-variant hover:text-primary transition-colors">

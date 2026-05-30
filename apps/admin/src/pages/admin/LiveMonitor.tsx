@@ -1,22 +1,71 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Activity, Users, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Activity, Users, AlertTriangle, Trophy, List, ActivitySquare, Code, X } from 'lucide-react';
+import { api } from '../../api/axios';
+
+type Tab = 'stream' | 'leaderboard' | 'submissions';
 
 export function LiveMonitor() {
   const { id } = useParams();
+  const [activeTab, setActiveTab] = useState<Tab>('stream');
+  
   const [logs, setLogs] = useState<any[]>([]);
+  const [leaderboard, setLeaderboard] = useState<any[]>([]);
+  const [submissions, setSubmissions] = useState<any[]>([]);
+  
+  const [viewingCode, setViewingCode] = useState<string | null>(null);
+
+  const fetchData = async () => {
+    try {
+      const [proctorRes, leadRes, subRes] = await Promise.all([
+        api.get(`/admin/contests/${id}/proctor`),
+        api.get(`/admin/contests/${id}/leaderboard`),
+        api.get(`/admin/contests/${id}/submissions`)
+      ]);
+
+      const proctorEvents = proctorRes.data.map((l: any) => ({
+        id: l.id,
+        time: new Date(l.createdAt).toLocaleTimeString(),
+        type: 'PROCTOR',
+        user: l.user?.email || 'Unknown',
+        message: l.type + ' ' + (l.meta ? JSON.stringify(l.meta) : '')
+      }));
+
+      const subEvents = subRes.data.map((s: any) => ({
+        id: s.id,
+        time: new Date(s.createdAt).toLocaleTimeString(),
+        type: 'SUBMISSION',
+        user: s.user?.email || 'Unknown',
+        message: `Verdict: ${s.verdict} on "${s.problem?.title}"`
+      }));
+
+      const combined = [...proctorEvents, ...subEvents].sort((a, b) => b.id.localeCompare(a.id));
+      setLogs(combined);
+      setLeaderboard(leadRes.data);
+      setSubmissions(subRes.data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   useEffect(() => {
-    // In a real app, this would connect to a WebSocket to stream proctoring/submission events
-    setLogs([
-      { id: 1, time: '10:42:01', type: 'SUBMISSION', user: 'alice@stanford.edu', message: 'Passed all testcases for "Merge K Lists"' },
-      { id: 2, time: '10:45:12', type: 'PROCTOR', user: 'bob@stanford.edu', message: 'Warning: Tab switch detected' },
-      { id: 3, time: '10:46:05', type: 'SUBMISSION', user: 'charlie@stanford.edu', message: 'Failed hidden testcase on "Two Sum"' },
-    ]);
+    fetchData();
+    const intv = setInterval(fetchData, 5000);
+    return () => clearInterval(intv);
   }, [id]);
 
+  const fetchCode = async (subId: string) => {
+    try {
+      const res = await api.get(`/admin/submissions/${subId}/code`);
+      setViewingCode(res.data.code);
+    } catch (err) {
+      console.error(err);
+      alert('Failed to fetch code');
+    }
+  };
+
   return (
-    <div className="flex flex-col h-full bg-background">
+    <div className="flex flex-col h-full bg-background relative">
       <header className="shrink-0 p-6 border-b border-outline-variant bg-surface flex justify-between items-center">
         <div>
           <Link to="/admin/contests" className="flex items-center gap-2 text-on-surface-variant hover:text-on-surface transition-colors mb-2 font-body-sm w-fit">
@@ -28,29 +77,145 @@ export function LiveMonitor() {
         </div>
         <div className="flex gap-4">
           <div className="bg-surface-variant px-4 py-2 rounded-lg flex flex-col items-center">
-            <span className="font-label-caps text-on-surface-variant">Active Coders</span>
-            <span className="font-headline-sm font-bold text-on-surface flex items-center gap-2"><Users size={16} /> 124</span>
+            <span className="font-label-caps text-on-surface-variant">Participants</span>
+            <span className="font-headline-sm font-bold text-on-surface flex items-center gap-2"><Users size={16} /> {leaderboard.length}</span>
           </div>
         </div>
       </header>
 
-      <div className="flex-1 p-6 overflow-hidden flex flex-col">
-        <h2 className="font-headline-sm font-bold text-on-surface mb-4">Event Stream</h2>
-        <div className="flex-1 bg-[#0b1c30] rounded-xl border border-outline-variant/30 overflow-y-auto p-4 font-code-sm">
-          {logs.map((log) => (
-            <div key={log.id} className="mb-2 pb-2 border-b border-outline-variant/10 flex items-start gap-4 hover:bg-white/5 p-2 rounded transition-colors">
-              <span className="text-outline shrink-0">[{log.time}]</span>
-              <span className={`shrink-0 font-bold ${log.type === 'PROCTOR' ? 'text-error' : 'text-[green]'}`}>
-                {log.type === 'PROCTOR' ? <AlertTriangle size={14} className="inline mr-1" /> : null}
-                {log.type}
-              </span>
-              <span className="text-secondary-fixed-dim shrink-0">{log.user}</span>
-              <span className="text-on-primary-container">{log.message}</span>
-            </div>
-          ))}
-          <div className="text-outline animate-pulse mt-4">Waiting for new events...</div>
-        </div>
+      <div className="px-6 pt-4 border-b border-outline-variant flex gap-6 shrink-0">
+        <button 
+          onClick={() => setActiveTab('stream')}
+          className={`pb-3 font-label-caps flex items-center gap-2 border-b-2 transition-colors ${activeTab === 'stream' ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
+        >
+          <ActivitySquare size={16} /> Event Stream
+        </button>
+        <button 
+          onClick={() => setActiveTab('leaderboard')}
+          className={`pb-3 font-label-caps flex items-center gap-2 border-b-2 transition-colors ${activeTab === 'leaderboard' ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
+        >
+          <Trophy size={16} /> Leaderboard
+        </button>
+        <button 
+          onClick={() => setActiveTab('submissions')}
+          className={`pb-3 font-label-caps flex items-center gap-2 border-b-2 transition-colors ${activeTab === 'submissions' ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
+        >
+          <List size={16} /> Submissions
+        </button>
       </div>
+
+      <div className="flex-1 p-6 overflow-hidden flex flex-col">
+        {activeTab === 'stream' && (
+          <div className="flex-1 bg-[#0b1c30] rounded-xl border border-outline-variant/30 overflow-y-auto p-4 font-code-sm">
+            {logs.map((log) => (
+              <div key={log.id} className="mb-2 pb-2 border-b border-outline-variant/10 flex items-start gap-4 hover:bg-white/5 p-2 rounded transition-colors">
+                <span className="text-outline shrink-0">[{log.time}]</span>
+                <span className={`shrink-0 font-bold ${log.type === 'PROCTOR' ? 'text-error' : 'text-[green]'}`}>
+                  {log.type === 'PROCTOR' ? <AlertTriangle size={14} className="inline mr-1" /> : null}
+                  {log.type}
+                </span>
+                <span className="text-secondary-fixed-dim shrink-0">{log.user}</span>
+                <span className="text-on-primary-container">{log.message}</span>
+              </div>
+            ))}
+            {logs.length === 0 && <div className="text-outline animate-pulse mt-4">Waiting for new events...</div>}
+          </div>
+        )}
+
+        {activeTab === 'leaderboard' && (
+          <div className="flex-1 overflow-auto bg-surface border border-outline-variant rounded-xl">
+            <table className="w-full text-left whitespace-nowrap">
+              <thead className="bg-surface-container sticky top-0 z-10 border-b border-outline-variant">
+                <tr>
+                  <th className="px-6 py-3 font-label-caps text-on-surface-variant w-16 text-center">Rank</th>
+                  <th className="px-6 py-3 font-label-caps text-on-surface-variant">Participant</th>
+                  <th className="px-6 py-3 font-label-caps text-on-surface-variant text-right">Problems Solved</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-outline-variant">
+                {leaderboard.map((user, idx) => (
+                  <tr key={user.userId} className="hover:bg-surface-container-lowest transition-colors">
+                    <td className="px-6 py-4 font-bold text-center text-on-surface-variant">#{idx + 1}</td>
+                    <td className="px-6 py-4">
+                      <div className="font-body-md font-semibold text-on-surface">{user.name}</div>
+                      <div className="text-xs text-on-surface-variant">{user.email}</div>
+                    </td>
+                    <td className="px-6 py-4 text-right font-code-sm font-bold text-primary">
+                      {user.solvedCount}
+                    </td>
+                  </tr>
+                ))}
+                {leaderboard.length === 0 && (
+                  <tr><td colSpan={3} className="px-6 py-12 text-center text-on-surface-variant">No participants have solved problems yet.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {activeTab === 'submissions' && (
+          <div className="flex-1 overflow-auto bg-surface border border-outline-variant rounded-xl">
+            <table className="w-full text-left whitespace-nowrap">
+              <thead className="bg-surface-container sticky top-0 z-10 border-b border-outline-variant">
+                <tr>
+                  <th className="px-6 py-3 font-label-caps text-on-surface-variant">Time</th>
+                  <th className="px-6 py-3 font-label-caps text-on-surface-variant">Participant</th>
+                  <th className="px-6 py-3 font-label-caps text-on-surface-variant">Problem</th>
+                  <th className="px-6 py-3 font-label-caps text-on-surface-variant">Verdict</th>
+                  <th className="px-6 py-3 font-label-caps text-on-surface-variant text-right">Code</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-outline-variant">
+                {submissions.map((sub) => (
+                  <tr key={sub.id} className="hover:bg-surface-container-lowest transition-colors">
+                    <td className="px-6 py-4 font-code-sm text-on-surface-variant">{new Date(sub.createdAt).toLocaleTimeString()}</td>
+                    <td className="px-6 py-4 text-on-surface font-body-sm">{sub.user?.email}</td>
+                    <td className="px-6 py-4 text-on-surface font-body-sm">{sub.problem?.title}</td>
+                    <td className="px-6 py-4">
+                      <span className={`inline-flex items-center px-2 py-1 rounded font-label-caps text-[10px] ${
+                        sub.verdict === 'AC' ? 'bg-[green]/10 text-[green]' :
+                        sub.verdict === 'PENDING' || sub.verdict === 'JUDGING' ? 'bg-surface-variant text-on-surface-variant' :
+                        'bg-error-container text-on-error-container'
+                      }`}>
+                        {sub.verdict}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <button 
+                        onClick={() => fetchCode(sub.id)}
+                        className="text-primary hover:text-primary/80 font-label-caps text-xs flex items-center justify-end gap-1 w-full"
+                      >
+                        <Code size={14} /> View
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {submissions.length === 0 && (
+                  <tr><td colSpan={5} className="px-6 py-12 text-center text-on-surface-variant">No submissions yet.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {viewingCode && (
+        <div className="absolute inset-0 z-50 bg-background/80 backdrop-blur flex items-center justify-center p-6">
+          <div className="bg-surface border border-outline-variant rounded-xl shadow-lg w-full max-w-4xl max-h-full flex flex-col">
+            <div className="p-4 border-b border-outline-variant flex justify-between items-center bg-surface-container-low rounded-t-xl">
+              <h3 className="font-headline-sm font-bold flex items-center gap-2"><Code className="text-primary" size={20} /> Submission Code</h3>
+              <button onClick={() => setViewingCode(null)} className="p-1 hover:bg-surface-variant rounded transition-colors text-on-surface-variant">
+                <X size={20} />
+              </button>
+            </div>
+            <div className="flex-1 overflow-auto p-4 bg-[#0b1c30]">
+              <pre className="text-[13px] leading-relaxed text-on-primary-container font-code-sm">
+                <code>{viewingCode}</code>
+              </pre>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -257,7 +257,7 @@ export class SuperAdminController {
   static async deleteAdmin(req: Request, res: Response) {
     try {
       const { id } = req.params;
-      await SuperAdminService.deleteAdmin(id);
+      await SuperAdminService.deleteAdmin(id as string);
       res.status(204).send();
     } catch (err: any) {
       res.status(400).json({ error: { code: 'BAD_REQUEST', message: err.message } });

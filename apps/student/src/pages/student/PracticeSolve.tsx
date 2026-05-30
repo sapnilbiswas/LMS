@@ -10,11 +10,21 @@ import {
   CheckCircle2, 
   XCircle, 
   AlertCircle, 
-  Loader2
+  Loader2,
+  FileText,
+  Clock,
+  ChevronDown,
+  ChevronUp,
+  Cpu,
+  Sparkles,
+  X,
+  RotateCcw,
+  Maximize2,
+  Minimize2
 } from 'lucide-react';
 import Editor from '@monaco-editor/react';
-import { pollSubmissionUntilDone } from '../../hooks/useSubmission';
-import { SubmissionVerdictModal } from '../../components/SubmissionVerdictModal';
+import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels';
+import { pollSubmissionUntilDone, getVerdictLabel } from '../../hooks/useSubmission';
 
 const LANGUAGE_TEMPLATES: Record<string, { id: number; template: string }> = {
   'cpp': {
@@ -55,12 +65,37 @@ export function PracticeSolve() {
 
   const [isCompiling, setIsCompiling] = useState(false);
   const [runResults, setRunResults] = useState<any[] | null>(null);
-  const [isRunPanelOpen, setIsRunPanelOpen] = useState(false);
+  const [isRunPanelOpen, setIsRunPanelOpen] = useState(true);
   
-  const [activeRunTab, setActiveRunTab] = useState<'testcase' | 'result'>('result');
+  const [activeRunTab, setActiveRunTab] = useState<'testcases' | 'result'>('testcases');
+  const [isFullScreen, setIsFullScreen] = useState(false);
   const [activeTestCaseIndex, setActiveTestCaseIndex] = useState(0);
   const editorContainerRef = useRef<HTMLDivElement>(null);
   const [editorHeight, setEditorHeight] = useState(400);
+
+  const [activeLeftTab, setActiveLeftTab] = useState<'description' | 'submissions' | 'submission_detail'>('description');
+  const [expandedSubmission, setExpandedSubmission] = useState<string | null>(null);
+  const [submissionCode, setSubmissionCode] = useState<Record<string, string>>({});
+  const [loadingSubmissionCode, setLoadingSubmissionCode] = useState<string | null>(null);
+
+  const handleToggleSubmission = async (submissionId: string) => {
+    if (expandedSubmission === submissionId) {
+      setExpandedSubmission(null);
+      return;
+    }
+    setExpandedSubmission(submissionId);
+    if (!submissionCode[submissionId]) {
+      setLoadingSubmissionCode(submissionId);
+      try {
+        const { data } = await api.get(`/submissions/${submissionId}`);
+        setSubmissionCode(prev => ({ ...prev, [submissionId]: data.code || 'Code not available' }));
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoadingSubmissionCode(null);
+      }
+    }
+  };
 
   useEffect(() => {
     const el = editorContainerRef.current;
@@ -101,6 +136,12 @@ export function PracticeSolve() {
       setRecentSubmissions(data || []);
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const handleResetCode = () => {
+    if (window.confirm('Are you sure you want to reset your code? This will erase your current work.')) {
+      setCode(LANGUAGE_TEMPLATES[selectedLang]?.template || '');
     }
   };
 
@@ -147,6 +188,7 @@ export function PracticeSolve() {
       const { data } = await api.post('/submissions', payload);
       const result = await pollSubmissionUntilDone(data.id);
       setVerdict(result);
+      setActiveLeftTab('submission_detail');
       fetchSubmissions();
     } catch (err: any) {
       alert(err.response?.data?.error?.message || err.message || 'Failed to submit code');
@@ -222,115 +264,224 @@ export function PracticeSolve() {
       </header>
 
       {/* Main split view */}
-      <div className="flex-1 flex flex-col md:flex-row overflow-hidden relative min-h-0">
+      <PanelGroup orientation="horizontal" className="flex-1 overflow-hidden relative min-h-0">
         
-        {/* Left Side - Description / Testcases */}
-        <div className="w-full md:w-1/2 border-r border-[#2d3748] flex flex-col bg-[#0b0f19] overflow-y-auto min-h-0 p-6 scrollbar-thin">
-          <div className="max-w-none flex flex-col gap-6">
-            
-            <div className="flex flex-wrap gap-2 items-center">
-              <span className={`inline-flex items-center px-3 py-1 rounded-full font-bold text-xs tracking-wider border ${
-                problem.difficulty === 'EASY' ? 'bg-green-500/10 text-green-400 border-green-500/20' :
-                problem.difficulty === 'MEDIUM' ? 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' :
-                'bg-red-500/10 text-red-400 border-red-500/20'
-              }`}>
-                {problem.difficulty}
-              </span>
-              <span className="text-xs text-gray-500 font-mono">Time Limit: {problem.cpuTimeLimit || 2}s</span>
-              <span className="text-xs text-gray-500 font-mono">Memory Limit: {problem.memoryLimit || 256000} KB</span>
-            </div>
-
-            <div className="border-b border-[#2d3748] pb-4">
-              <h2 className="text-2xl font-extrabold tracking-tight mb-4">{problem.title}</h2>
-              <p className="whitespace-pre-wrap text-gray-300 leading-relaxed text-sm">
-                {problem.statementMd || problem.description}
-              </p>
-            </div>
-
-            {/* Testcases Sample */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-bold flex items-center gap-2">
-                <Terminal size={18} className="text-primary-container" /> Sample Testcases
-              </h3>
-              
-              <div className="grid grid-cols-1 gap-4">
-                {problem.testcases && problem.testcases.length > 0 ? (
-                  problem.testcases.map((tc: any, index: number) => (
-                    <div key={tc.id || index} className="bg-[#111827] border border-[#2d3748] rounded-xl p-4 space-y-3 font-mono text-xs">
-                      <span className="font-bold text-primary-container uppercase text-[10px] tracking-wider block">Sample Testcase #{index + 1}</span>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <span className="text-gray-500 block mb-1 text-[10px]">INPUT</span>
-                          <pre className="bg-[#1f2937] p-2.5 rounded-lg text-gray-200 overflow-x-auto whitespace-pre-wrap">
-                            {tc.input || '—'}
-                          </pre>
-                        </div>
-                        <div>
-                          <span className="text-gray-500 block mb-1 text-[10px]">EXPECTED OUTPUT</span>
-                          <pre className="bg-[#1f2937] p-2.5 rounded-lg text-green-400 overflow-x-auto whitespace-pre-wrap">
-                            {tc.expectedOutput || '—'}
-                          </pre>
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="bg-[#111827] border border-[#2d3748] rounded-xl p-4 space-y-3 font-mono text-xs">
-                    <span className="font-bold text-primary-container uppercase text-[10px] tracking-wider block">Sample Testcase #1</span>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <span className="text-gray-500 block mb-1 text-[10px]">INPUT</span>
-                        <pre className="bg-[#1f2937] p-2.5 rounded-lg text-gray-200">
-                          5
-                        </pre>
-                      </div>
-                      <div>
-                        <span className="text-gray-500 block mb-1 text-[10px]">EXPECTED OUTPUT</span>
-                        <pre className="bg-[#1f2937] p-2.5 rounded-lg text-green-400">
-                          10
-                        </pre>
-                      </div>
-                    </div>
+        {/* Left Side - Description / Submissions */}
+        {!isFullScreen && (
+          <Panel defaultSize={50} minSize={20} className="flex flex-col bg-[#0b0f19] min-h-0">
+          <div className="flex bg-[#111827] border-b border-[#2d3748] px-2 pt-2 shrink-0">
+            <button 
+              onClick={() => setActiveLeftTab('description')}
+              className={`px-4 py-2 text-sm font-medium border-b-2 flex items-center gap-2 ${activeLeftTab === 'description' ? 'border-primary-container text-white' : 'border-transparent text-gray-400 hover:text-gray-200'}`}
+            >
+              <FileText size={16} /> Description
+            </button>
+            {verdict && (
+              <button 
+                onClick={() => setActiveLeftTab('submission_detail')}
+                className={`px-4 py-2 text-sm font-medium border-b-2 flex items-center gap-2 ${activeLeftTab === 'submission_detail' ? 'border-primary-container text-white' : 'border-transparent text-gray-400 hover:text-gray-200'}`}
+              >
+                <div className="flex items-center gap-1.5 font-bold">
+                  <span className={verdict.verdict === 'AC' ? 'text-green-500' : 'text-red-500'}>
+                    {getVerdictLabel(verdict.verdict)}
+                  </span>
+                  <div 
+                    className="ml-1 hover:bg-[#334155] rounded p-0.5" 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setVerdict(null);
+                      if (activeLeftTab === 'submission_detail') setActiveLeftTab('description');
+                    }}
+                  >
+                    <X size={14} className="text-gray-400 hover:text-white" />
                   </div>
-                )}
-              </div>
-            </div>
+                </div>
+              </button>
+            )}
+            <button 
+              onClick={() => setActiveLeftTab('submissions')}
+              className={`px-4 py-2 text-sm font-medium border-b-2 flex items-center gap-2 ${activeLeftTab === 'submissions' ? 'border-primary-container text-white' : 'border-transparent text-gray-400 hover:text-gray-200'}`}
+            >
+              <Clock size={16} /> Submissions
+            </button>
+          </div>
+          
+          <div className="flex-1 overflow-y-auto p-6 scrollbar-thin">
+            {activeLeftTab === 'description' ? (
+              <div className="max-w-none flex flex-col gap-6">
+                
+                <div className="flex flex-wrap gap-2 items-center">
+                  <span className={`inline-flex items-center px-3 py-1 rounded-full font-bold text-xs tracking-wider border ${
+                    problem.difficulty === 'EASY' ? 'bg-green-500/10 text-green-400 border-green-500/20' :
+                    problem.difficulty === 'MEDIUM' ? 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' :
+                    'bg-red-500/10 text-red-400 border-red-500/20'
+                  }`}>
+                    {problem.difficulty}
+                  </span>
+                  <span className="text-xs text-gray-500 font-mono">Time Limit: {problem.cpuTimeLimit || 2}s</span>
+                  <span className="text-xs text-gray-500 font-mono">Memory Limit: {problem.memoryLimit || 256000} KB</span>
+                </div>
 
-            {/* Submission History Section */}
-            {recentSubmissions.length > 0 && (
-              <div className="mt-8 border-t border-[#2d3748] pt-6 space-y-4">
-                <h3 className="font-bold text-lg">Your Submissions</h3>
-                <div className="space-y-2">
-                  {recentSubmissions.map((sub: any) => (
-                    <div key={sub.id} className="flex justify-between items-center p-3 bg-[#111827] rounded-xl border border-[#2d3748] text-xs">
-                      <div className="flex items-center gap-3">
-                        <span className={`font-bold px-2 py-0.5 rounded ${
-                          sub.verdict === 'AC' ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'
-                        }`}>
-                          {sub.verdict}
-                        </span>
-                        <span className="text-gray-400 font-mono">{sub.language}</span>
+                <div className="border-b border-[#2d3748] pb-4">
+                  <h2 className="text-2xl font-extrabold tracking-tight mb-4">{problem.title}</h2>
+                  <p className="whitespace-pre-wrap text-gray-300 leading-relaxed text-sm">
+                    {problem.statementMd || problem.description}
+                  </p>
+                </div>
+
+                {/* Testcases Sample */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-bold flex items-center gap-2">
+                    <Terminal size={18} className="text-primary-container" /> Sample Testcases
+                  </h3>
+                  
+                  <div className="grid grid-cols-1 gap-4">
+                    {problem.testcases && problem.testcases.length > 0 ? (
+                      problem.testcases.map((tc: any, index: number) => (
+                        <div key={tc.id || index} className="bg-[#111827] border border-[#2d3748] rounded-xl p-4 space-y-3 font-mono text-xs">
+                          <span className="font-bold text-primary-container uppercase text-[10px] tracking-wider block">Sample Testcase #{index + 1}</span>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <span className="text-gray-500 block mb-1 text-[10px]">INPUT</span>
+                              <pre className="bg-[#1f2937] p-2.5 rounded-lg text-gray-200 overflow-x-auto whitespace-pre-wrap">
+                                {tc.input || '—'}
+                              </pre>
+                            </div>
+                            <div>
+                              <span className="text-gray-500 block mb-1 text-[10px]">EXPECTED OUTPUT</span>
+                              <pre className="bg-[#1f2937] p-2.5 rounded-lg text-green-400 overflow-x-auto whitespace-pre-wrap">
+                                {tc.expectedOutput || '—'}
+                              </pre>
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="bg-[#111827] border border-[#2d3748] rounded-xl p-4 space-y-3 font-mono text-xs">
+                        <span className="font-bold text-primary-container uppercase text-[10px] tracking-wider block">Sample Testcase #1</span>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <span className="text-gray-500 block mb-1 text-[10px]">INPUT</span>
+                            <pre className="bg-[#1f2937] p-2.5 rounded-lg text-gray-200">
+                              5
+                            </pre>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block mb-1 text-[10px]">EXPECTED OUTPUT</span>
+                            <pre className="bg-[#1f2937] p-2.5 rounded-lg text-green-400">
+                              10
+                            </pre>
+                          </div>
+                        </div>
                       </div>
-                      <div className="text-gray-500 flex items-center gap-2">
-                        {sub.runtimeMs && <span>{sub.runtimeMs}ms</span>}
-                        <span>{new Date(sub.createdAt).toLocaleDateString()}</span>
-                      </div>
-                    </div>
-                  ))}
+                    )}
+                  </div>
                 </div>
               </div>
-            )}
+            ) : activeLeftTab === 'submission_detail' && verdict ? (
+              <div className="flex flex-col h-full text-center items-center justify-center -mt-10">
+                {verdict.verdict === 'AC' ? (
+                  <>
+                    <div className="w-16 h-16 rounded-full bg-green-500/10 border border-green-500/30 flex items-center justify-center mb-4">
+                      <CheckCircle2 size={36} className="text-green-400" />
+                    </div>
+                    <h3 className="text-2xl font-extrabold text-green-400 mb-1 flex items-center gap-1.5 justify-center">
+                      Accepted <Sparkles className="text-yellow-500" size={18} />
+                    </h3>
+                    <p className="text-sm text-gray-400 mb-8">
+                      Passed all {verdict.totalCount ?? ''} testcases.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center mb-4">
+                      <XCircle size={36} className="text-red-400" />
+                    </div>
+                    <h3 className="text-2xl font-extrabold text-red-400 mb-1">
+                      {getVerdictLabel(verdict.verdict)}
+                    </h3>
+                    <p className="text-sm text-gray-400 mb-8">
+                      {verdict.passedCount != null && verdict.totalCount != null
+                        ? `Passed ${verdict.passedCount} of ${verdict.totalCount} testcases.`
+                        : 'Your solution did not pass all testcases.'}
+                    </p>
+                  </>
+                )}
 
+                <div className="grid grid-cols-2 gap-6 w-full max-w-sm p-5 bg-[#111827] rounded-2xl border border-[#2d3748] shadow-lg mb-6 text-sm font-mono mx-auto">
+                  <div className="text-left">
+                    <span className="text-gray-400 text-xs block mb-1">RUNTIME</span>
+                    <span className="text-lg font-bold flex items-center gap-1.5 text-white">
+                      <Cpu size={16} className="text-primary-container" /> {verdict.runtimeMs ?? '—'} <span className="text-sm font-normal text-gray-500">ms</span>
+                    </span>
+                  </div>
+                  <div className="text-left">
+                    <span className="text-gray-400 text-xs block mb-1">MEMORY</span>
+                    <span className="text-lg font-bold flex items-center gap-1.5 text-white">
+                      <Terminal size={16} className="text-tertiary" /> {verdict.memoryKb ?? '—'} <span className="text-sm font-normal text-gray-500">KB</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-4">
+                {recentSubmissions.length > 0 ? (
+                  <div className="space-y-3">
+                    {recentSubmissions.map((sub: any) => (
+                      <div key={sub.id} className="bg-[#111827] rounded-xl border border-[#2d3748] overflow-hidden">
+                        <button 
+                          onClick={() => handleToggleSubmission(sub.id)}
+                          className="w-full flex justify-between items-center p-4 hover:bg-[#1f2937] transition-colors text-left"
+                        >
+                          <div className="flex items-center gap-3">
+                            <span className={`font-bold px-2 py-0.5 rounded text-xs ${
+                              sub.verdict === 'AC' ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'
+                            }`}>
+                              {sub.verdict}
+                            </span>
+                            <span className="text-gray-400 font-mono text-xs">{sub.language}</span>
+                          </div>
+                          <div className="text-gray-500 flex items-center gap-4 text-xs">
+                            {sub.runtimeMs && <span>{sub.runtimeMs}ms</span>}
+                            <span>{new Date(sub.createdAt).toLocaleDateString()}</span>
+                            {expandedSubmission === sub.id ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                          </div>
+                        </button>
+                        
+                        {expandedSubmission === sub.id && (
+                          <div className="border-t border-[#2d3748] p-4 bg-[#0d1117]">
+                            <span className="text-xs text-gray-500 block mb-2 font-bold uppercase tracking-wider">Submitted Code</span>
+                            {loadingSubmissionCode === sub.id ? (
+                              <div className="flex justify-center p-4">
+                                <Loader2 className="animate-spin text-gray-500" size={24} />
+                              </div>
+                            ) : (
+                              <pre className="text-gray-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap bg-[#161b22] p-4 rounded-lg border border-[#30363d]">
+                                {submissionCode[sub.id]}
+                              </pre>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-gray-500 text-center py-10">No submissions yet</div>
+                )}
+              </div>
+            )}
           </div>
-        </div>
+        </Panel>
+        )}
+
+        {!isFullScreen && (
+          <PanelResizeHandle className="w-2 bg-[#2d3748] hover:bg-primary-container transition-colors cursor-col-resize flex items-center justify-center relative z-20">
+            <div className="w-0.5 h-8 bg-gray-500 rounded" />
+          </PanelResizeHandle>
+        )}
 
         {/* Right Side - Code Editor */}
-        <div className="w-full md:w-1/2 flex flex-col bg-[#0f1424] relative min-h-0 overflow-hidden">
-          {/* Verdict Modal Overlay */}
-          {verdict && (
-            <SubmissionVerdictModal verdict={verdict} onClose={() => setVerdict(null)} />
-          )}
-
+        <Panel defaultSize={isFullScreen ? 100 : 50} minSize={20} className="flex flex-col bg-[#0f1424] relative min-h-0 overflow-hidden">
           {/* Running Spinner Overlay */}
           {isRunning && (
             <div className="absolute inset-0 bg-[#070b16]/70 z-20 flex flex-col items-center justify-center p-8 backdrop-blur-sm">
@@ -344,14 +495,34 @@ export function PracticeSolve() {
             </div>
           )}
 
-          <div className="flex items-center gap-2 p-3 bg-[#111827] border-b border-[#2d3748] text-xs font-semibold text-gray-400">
-            <span className="text-primary-container">Source Editor</span>
-            <span>•</span>
-            <span>UTF-8</span>
+          <div className="flex items-center justify-between p-3 bg-[#111827] border-b border-[#2d3748] text-xs font-semibold text-gray-400">
+            <div className="flex items-center gap-2">
+              <span className="text-primary-container">Source Editor</span>
+              <span>•</span>
+              <span>UTF-8</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <button 
+                onClick={handleResetCode}
+                className="hover:text-white transition-colors flex items-center gap-1"
+                title="Reset to default code"
+              >
+                <RotateCcw size={14} />
+              </button>
+              <button 
+                onClick={() => setIsFullScreen(!isFullScreen)}
+                className="hover:text-white transition-colors flex items-center gap-1"
+                title="Toggle Full Screen"
+              >
+                {isFullScreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+              </button>
+            </div>
           </div>
 
           <div className="flex-1 w-full bg-[#0d111d] relative flex flex-col min-h-0 overflow-hidden">
-            <div ref={editorContainerRef} className="flex-1 min-h-0 relative">
+            <PanelGroup orientation="vertical">
+              <Panel defaultSize={isRunPanelOpen ? 60 : 100} minSize={10} className="flex flex-col min-h-0 relative">
+                <div ref={editorContainerRef} className="flex-1 min-h-0 relative">
               <Editor
                 height={editorHeight}
                 theme="vs-dark"
@@ -371,11 +542,16 @@ export function PracticeSolve() {
               {isRunning && (
                 <div className="absolute inset-0 bg-[#070b16]/50 z-20" />
               )}
-            </div>
+                </div>
+              </Panel>
 
-            {/* Run Panel - pinned to bottom of editor column */}
-            {isRunPanelOpen && (
-              <div className="h-80 shrink-0 bg-[#1e1e1e] border-t-2 border-primary-container/40 flex flex-col relative z-10 font-sans shadow-[0_-8px_30px_rgba(0,0,0,0.5)]">
+              {/* Run Panel - pinned to bottom of editor column */}
+              {isRunPanelOpen && (
+                <>
+                  <PanelResizeHandle className="h-2 bg-[#1e1e1e] border-t border-[#333] hover:bg-primary-container transition-colors cursor-row-resize flex items-center justify-center relative z-20">
+                    <div className="h-0.5 w-8 bg-gray-500 rounded" />
+                  </PanelResizeHandle>
+                  <Panel defaultSize={40} minSize={10} className="flex flex-col relative z-10 font-sans shadow-[0_-8px_30px_rgba(0,0,0,0.5)] bg-[#1e1e1e]">
                 
                 {/* Header Tabs */}
                 <div className="flex items-center gap-1 px-4 pt-2 border-b border-[#333] bg-[#1e1e1e] text-sm">
@@ -405,9 +581,41 @@ export function PracticeSolve() {
                       <span className="text-sm">Judging on testcases...</span>
                     </div>
                   ) : activeRunTab === 'testcase' ? (
-                    <div className="text-sm text-gray-400">
-                      {/* Interactive Testcase editor could go here. For now, show sample text. */}
-                      Select the <span className="font-bold text-white">Test Result</span> tab to view the evaluation of your recent run.
+                    <div className="flex flex-col h-full text-sm">
+                      {/* Case Selector Pills */}
+                      <div className="flex gap-2 mb-4 overflow-x-auto pb-1 shrink-0">
+                        {problem?.testcases?.map((tc: any, idx: number) => (
+                          <button
+                            key={idx}
+                            onClick={() => setActiveTestCaseIndex(idx)}
+                            className={`px-4 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors ${
+                              activeTestCaseIndex === idx ? 'bg-[#333] text-white' : 'bg-[#1e1e1e] text-gray-400 hover:bg-[#2a2a2a]'
+                            }`}
+                          >
+                            Case {idx + 1}
+                          </button>
+                        ))}
+                      </div>
+                      
+                      {/* Active Case Details */}
+                      {problem?.testcases && problem.testcases[activeTestCaseIndex] ? (
+                        <div className="space-y-4">
+                          <div>
+                            <span className="text-xs text-gray-500 mb-1 block">Input</span>
+                            <pre className="bg-[#2a2a2a] p-3 rounded-lg text-gray-200 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                              {problem.testcases[activeTestCaseIndex].input}
+                            </pre>
+                          </div>
+                          <div>
+                            <span className="text-xs text-gray-500 mb-1 block">Expected Output</span>
+                            <pre className="bg-[#2a2a2a] p-3 rounded-lg text-gray-400 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                              {problem.testcases[activeTestCaseIndex].expectedOutput}
+                            </pre>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="text-gray-500">No sample testcases available.</div>
+                      )}
                     </div>
                   ) : activeRunTab === 'result' && runResults ? (
                     <div className="flex flex-col h-full">
@@ -418,7 +626,7 @@ export function PracticeSolve() {
                         return (
                           <>
                       {/* Overall Status */}
-                      <div className="flex items-center gap-4 mb-4">
+                      <div className="flex items-center gap-4 mb-4 shrink-0">
                         <h2 className={`text-2xl font-semibold ${summary.className}`}>
                           {summary.label}
                         </h2>
@@ -431,7 +639,7 @@ export function PracticeSolve() {
                       </div>
 
                       {/* Case Selector Pills */}
-                      <div className="flex gap-2 mb-4 overflow-x-auto pb-1">
+                      <div className="flex gap-2 mb-4 overflow-x-auto pb-1 shrink-0">
                         {runResults.map((res: any, idx: number) => (
                           <button
                             key={idx}
@@ -503,12 +711,14 @@ export function PracticeSolve() {
                     </div>
                   )}
                 </div>
-              </div>
-            )}
+                  </Panel>
+                </>
+              )}
+            </PanelGroup>
           </div>
-        </div>
+        </Panel>
 
-      </div>
+      </PanelGroup>
     </div>
   );
 }

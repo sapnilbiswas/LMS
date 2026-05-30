@@ -104,14 +104,32 @@ export function StudentLayout() {
             <Clock size={20} />
             <span>My Submissions</span>
           </NavLink>
+
+          <NavLink 
+            to="/app/profile" 
+            className={({ isActive }) => 
+              `flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-body-md ${
+                isActive 
+                  ? 'bg-primary text-on-primary font-bold shadow-md shadow-primary/20' 
+                  : 'text-on-surface-variant hover:text-white hover:bg-[#1e293b]/60'
+              }`
+            }
+          >
+            <User size={20} />
+            <span>My Profile</span>
+          </NavLink>
         </nav>
 
         {/* User Card & Logout Button */}
         <div className="p-4 border-t border-[#1e293b] flex flex-col gap-3 bg-[#0d1324]/40">
           <div className="flex items-center gap-3 px-3 py-2 bg-[#1e293b]/40 rounded-xl border border-[#1e293b]/60">
-            <div className="p-2 bg-primary-container/20 rounded-lg text-primary-container shrink-0">
-              <User size={18} />
-            </div>
+            {user?.avatarUrl ? (
+              <img src={user.avatarUrl} alt="Avatar" className="w-9 h-9 rounded-lg object-cover shrink-0" />
+            ) : (
+              <div className="p-2 bg-primary-container/20 rounded-lg text-primary-container shrink-0">
+                <User size={18} />
+              </div>
+            )}
             <div className="flex flex-col min-w-0">
               <span className="font-body-sm font-semibold truncate text-white">{user?.name || 'Student'}</span>
               <span className="text-[9px] font-bold text-primary-container tracking-widest uppercase">STUDENT</span>

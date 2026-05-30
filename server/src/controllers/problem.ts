@@ -58,8 +58,34 @@ export class ProblemController {
         req.prisma.problem.count({ where })
       ]);
 
+      const problemIds = problems.map((p: any) => p.id);
+      const submissions = await req.prisma.submission.findMany({
+        where: {
+          problemId: { in: problemIds },
+          userId: req.user!.id
+        },
+        select: {
+          problemId: true,
+          verdict: true
+        }
+      });
+
+      const statusMap = new Map();
+      for (const sub of submissions) {
+        if (sub.verdict === 'AC') {
+          statusMap.set(sub.problemId, 'SOLVED');
+        } else if (statusMap.get(sub.problemId) !== 'SOLVED') {
+          statusMap.set(sub.problemId, 'ATTEMPTED');
+        }
+      }
+
+      const enrichedProblems = problems.map((p: any) => ({
+        ...p,
+        status: statusMap.get(p.id) || null
+      }));
+
       res.json({
-        data: problems,
+        data: enrichedProblems,
         meta: {
           total,
           page,
@@ -132,7 +158,7 @@ export class ProblemController {
 
       const testcases = (
         await Promise.all(
-          sampleTestcases.map(async (tc) => {
+          sampleTestcases.map(async (tc: any) => {
             try {
               const [input, expectedOutput] = await Promise.all([
                 getS3Text(tc.inputKey),

@@ -12,10 +12,15 @@ router.use(withTenant);
 
 router.get('/', AdminContestController.listContests);
 router.post('/', AdminContestController.createContest);
+router.patch('/:id', AdminContestController.updateContest);
 router.delete('/:id', AdminContestController.deleteContest);
 router.get('/:id/problems', AdminContestController.listContestProblems);
 router.post('/:id/problems', AdminContestController.attachProblem);
 router.delete('/:id/problems/:problemId', AdminContestController.detachProblem);
+
+router.get('/:id/leaderboard', AdminContestController.getLeaderboard);
+router.get('/:id/submissions', AdminContestController.listSubmissions);
+router.get('/submissions/:submissionId/code', AdminContestController.getSubmissionCode);
 
 router.get('/:id/proctor', ProctorController.listContestEvents);
 

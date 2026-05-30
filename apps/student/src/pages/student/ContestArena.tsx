@@ -58,6 +58,43 @@ export function ContestArena() {
   const [activeTestCaseIndex, setActiveTestCaseIndex] = useState(0);
   const editorContainerRef = useRef<HTMLDivElement>(null);
   const [editorHeight, setEditorHeight] = useState(400);
+  const [timeLeft, setTimeLeft] = useState<string>('');
+
+  useEffect(() => {
+    if (!contest || !contest.endTime) return;
+    const endTime = new Date(contest.endTime).getTime();
+    
+    const updateTime = () => {
+      const now = new Date().getTime();
+      const diff = endTime - now;
+      if (diff <= 0) {
+        setTimeLeft('ENDED');
+        return;
+      }
+      
+      if (contest.type === 'ASSIGNMENT') {
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        if (days > 0) {
+          setTimeLeft(`${days} day${days > 1 ? 's' : ''} left`);
+          return;
+        }
+      }
+
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      
+      const hStr = hours > 0 ? `${hours.toString().padStart(2, '0')}:` : '';
+      const mStr = minutes.toString().padStart(2, '0');
+      const sStr = seconds.toString().padStart(2, '0');
+      
+      setTimeLeft(`${hStr}${mStr}:${sStr}`);
+    };
+    
+    updateTime();
+    const interval = setInterval(updateTime, 1000);
+    return () => clearInterval(interval);
+  }, [contest]);
 
   useEffect(() => {
     const el = editorContainerRef.current;
@@ -178,8 +215,8 @@ export function ContestArena() {
           <h1 className="font-headline-sm font-bold text-white">{contest.title}</h1>
         </div>
         <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2 text-error font-code-md font-bold">
-            <Clock size={18} /> Active
+          <div className="flex items-center gap-2 text-error font-code-md font-bold min-w-[100px]">
+            <Clock size={18} /> {timeLeft || (contest.type === 'ASSIGNMENT' ? 'Assignment Active' : 'Active')}
           </div>
           <div className="flex items-center gap-2 text-tertiary text-sm px-3 py-1 bg-tertiary/10 border border-tertiary/20 rounded-full">
             <ShieldAlert size={14} /> Proctoring Active

@@ -1,0 +1,165 @@
+import { useState } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
+import { api } from '../../api/axios';
+import { User, Mail, Camera, Edit2, Save, X, BookOpen } from 'lucide-react';
+
+export function StudentProfile() {
+  const { user, setUser } = useAuth();
+  
+  const [isEditing, setIsEditing] = useState(false);
+  const [bio, setBio] = useState(user?.bio || '');
+  const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || '');
+  const [isSaving, setIsSaving] = useState(false);
+
+  const getDicebearAvatar = (name: string) => {
+    return `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`;
+  };
+
+  const currentAvatar = user?.avatarUrl || getDicebearAvatar(user?.name || 'Student');
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      const { data } = await api.put('/auth/me', {
+        bio,
+        avatarUrl: avatarUrl.trim() === '' ? undefined : avatarUrl
+      });
+      setUser(data.user);
+      setIsEditing(false);
+    } catch (err: any) {
+      alert(err.response?.data?.error?.message || 'Failed to update profile');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleCancel = () => {
+    setBio(user?.bio || '');
+    setAvatarUrl(user?.avatarUrl || '');
+    setIsEditing(false);
+  };
+
+  return (
+    <div className="flex-1 overflow-y-auto p-8 bg-[#0a0f1d] text-white">
+      <div className="max-w-3xl mx-auto space-y-8 pb-12">
+        
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight">My Profile</h1>
+            <p className="text-gray-400 mt-1">Manage your personal information and bio</p>
+          </div>
+          {!isEditing && (
+            <button
+              onClick={() => setIsEditing(true)}
+              className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-on-primary px-4 py-2 rounded-xl font-bold transition-all"
+            >
+              <Edit2 size={18} />
+              Edit Profile
+            </button>
+          )}
+        </div>
+
+        <div className="bg-[#111827] border border-[#2d3748] rounded-3xl overflow-hidden shadow-2xl relative">
+          <div className="h-32 bg-gradient-to-r from-primary/40 to-tertiary/40"></div>
+          
+          <div className="px-8 pb-8 relative">
+            <div className="flex justify-between items-end -mt-16 mb-6">
+              <div className="relative group">
+                <img 
+                  src={isEditing && avatarUrl ? avatarUrl : currentAvatar} 
+                  alt="Profile Avatar" 
+                  className="w-32 h-32 rounded-full border-4 border-[#111827] bg-[#1e293b] object-cover"
+                />
+                {isEditing && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full border-4 border-[#111827] opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Camera className="text-white" size={24} />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="space-y-6">
+                <div>
+                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
+                    <User size={14} /> Full Name
+                  </label>
+                  <div className="text-lg font-bold text-white bg-[#1e293b]/50 p-3 rounded-xl border border-[#2d3748]">
+                    {user?.name}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
+                    <Mail size={14} /> Email Address
+                  </label>
+                  <div className="text-lg font-bold text-white bg-[#1e293b]/50 p-3 rounded-xl border border-[#2d3748]">
+                    {user?.email}
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-6">
+                {isEditing && (
+                  <div>
+                    <label className="text-xs font-bold text-primary-container uppercase tracking-wider mb-2 flex items-center gap-2">
+                      <Camera size={14} /> Avatar Image URL
+                    </label>
+                    <input
+                      type="url"
+                      value={avatarUrl}
+                      onChange={(e) => setAvatarUrl(e.target.value)}
+                      placeholder="https://example.com/my-avatar.png"
+                      className="w-full bg-[#1e293b] border border-[#2d3748] focus:border-primary-container focus:ring-1 focus:ring-primary-container rounded-xl p-3 text-white transition-all outline-none"
+                    />
+                    <p className="text-xs text-gray-500 mt-2">Paste a direct link to an image. Leave blank to use an auto-generated avatar.</p>
+                  </div>
+                )}
+
+                <div>
+                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
+                    <BookOpen size={14} /> About Me (Bio)
+                  </label>
+                  {isEditing ? (
+                    <textarea
+                      value={bio}
+                      onChange={(e) => setBio(e.target.value)}
+                      placeholder="Write a little bit about yourself, your favorite programming languages, or your goals!"
+                      rows={5}
+                      className="w-full bg-[#1e293b] border border-[#2d3748] focus:border-primary-container focus:ring-1 focus:ring-primary-container rounded-xl p-3 text-white transition-all resize-none outline-none"
+                    />
+                  ) : (
+                    <div className="text-gray-300 bg-[#1e293b]/50 p-4 rounded-xl border border-[#2d3748] min-h-[120px] whitespace-pre-wrap">
+                      {user?.bio || <span className="text-gray-500 italic">No bio provided yet. Click 'Edit Profile' to add one!</span>}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {isEditing && (
+              <div className="mt-8 pt-6 border-t border-[#2d3748] flex justify-end gap-3">
+                <button
+                  onClick={handleCancel}
+                  disabled={isSaving}
+                  className="px-6 py-2.5 rounded-xl font-bold text-gray-400 hover:text-white hover:bg-[#1e293b] transition-all flex items-center gap-2"
+                >
+                  <X size={18} /> Cancel
+                </button>
+                <button
+                  onClick={handleSave}
+                  disabled={isSaving}
+                  className="px-6 py-2.5 rounded-xl font-bold bg-primary hover:bg-primary-hover text-on-primary transition-all flex items-center gap-2"
+                >
+                  <Save size={18} /> {isSaving ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            )}
+            
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}

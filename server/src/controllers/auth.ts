@@ -136,4 +136,25 @@ export class AuthController {
       res.status(401).json({ error: { code: 'UNAUTHORIZED', message: err.message } });
     }
   }
+
+  static async updateProfile(req: Request, res: Response) {
+    try {
+      if (!req.user) {
+         return res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Not authenticated' }});
+      }
+      const schema = z.object({
+        bio: z.string().optional(),
+        avatarUrl: z.string().url().optional().or(z.literal('')),
+      });
+      const data = schema.parse(req.body);
+      const user = await AuthService.updateProfile(req.user.id, data);
+      const { college, ...rest } = user as any;
+      res.json({ user: toUserDto(rest), college });
+    } catch (err: any) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
+      }
+      res.status(400).json({ error: { code: 'BAD_REQUEST', message: err.message } });
+    }
+  }
 }

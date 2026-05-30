@@ -130,6 +130,16 @@ export class ProblemService {
       }
     });
   }
+
+  static async unpublishProblem(prisma: any, id: string) {
+    return prisma.problem.update({
+      where: { id },
+      data: { 
+        visibility: 'DRAFT',
+        publishedAt: null
+      }
+    });
+  }
   
   static async archiveProblem(prisma: any, id: string) {
     return prisma.problem.update({

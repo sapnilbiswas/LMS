@@ -179,4 +179,16 @@ export class AuthService {
     if (!user) throw new Error('User not found');
     return user;
   }
+
+  static async updateProfile(userId: string, data: { bio?: string; avatarUrl?: string }) {
+    const user = await prisma.user.update({
+      where: { id: userId },
+      data: {
+        bio: data.bio !== undefined ? data.bio : undefined,
+        avatarUrl: data.avatarUrl !== undefined ? (data.avatarUrl || null) : undefined,
+      },
+      include: { college: true },
+    });
+    return user;
+  }
 }

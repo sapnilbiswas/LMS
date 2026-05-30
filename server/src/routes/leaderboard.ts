@@ -35,15 +35,15 @@ router.get('/', async (req, res, next) => {
     });
 
     // Aggregate unique solves in memory
-    const leaderboard = activeUsers.map(user => {
-      const uniqueSolves = new Set(user.submissions.map(s => s.problemId)).size;
+    const leaderboard = activeUsers.map((user: any) => {
+      const uniqueSolves = new Set(user.submissions.map((s: any) => s.problemId)).size;
       return {
         userId: user.id,
         name: user.name,
         email: user.email,
         solvedCount: uniqueSolves,
       };
-    }).sort((a, b) => b.solvedCount - a.solvedCount);
+    }).sort((a: any, b: any) => b.solvedCount - a.solvedCount);
 
     res.json(leaderboard);
   } catch (err: any) {

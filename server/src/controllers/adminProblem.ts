@@ -118,7 +118,16 @@ export class AdminProblemController {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
       }
-      console.error("ADMIN PROBLEM CREATE ERROR:", err); res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+      console.error("ADMIN PROBLEM PUBLISH ERROR:", err); res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async unpublishProblem(req: Request, res: Response) {
+    try {
+      const problem = await ProblemService.unpublishProblem(req.prisma, req.params.id as string);
+      res.json(toProblemDto(problem));
+    } catch (err: any) {
+      console.error("ADMIN PROBLEM UNPUBLISH ERROR:", err); res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
   }
 

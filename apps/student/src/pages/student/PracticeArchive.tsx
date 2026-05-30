@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
-import { Code2, Search, Play } from 'lucide-react';
+import { Code2, Search, Play, Check, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function PracticeArchive() {
@@ -78,7 +78,13 @@ export function PracticeArchive() {
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="text-on-surface-variant text-sm">-</span>
+                      {prob.status === 'SOLVED' ? (
+                        <span className="text-[green] font-bold text-sm flex items-center gap-1.5"><Check size={16}/> Solved</span>
+                      ) : prob.status === 'ATTEMPTED' ? (
+                        <span className="text-[#ff9900] font-bold text-sm flex items-center gap-1.5"><Clock size={16}/> Attempted</span>
+                      ) : (
+                        <span className="text-on-surface-variant text-sm">-</span>
+                      )}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <Link 

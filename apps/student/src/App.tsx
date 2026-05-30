@@ -14,6 +14,7 @@ import { PracticeSolve } from './pages/student/PracticeSolve';
 import { MySubmissions } from './pages/student/MySubmissions';
 import { SubmissionDetail } from './pages/student/SubmissionDetail';
 import { GlobalLeaderboard } from './pages/student/GlobalLeaderboard';
+import { StudentProfile } from './pages/student/StudentProfile';
 
 const NotFound = () => <div className="p-8 text-center"><h1 className="text-4xl font-bold">404</h1><p>Not Found</p></div>;
 
@@ -49,6 +50,7 @@ function App() {
             <Route path="submissions" element={<MySubmissions />} />
             <Route path="submissions/:id" element={<SubmissionDetail />} />
             <Route path="leaderboard" element={<GlobalLeaderboard />} />
+            <Route path="profile" element={<StudentProfile />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

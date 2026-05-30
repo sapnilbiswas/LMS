@@ -25,6 +25,8 @@ model User {
   email            String                @unique
   passwordHash     String
   name             String
+  avatarUrl        String?
+  bio              String?
   role             Role                  @default(USER)
   collegeId        String?
   createdAt        DateTime              @default(now())
@@ -105,6 +107,7 @@ model Contest {
   startTime       DateTime
   endTime         DateTime
   scoringMode     ScoringMode           @default(ICPC)
+  type            ContestType           @default(CONTEST)
   isPublic        Boolean               @default(false)
   isGlobal        Boolean               @default(false)
   classroomId     String?
@@ -245,4 +248,9 @@ enum ProctorEventType {
   PASTE
   DEVTOOLS
   WINDOW_RESIZE
+}
+
+enum ContestType {
+  CONTEST
+  ASSIGNMENT
 }

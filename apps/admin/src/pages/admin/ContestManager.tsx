@@ -16,6 +16,7 @@ export function ContestManager() {
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [scoringMode, setScoringMode] = useState<'ICPC' | 'POINTS'>('ICPC');
+  const [type, setType] = useState<'CONTEST' | 'ASSIGNMENT'>('CONTEST');
   const [visibility, setVisibility] = useState<'GLOBAL' | 'INSTITUTION'>('INSTITUTION');
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState('');
@@ -27,10 +28,22 @@ export function ContestManager() {
   const [availableProblems, setAvailableProblems] = useState<any[]>([]);
   
   const [newProblemId, setNewProblemId] = useState('');
+  const [problemSearch, setProblemSearch] = useState('');
   const [newProblemLabel, setNewProblemLabel] = useState('');
   const [newProblemPoints, setNewProblemPoints] = useState<number | string>(100);
   const [managing, setManaging] = useState(false);
   const [manageError, setManageError] = useState('');
+
+  // Edit Contest states
+  const [activeSettingsTab, setActiveSettingsTab] = useState<'details' | 'questions'>('details');
+  const [editTitle, setEditTitle] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editStartTime, setEditStartTime] = useState('');
+  const [editEndTime, setEditEndTime] = useState('');
+  const [editScoringMode, setEditScoringMode] = useState<'ICPC' | 'POINTS'>('ICPC');
+  const [editType, setEditType] = useState<'CONTEST' | 'ASSIGNMENT'>('CONTEST');
+  const [editVisibility, setEditVisibility] = useState<'GLOBAL' | 'INSTITUTION'>('INSTITUTION');
+  const [updating, setUpdating] = useState(false);
 
   useEffect(() => {
     fetchContests();
@@ -62,6 +75,7 @@ export function ContestManager() {
         startTime: new Date(startTime).toISOString(),
         endTime: new Date(endTime).toISOString(),
         scoringMode,
+        type,
         isPublic: visibility === 'INSTITUTION',
         isGlobal: visibility === 'GLOBAL'
       });
@@ -71,6 +85,7 @@ export function ContestManager() {
       setStartTime('');
       setEndTime('');
       setScoringMode('ICPC');
+      setType('CONTEST');
       setVisibility('INSTITUTION');
       setShowCreate(false);
       fetchContests();
@@ -96,8 +111,52 @@ export function ContestManager() {
     }
   };
 
+  const handleUpdateContest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editTitle.trim() || !editStartTime || !editEndTime) {
+      setManageError('Title, start time, and end time are required.');
+      return;
+    }
+    setUpdating(true);
+    setManageError('');
+    try {
+      await api.patch(`/admin/contests/${selectedContest.id}`, {
+        title: editTitle.trim(),
+        description: editDescription.trim() || undefined,
+        startTime: new Date(editStartTime).toISOString(),
+        endTime: new Date(editEndTime).toISOString(),
+        scoringMode: editScoringMode,
+        type: editType,
+        isPublic: editVisibility === 'INSTITUTION',
+        isGlobal: editVisibility === 'GLOBAL'
+      });
+      fetchContests();
+      setManageError('Contest updated successfully.');
+      setTimeout(() => setManageError(''), 3000);
+    } catch (err: any) {
+      console.error(err);
+      setManageError(err.response?.data?.error?.message || 'Failed to update contest');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
   const openManageProblems = async (contest: any) => {
     setSelectedContest(contest);
+    setActiveSettingsTab('details');
+    setEditTitle(contest.title);
+    setEditDescription(contest.description || '');
+    // format to YYYY-MM-DDThh:mm
+    const toLocalISO = (dateStr: string) => {
+      const d = new Date(dateStr);
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    };
+    setEditStartTime(toLocalISO(contest.startTime));
+    setEditEndTime(toLocalISO(contest.endTime));
+    setEditScoringMode(contest.scoringMode);
+    setEditType(contest.type || 'CONTEST');
+    setEditVisibility(contest.isGlobal ? 'GLOBAL' : 'INSTITUTION');
+
     setShowManageProblems(true);
     setManageError('');
     setContestProblems([]);
@@ -263,6 +322,20 @@ export function ContestManager() {
                   </select>
                 </div>
                 <div>
+                  <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Event Type</label>
+                  <select
+                    value={type}
+                    onChange={(e: any) => setType(e.target.value)}
+                    className="w-full px-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface"
+                  >
+                    <option value="CONTEST">Contest</option>
+                    <option value="ASSIGNMENT">Assignment</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
                   <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Visibility</label>
                   <select
                     value={visibility}
@@ -300,10 +373,10 @@ export function ContestManager() {
       {showManageProblems && selectedContest && (
         <div className="fixed inset-0 bg-[#000]/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-surface border border-outline-variant rounded-2xl max-w-3xl w-full p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200 overflow-y-auto max-h-[90vh] flex flex-col">
-            <div className="flex justify-between items-center mb-6 shrink-0">
+            <div className="flex justify-between items-center mb-4 shrink-0">
               <div>
                 <h3 className="font-headline-sm font-bold text-on-surface flex items-center gap-2">
-                  <List size={20} className="text-tertiary" /> Manage Questions
+                  <Settings size={20} className="text-tertiary" /> Contest Settings
                 </h3>
                 <p className="text-on-surface-variant font-body-sm mt-1">{selectedContest.title}</p>
               </div>
@@ -315,14 +388,127 @@ export function ContestManager() {
               </button>
             </div>
 
+            <div className="flex gap-4 border-b border-outline-variant mb-6 shrink-0">
+              <button
+                className={`pb-2 px-1 text-sm font-bold transition-colors ${activeSettingsTab === 'details' ? 'text-primary border-b-2 border-primary' : 'text-on-surface-variant hover:text-on-surface'}`}
+                onClick={() => setActiveSettingsTab('details')}
+              >
+                General Settings
+              </button>
+              <button
+                className={`pb-2 px-1 text-sm font-bold transition-colors ${activeSettingsTab === 'questions' ? 'text-primary border-b-2 border-primary' : 'text-on-surface-variant hover:text-on-surface'}`}
+                onClick={() => setActiveSettingsTab('questions')}
+              >
+                Questions
+              </button>
+            </div>
+
             {manageError && (
-              <div className="mb-4 shrink-0 bg-error-container text-on-error-container p-3 rounded-lg text-xs font-semibold">
+              <div className={`mb-4 shrink-0 p-3 rounded-lg text-xs font-semibold ${manageError === 'Contest updated successfully.' ? 'bg-[green]/10 text-[green]' : 'bg-error-container text-on-error-container'}`}>
                 {manageError}
               </div>
             )}
 
             <div className="flex-1 overflow-y-auto min-h-0 space-y-6 pr-2">
-              {/* Attached Problems List */}
+              {activeSettingsTab === 'details' && (
+                <form onSubmit={handleUpdateContest} className="space-y-4 pb-4">
+                  <div>
+                    <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Contest Title</label>
+                    <input
+                      type="text"
+                      value={editTitle}
+                      onChange={(e) => setEditTitle(e.target.value)}
+                      className="w-full px-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Description</label>
+                    <textarea
+                      value={editDescription}
+                      onChange={(e) => setEditDescription(e.target.value)}
+                      className="w-full px-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface h-20 resize-none"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Start Time</label>
+                      <input
+                        type="datetime-local"
+                        value={editStartTime}
+                        onChange={(e) => setEditStartTime(e.target.value)}
+                        className="w-full px-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">End Time</label>
+                      <input
+                        type="datetime-local"
+                        value={editEndTime}
+                        onChange={(e) => setEditEndTime(e.target.value)}
+                        className="w-full px-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Scoring Mode</label>
+                      <select
+                        value={editScoringMode}
+                        onChange={(e: any) => setEditScoringMode(e.target.value)}
+                        className="w-full px-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface"
+                      >
+                        <option value="ICPC">ICPC (Time-penalty based)</option>
+                        <option value="POINTS">POINTS (Absolute score)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Event Type</label>
+                      <select
+                        value={editType}
+                        onChange={(e: any) => setEditType(e.target.value)}
+                        className="w-full px-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface"
+                      >
+                        <option value="CONTEST">Contest</option>
+                        <option value="ASSIGNMENT">Assignment</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Visibility</label>
+                      <select
+                        value={editVisibility}
+                        onChange={(e: any) => setEditVisibility(e.target.value)}
+                        className="w-full px-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface"
+                      >
+                        <option value="INSTITUTION">Institution Only (Your College)</option>
+                        <option value="GLOBAL">Global (All Students)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end pt-4">
+                    <button 
+                      type="submit" 
+                      disabled={updating}
+                      className="bg-primary text-on-primary hover:bg-primary/90 px-6 py-2 rounded-lg font-bold transition-colors text-sm shadow-md"
+                    >
+                      {updating ? 'Saving...' : 'Save Changes'}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {activeSettingsTab === 'questions' && (
+                <>
+                  {/* Attached Problems List */}
               <div>
                 <h4 className="font-label-lg font-bold text-on-surface mb-3">Attached Problems ({contestProblems.length})</h4>
                 {contestProblems.length > 0 ? (
@@ -360,19 +546,29 @@ export function ContestManager() {
                 <form onSubmit={handleAddProblem} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                   <div className="md:col-span-6">
                     <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Select Problem</label>
-                    <select
-                      value={newProblemId}
-                      onChange={(e) => setNewProblemId(e.target.value)}
-                      className="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface text-sm"
-                      required
-                    >
-                      <option value="">-- Choose a problem --</option>
-                      {availableProblems
-                        .filter(p => !contestProblems.some(cp => cp.problemId === p.id))
-                        .map(p => (
-                          <option key={p.id} value={p.id}>{p.title} ({p.difficulty})</option>
-                        ))}
-                    </select>
+                    <div className="flex flex-col gap-2">
+                      <input 
+                        type="text" 
+                        placeholder="Search problems by title..." 
+                        value={problemSearch}
+                        onChange={(e) => setProblemSearch(e.target.value)}
+                        className="w-full px-3 py-1.5 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface text-xs"
+                      />
+                      <select
+                        value={newProblemId}
+                        onChange={(e) => setNewProblemId(e.target.value)}
+                        className="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface text-sm"
+                        required
+                      >
+                        <option value="">-- Choose a problem --</option>
+                        {availableProblems
+                          .filter(p => !contestProblems.some(cp => cp.problemId === p.id))
+                          .filter(p => p.title.toLowerCase().includes(problemSearch.toLowerCase()))
+                          .map(p => (
+                            <option key={p.id} value={p.id}>{p.title} ({p.difficulty})</option>
+                          ))}
+                      </select>
+                    </div>
                   </div>
                   <div className="md:col-span-2">
                     <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Label</label>
@@ -408,6 +604,8 @@ export function ContestManager() {
                   </div>
                 </form>
               </div>
+              </>
+              )}
             </div>
             <div className="shrink-0 pt-4 mt-4 border-t border-outline-variant/40 flex justify-end">
               <button 
@@ -432,7 +630,12 @@ export function ContestManager() {
               }`}>
                 {contest.status}
               </span>
-              <div className="flex gap-1">
+              {contest.type === 'ASSIGNMENT' && (
+                <span className="inline-flex items-center ml-2 px-2 py-1 rounded font-label-caps text-[10px] bg-secondary-container/30 text-secondary">
+                  ASSIGNMENT
+                </span>
+              )}
+              <div className="flex gap-1 ml-auto">
                 <button 
                   onClick={() => openManageProblems(contest)}
                   className="text-on-surface-variant hover:text-on-surface p-1.5 rounded-md hover:bg-surface-variant transition-colors"
