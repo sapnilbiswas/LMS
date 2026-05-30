@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:15-alpine
@@ -39,6 +37,7 @@ services:
   # We use the judge0-v1.13.0 image.
   judge0-server:
     image: judge0/judge0:1.13.1
+    platform: linux/amd64
     volumes:
       - judge0-server-config:/judge0
     ports:
@@ -61,6 +60,7 @@ services:
 
   judge0-worker:
     image: judge0/judge0:1.13.1
+    platform: linux/amd64
     command: ["./scripts/workers"]
     volumes:
       - judge0-worker-config:/judge0
