@@ -2,7 +2,8 @@
   "name": "mirai-lms-root",
   "private": true,
   "scripts": {
-    "dev": "npx concurrently \"npm run dev -w server\" \"npm run dev -w apps/admin\" \"npm run dev -w apps/student\" \"npm run dev -w apps/superadmin\""
+    "dev": "npx concurrently \"npm run dev -w server\" \"npm run dev -w apps/admin\" \"npm run dev -w apps/student\" \"npm run dev -w apps/superadmin\"",
+    "stop": "lsof -ti:4000,3666,3333,3000,3001,3002 | xargs kill -9"
   },
   "workspaces": [
     "apps/*",
