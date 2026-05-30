@@ -19,5 +19,8 @@ router.get('/analytics', SuperAdminController.getAnalytics);
 router.post('/problems', SuperAdminController.createGlobalProblem);
 router.get('/metrics', SuperAdminMetricsController.getSystemMetrics);
 router.get('/metrics/queue', SuperAdminMetricsController.getQueueMetrics);
+router.get('/students', SuperAdminController.listStudents);
+router.get('/students/:id', SuperAdminController.getStudentDetail);
 
 export default router;
+

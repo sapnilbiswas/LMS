@@ -103,4 +103,123 @@ export class SuperAdminController {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
   }
+
+  static async listStudents(req: Request, res: Response) {
+    try {
+      const students = await req.prisma.user.findMany({
+        where: { role: 'USER' },
+        include: { college: true },
+        orderBy: { createdAt: 'desc' }
+      });
+      res.json(students.map((u: any) => ({
+        ...toUserDto(u),
+        collegeName: u.college?.name || 'Unassigned',
+        collegeSlug: u.college?.slug || ''
+      })));
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async getStudentDetail(req: Request, res: Response) {
+    try {
+      const { id } = req.params;
+      const student = await req.prisma.user.findUnique({
+        where: { id },
+        include: { college: true }
+      });
+      if (!student || student.role !== 'USER') {
+        return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Student not found.' } });
+      }
+
+      // Fetch all submissions for the student
+      const submissions = await req.prisma.submission.findMany({
+        where: { userId: id },
+        include: {
+          problem: {
+            select: {
+              id: true,
+              title: true,
+              difficulty: true
+            }
+          }
+        },
+        orderBy: { createdAt: 'desc' }
+      });
+
+      // Get count of unique problems solved (verdict === 'AC')
+      const solvedSubmissions = submissions.filter((s: any) => s.verdict === 'AC');
+      const uniqueSolvedProblemIds = Array.from(new Set(solvedSubmissions.map((s: any) => s.problemId)));
+
+      // Calculate breakdown of solved problems
+      let easySolved = 0, mediumSolved = 0, hardSolved = 0;
+      const solvedProblems = await req.prisma.problem.findMany({
+        where: {
+          id: { in: uniqueSolvedProblemIds }
+        },
+        select: {
+          difficulty: true
+        }
+      });
+      solvedProblems.forEach((p: any) => {
+        if (p.difficulty === 'EASY') easySolved++;
+        else if (p.difficulty === 'MEDIUM') mediumSolved++;
+        else if (p.difficulty === 'HARD') hardSolved++;
+      });
+
+      // Count all active problems in DB for progress circular ring
+      const totalProblemsCount = await req.prisma.problem.count({
+        where: {
+          OR: [
+            { visibility: 'PUBLIC' },
+            { visibility: 'CONTEST_ONLY' },
+            { visibility: 'READY' }
+          ]
+        }
+      });
+
+      // Also get counts by difficulty for all problems
+      const allProblems = await req.prisma.problem.findMany({
+        where: {
+          OR: [
+            { visibility: 'PUBLIC' },
+            { visibility: 'CONTEST_ONLY' },
+            { visibility: 'READY' }
+          ]
+        },
+        select: {
+          difficulty: true
+        }
+      });
+      let easyTotal = 0, mediumTotal = 0, hardTotal = 0;
+      allProblems.forEach((p: any) => {
+        if (p.difficulty === 'EASY') easyTotal++;
+        else if (p.difficulty === 'MEDIUM') mediumTotal++;
+        else if (p.difficulty === 'HARD') hardTotal++;
+      });
+
+      res.json({
+        user: {
+          ...toUserDto(student),
+          collegeName: student.college?.name || 'Unassigned',
+          collegeSlug: student.college?.slug || ''
+        },
+        submissions,
+        stats: {
+          totalSolved: uniqueSolvedProblemIds.length,
+          easySolved,
+          mediumSolved,
+          hardSolved,
+          easyTotal,
+          mediumTotal,
+          hardTotal,
+          totalProblemsCount,
+          totalSubmissionsCount: submissions.length
+        }
+      });
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
 }
+

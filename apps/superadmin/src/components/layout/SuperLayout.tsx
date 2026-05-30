@@ -1,6 +1,6 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { LogOut, LayoutDashboard, Building2, Globe, ShieldAlert } from 'lucide-react';
+import { LogOut, LayoutDashboard, Building2, Globe, ShieldAlert, Users } from 'lucide-react';
 
 export function SuperLayout() {
   const { user, logout } = useAuth();
@@ -16,6 +16,7 @@ export function SuperLayout() {
     { path: '/super', label: 'Platform Analytics', icon: LayoutDashboard },
     { path: '/super/colleges', label: 'Institutions', icon: Building2 },
     { path: '/super/problems', label: 'Global Problem Bank', icon: Globe },
+    { path: '/super/students', label: 'Students', icon: Users },
   ];
 
   return (

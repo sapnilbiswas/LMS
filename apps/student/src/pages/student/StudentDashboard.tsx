@@ -288,7 +288,7 @@ export function StudentDashboard() {
               <h3 className="font-bold text-base mb-4 flex items-center gap-2">
                 <Calendar size={18} className="text-primary-container" /> 365 Days Activity Map
               </h3>
-              <div className="flex flex-wrap gap-1.5 justify-between">
+              <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-2 scrollbar-thin">
                 {Array.from({ length: 53 }).map((_, weekIndex) => (
                   <div key={weekIndex} className="flex flex-col gap-1.5">
                     {Array.from({ length: 7 }).map((_, dayIndex) => {
