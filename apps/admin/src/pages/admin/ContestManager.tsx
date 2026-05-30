@@ -55,8 +55,6 @@ export function ContestManager() {
       setStartTime('');
       setEndTime('');
       setScoringMode('ICPC');
-      setIsPublic(true);
-      setClassroomId('');
       setShowCreate(false);
       fetchContests();
     } catch (err: any) {

@@ -1,6 +1,6 @@
 {
-  "ignoreDeprecations": "6.0",
   "compilerOptions": {
+    "ignoreDeprecations": "6.0",
     "baseUrl": ".",
     "paths": {
       "@mirai/shared/*": ["../../packages/shared/src/*"]

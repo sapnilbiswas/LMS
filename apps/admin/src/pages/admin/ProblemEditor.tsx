@@ -86,7 +86,8 @@ export function ProblemEditor() {
       const inFiles: Record<string, string> = {};
       const outFiles: Record<string, string> = {};
 
-      for (const [relativePath, zipEntry] of Object.entries(loadedZip.files)) {
+      for (const [relativePath, zipEntryRaw] of Object.entries(loadedZip.files)) {
+        const zipEntry = zipEntryRaw as any;
         if (zipEntry.dir) continue;
         const content = await zipEntry.async('string');
         

@@ -73,7 +73,7 @@ export function LandingPage() {
   const words = ['Compile.', 'Compete.', 'Conquer.'];
 
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    let timer: ReturnType<typeof setTimeout>;
     const handleType = () => {
       const i = loopNum % words.length;
       const fullText = words[i];
