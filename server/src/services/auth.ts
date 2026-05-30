@@ -5,8 +5,6 @@ import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { OAuth2Client } from 'google-auth-library';
 
-const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
-
 export class AuthService {
   static async generateTokens(user: { id: string; role: string; collegeId: string | null }) {
     const roleMapped = user.role === 'USER' ? 'STUDENT' : user.role;
@@ -108,6 +106,7 @@ export class AuthService {
   }
 
   static async googleLogin(idToken: string) {
+    const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
     const ticket = await googleClient.verifyIdToken({
       idToken,
       audience: process.env.GOOGLE_CLIENT_ID,

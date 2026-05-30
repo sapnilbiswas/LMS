@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Trophy, ArrowLeft } from 'lucide-react';
+import { api } from '../../api/axios';
 
 export function LiveLeaderboard() {
   const { id } = useParams();

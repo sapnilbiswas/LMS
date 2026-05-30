@@ -14,6 +14,7 @@ import {
   Loader2,
   Sparkles
 } from 'lucide-react';
+import Editor from '@monaco-editor/react';
 
 const LANGUAGE_TEMPLATES: Record<string, { id: number; template: string }> = {
   'cpp': {
@@ -363,13 +364,27 @@ export function PracticeSolve() {
             <span>UTF-8</span>
           </div>
 
-          <textarea 
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            disabled={isRunning}
-            className="flex-1 w-full bg-[#0d111d] text-[#e2e8f0] font-mono text-sm p-6 outline-none resize-none leading-relaxed select-all"
-            spellCheck={false}
-          />
+          <div className="flex-1 w-full bg-[#0d111d] relative">
+            <Editor
+              height="100%"
+              theme="vs-dark"
+              language={selectedLang === 'cpp' ? 'cpp' : selectedLang}
+              value={code}
+              onChange={(val) => setCode(val || '')}
+              options={{
+                minimap: { enabled: false },
+                fontSize: 14,
+                fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+                scrollBeyondLastLine: false,
+                smoothScrolling: true,
+                padding: { top: 24, bottom: 24 },
+                wordWrap: 'on'
+              }}
+            />
+            {isRunning && (
+              <div className="absolute inset-0 bg-[#070b16]/50 z-20" />
+            )}
+          </div>
         </div>
 
       </div>
