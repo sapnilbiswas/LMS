@@ -26,7 +26,7 @@ export class AdminProblemController {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
       }
-      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+      console.error("ADMIN PROBLEM CREATE ERROR:", err); res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
   }
 
@@ -39,7 +39,7 @@ export class AdminProblemController {
       const problems = await ProblemService.listProblems(req.prisma, { status, tag, q });
       res.json(problems.map(toProblemDto));
     } catch (err: any) {
-      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+      console.error("ADMIN PROBLEM CREATE ERROR:", err); res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
   }
 
@@ -68,7 +68,7 @@ export class AdminProblemController {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
       }
-      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+      console.error("ADMIN PROBLEM CREATE ERROR:", err); res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
   }
 
@@ -89,7 +89,7 @@ export class AdminProblemController {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
       }
-      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+      console.error("ADMIN PROBLEM CREATE ERROR:", err); res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
   }
 
@@ -114,7 +114,7 @@ export class AdminProblemController {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
       }
-      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+      console.error("ADMIN PROBLEM CREATE ERROR:", err); res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
   }
 
@@ -123,7 +123,7 @@ export class AdminProblemController {
       const problem = await ProblemService.archiveProblem(req.prisma, req.params.id as string);
       res.json(toProblemDto(problem));
     } catch (err: any) {
-      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+      console.error("ADMIN PROBLEM CREATE ERROR:", err); res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
   }
 }

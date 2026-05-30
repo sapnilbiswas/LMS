@@ -2,7 +2,7 @@
   "name": "mirai-lms-root",
   "private": true,
   "scripts": {
-    "dev": "npm run dev --workspaces --if-present"
+    "dev": "npx concurrently \"npm run dev -w server\" \"npm run dev -w apps/admin\" \"npm run dev -w apps/student\" \"npm run dev -w apps/superadmin\""
   },
   "workspaces": [
     "apps/*",

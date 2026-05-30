@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../../api/axios';
-import { ArrowLeft, Save, Play, Upload } from 'lucide-react';
+import { ArrowLeft, Save, Play, Upload, Trash2 } from 'lucide-react';
+import JSZip from 'jszip';
 
 export function ProblemEditor() {
   const { id } = useParams();
@@ -12,7 +13,7 @@ export function ProblemEditor() {
     if (id === 'new') {
       setProblem({
         title: '',
-        description: '',
+        statementMd: '',
         difficulty: 'EASY',
         tags: [],
         testcases: []
@@ -36,14 +37,95 @@ export function ProblemEditor() {
 
   const handleSave = async () => {
     try {
+      let problemId = id;
       if (id === 'new') {
-        await api.post('/admin/problems', problem);
+        const { data } = await api.post('/admin/problems', problem);
+        problemId = data.id;
       } else {
         await api.patch(`/admin/problems/${id}`, problem);
       }
-      alert('Problem saved successfully');
+
+      if (problem.testcases && problem.testcases.length > 0) {
+        await api.post(`/admin/problems/${problemId}/testcases`, { cases: problem.testcases });
+      }
+
+      alert('Problem and testcases saved successfully');
     } catch (err) {
+      console.error(err);
       alert('Failed to save problem');
+    }
+  };
+
+  const handleAddCase = () => {
+    setProblem({
+      ...problem,
+      testcases: [...(problem.testcases || []), { input: '', output: '', isSample: false }]
+    });
+  };
+
+  const handleRemoveCase = (index: number) => {
+    const newCases = [...problem.testcases];
+    newCases.splice(index, 1);
+    setProblem({ ...problem, testcases: newCases });
+  };
+
+  const handleTestCaseChange = (index: number, field: string, value: any) => {
+    const newCases = [...problem.testcases];
+    newCases[index] = { ...newCases[index], [field]: value };
+    setProblem({ ...problem, testcases: newCases });
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const zip = new JSZip();
+      const loadedZip = await zip.loadAsync(file);
+      const extractedCases: any[] = [];
+      const inFiles: Record<string, string> = {};
+      const outFiles: Record<string, string> = {};
+
+      for (const [relativePath, zipEntry] of Object.entries(loadedZip.files)) {
+        if (zipEntry.dir) continue;
+        const content = await zipEntry.async('string');
+        
+        const name = relativePath.split('/').pop() || relativePath;
+        if (relativePath.includes('in/') || name.endsWith('.in')) {
+          inFiles[name.replace('.in', '').replace('.txt', '')] = content;
+        } else if (relativePath.includes('out/') || relativePath.includes('ans/') || name.endsWith('.out')) {
+          outFiles[name.replace('.out', '').replace('.txt', '').replace('ans', 'in')] = content;
+        }
+      }
+
+      for (const key of Object.keys(inFiles)) {
+        let outKey = key;
+        if (outFiles[key]) outKey = key;
+        else if (outFiles[key.replace('in', 'out')]) outKey = key.replace('in', 'out');
+        else if (outFiles[key.replace('in', 'ans')]) outKey = key.replace('in', 'ans');
+
+        if (outFiles[outKey]) {
+          extractedCases.push({
+            input: inFiles[key].trim(),
+            output: outFiles[outKey].trim(),
+            isSample: false
+          });
+        }
+      }
+
+      if (extractedCases.length === 0) {
+        alert('Could not find matching input/output files in the ZIP. Ensure they are named properly (e.g. 1.in and 1.out).');
+        return;
+      }
+
+      setProblem({
+        ...problem,
+        testcases: [...(problem.testcases || []), ...extractedCases]
+      });
+      alert(`Successfully extracted ${extractedCases.length} testcases from ZIP!`);
+    } catch (err) {
+      console.error(err);
+      alert('Error parsing ZIP file.');
     }
   };
 
@@ -65,7 +147,10 @@ export function ProblemEditor() {
           />
         </div>
         <div className="flex items-center gap-3">
-          <button className="px-4 py-2 bg-surface border border-outline-variant rounded-lg font-label-caps flex items-center gap-2 hover:bg-surface-variant transition-colors">
+          <button 
+            onClick={() => alert('Preview mode is coming soon!')}
+            className="px-4 py-2 bg-surface border border-outline-variant rounded-lg font-label-caps flex items-center gap-2 hover:bg-surface-variant transition-colors"
+          >
             <Play size={16} /> Preview
           </button>
           <button 
@@ -93,8 +178,8 @@ export function ProblemEditor() {
             </select>
           </div>
           <textarea
-            value={problem.description}
-            onChange={(e) => setProblem({...problem, description: e.target.value})}
+            value={problem.statementMd}
+            onChange={(e) => setProblem({...problem, statementMd: e.target.value})}
             placeholder="# Problem Description..."
             className="flex-1 p-4 bg-surface text-on-surface font-code-md border-none outline-none resize-none placeholder:text-outline"
           />
@@ -104,7 +189,13 @@ export function ProblemEditor() {
         <div className="w-1/2 flex flex-col bg-surface-container-lowest overflow-y-auto p-6">
           <h2 className="font-headline-sm font-bold text-on-surface mb-6">Testcase Manager</h2>
           
-          <div className="border border-dashed border-outline-variant rounded-xl p-8 flex flex-col items-center justify-center text-center hover:bg-surface-variant/30 transition-colors cursor-pointer mb-8">
+          <div className="relative border border-dashed border-outline-variant rounded-xl p-8 flex flex-col items-center justify-center text-center hover:bg-surface-variant/30 transition-colors cursor-pointer mb-8">
+            <input 
+              type="file" 
+              accept=".zip" 
+              onChange={handleFileUpload} 
+              className="absolute inset-0 opacity-0 cursor-pointer"
+            />
             <Upload size={32} className="text-on-surface-variant mb-4" />
             <h3 className="font-body-md font-semibold text-on-surface mb-1">Upload ZIP Archive</h3>
             <p className="font-body-sm text-on-surface-variant max-w-sm">
@@ -115,28 +206,48 @@ export function ProblemEditor() {
           <div className="space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="font-label-caps text-on-surface-variant">Manual Testcases</h3>
-              <button className="text-primary text-sm font-semibold hover:underline">+ Add Case</button>
+              <button onClick={handleAddCase} className="text-primary text-sm font-semibold hover:underline">+ Add Case</button>
             </div>
             
-            {/* Example testcase row */}
-            <div className="border border-outline-variant rounded-lg p-4 bg-surface">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-label-caps text-[10px] text-on-surface-variant mb-1">Standard Input</label>
-                  <textarea className="w-full h-24 bg-surface-container-low border border-outline-variant rounded p-2 font-code-sm text-on-surface outline-none focus:border-primary resize-none" defaultValue="1\n2" />
+            {problem?.testcases?.map((tc: any, idx: number) => (
+              <div key={idx} className="border border-outline-variant rounded-lg p-4 bg-surface relative group">
+                <button 
+                  onClick={() => handleRemoveCase(idx)}
+                  className="absolute top-2 right-2 p-1 text-on-surface-variant hover:text-error opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  <Trash2 size={16} />
+                </button>
+                <div className="grid grid-cols-2 gap-4 mt-2">
+                  <div>
+                    <label className="block font-label-caps text-[10px] text-on-surface-variant mb-1">Standard Input</label>
+                    <textarea 
+                      value={tc.input}
+                      onChange={(e) => handleTestCaseChange(idx, 'input', e.target.value)}
+                      className="w-full h-24 bg-surface-container-low border border-outline-variant rounded p-2 font-code-sm text-on-surface outline-none focus:border-primary resize-none" 
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-label-caps text-[10px] text-on-surface-variant mb-1">Expected Output</label>
+                    <textarea 
+                      value={tc.output}
+                      onChange={(e) => handleTestCaseChange(idx, 'output', e.target.value)}
+                      className="w-full h-24 bg-surface-container-low border border-outline-variant rounded p-2 font-code-sm text-on-surface outline-none focus:border-primary resize-none" 
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block font-label-caps text-[10px] text-on-surface-variant mb-1">Expected Output</label>
-                  <textarea className="w-full h-24 bg-surface-container-low border border-outline-variant rounded p-2 font-code-sm text-on-surface outline-none focus:border-primary resize-none" defaultValue="3" />
+                <div className="mt-3 flex justify-end">
+                  <label className="flex items-center gap-2 font-body-sm text-on-surface-variant cursor-pointer">
+                    <input 
+                      type="checkbox" 
+                      checked={!tc.isSample}
+                      onChange={(e) => handleTestCaseChange(idx, 'isSample', !e.target.checked)}
+                      className="rounded border-outline-variant text-primary focus:ring-primary bg-surface-container cursor-pointer" 
+                    />
+                    Is Hidden Case
+                  </label>
                 </div>
               </div>
-              <div className="mt-3 flex justify-end">
-                <label className="flex items-center gap-2 font-body-sm text-on-surface-variant">
-                  <input type="checkbox" className="rounded border-outline-variant text-primary focus:ring-primary bg-surface-container" />
-                  Is Hidden Case
-                </label>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
