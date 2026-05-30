@@ -18,18 +18,26 @@ export class ContestController {
       const activeOnly = req.query.active === 'true';
       const now = new Date();
       
-      // A user can see public contests in their college
-      // AND private contests where they are in the classroom
+      const orConditions: any[] = [
+        { isGlobal: true },
+        {
+          classroom: {
+            members: { some: { userId: req.user!.id } }
+          }
+        }
+      ];
+
+      if (req.user!.collegeId) {
+        orConditions.push({
+          AND: [
+            { isPublic: true },
+            { collegeId: req.user!.collegeId }
+          ]
+        });
+      }
       
       const whereClause: any = {
-        OR: [
-          { isPublic: true },
-          {
-            classroom: {
-              members: { some: { userId: req.user!.id } }
-            }
-          }
-        ]
+        OR: orConditions
       };
 
       if (activeOnly) {
@@ -39,10 +47,26 @@ export class ContestController {
 
       const contests = await req.prisma.contest.findMany({
         where: whereClause,
-        orderBy: { startTime: 'desc' }
+        orderBy: { startTime: 'desc' },
+        include: {
+          registrations: {
+            where: { userId: req.user!.id }
+          }
+        }
+      });
+
+      const formatted = contests.map((c: any) => {
+        let status = 'UPCOMING';
+        if (new Date(c.startTime) <= now && new Date(c.endTime) > now) status = 'ACTIVE';
+        else if (new Date(c.endTime) <= now) status = 'ENDED';
+        return { 
+          ...c, 
+          status,
+          isRegistered: c.registrations && c.registrations.length > 0
+        };
       });
       
-      res.json(contests);
+      res.json({ data: formatted });
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
@@ -61,7 +85,6 @@ export class ContestController {
                 select: {
                   id: true,
                   title: true,
-                  description: true,
                   statementMd: true,
                   difficulty: true,
                   cpuTimeLimit: true,
@@ -107,16 +130,13 @@ export class ContestController {
         ).filter(Boolean);
       }
 
-      // If private, ensure user is registered or in classroom
-      if (!contest.isPublic) {
-        // Simple check: user must be registered to view contest problems if it's private
-        const registration = await req.prisma.contestRegistration.findUnique({
-          where: { contestId_userId: { contestId, userId: req.user!.id } }
-        });
-        
-        if (!registration && req.user!.role !== 'ADMIN' && req.user!.role !== 'SUPER_ADMIN') {
-           return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Not registered for this private contest' } });
-        }
+      // Ensure user is registered to view the contest
+      const registration = await req.prisma.contestRegistration.findUnique({
+        where: { contestId_userId: { contestId, userId: req.user!.id } }
+      });
+      
+      if (!registration && req.user!.role !== 'ADMIN' && req.user!.role !== 'SUPER_ADMIN') {
+         return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'You must register for this contest to enter the arena' } });
       }
 
       res.json(contest);

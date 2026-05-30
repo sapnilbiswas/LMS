@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 export function StudentContests() {
   const [contests, setContests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [registering, setRegistering] = useState<string | null>(null);
 
   useEffect(() => {
     fetchContests();
@@ -19,6 +20,19 @@ export function StudentContests() {
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleRegister = async (contestId: string) => {
+    setRegistering(contestId);
+    try {
+      await api.post(`/contests/${contestId}/register`);
+      fetchContests(); // Refresh to update isRegistered
+    } catch (err: any) {
+      console.error(err);
+      alert(err.response?.data?.error?.message || 'Failed to register');
+    } finally {
+      setRegistering(null);
     }
   };
 
@@ -55,16 +69,36 @@ export function StudentContests() {
 
               <div className="mt-auto pt-4 border-t border-outline-variant/50 flex gap-3">
                 {contest.status === 'ACTIVE' ? (
-                  <Link 
-                    to={`/app/contests/${contest.id}/arena`}
-                    className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors flex items-center justify-center gap-2"
-                  >
-                    <Play size={16} /> Enter Arena
-                  </Link>
+                  contest.isRegistered ? (
+                    <Link 
+                      to={`/app/contests/${contest.id}/arena`}
+                      className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Play size={16} /> Enter Arena
+                    </Link>
+                  ) : (
+                    <button 
+                      onClick={() => handleRegister(contest.id)}
+                      disabled={registering === contest.id}
+                      className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors disabled:opacity-50"
+                    >
+                      {registering === contest.id ? 'Registering...' : 'Register to Enter'}
+                    </button>
+                  )
                 ) : contest.status === 'UPCOMING' ? (
-                  <button className="flex-1 text-center py-2 bg-surface-variant text-on-surface-variant cursor-not-allowed rounded-lg font-body-sm font-bold">
-                    Register
-                  </button>
+                  contest.isRegistered ? (
+                    <button disabled className="flex-1 text-center py-2 bg-[green]/20 text-[green] cursor-not-allowed rounded-lg font-body-sm font-bold border border-[green]/30">
+                      Registered ✓
+                    </button>
+                  ) : (
+                    <button 
+                      onClick={() => handleRegister(contest.id)}
+                      disabled={registering === contest.id}
+                      className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors disabled:opacity-50"
+                    >
+                      {registering === contest.id ? 'Registering...' : 'Register'}
+                    </button>
+                  )
                 ) : (
                   <Link 
                     to={`/app/contests/${contest.id}/leaderboard`}

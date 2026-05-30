@@ -10,6 +10,7 @@ import { GlobalProblemBank } from './pages/super/GlobalProblemBank';
 import { ProblemEditor } from './pages/super/ProblemEditor';
 import { StudentsList } from './pages/super/StudentsList';
 import { StudentProfile } from './pages/super/StudentProfile';
+import { AdminsList } from './pages/super/AdminsList';
 
 const NotFound = () => <div className="p-8 text-center"><h1 className="text-4xl font-bold">404</h1><p>Not Found</p></div>;
 
@@ -38,6 +39,7 @@ function App() {
             <Route index element={<SuperDashboard />} />
             <Route path="colleges" element={<CollegesList />} />
             <Route path="colleges/:id" element={<CollegeDetail />} />
+            <Route path="admins" element={<AdminsList />} />
             <Route path="problems" element={<GlobalProblemBank />} />
             <Route path="problems/:id" element={<ProblemEditor />} />
             <Route path="students" element={<StudentsList />} />

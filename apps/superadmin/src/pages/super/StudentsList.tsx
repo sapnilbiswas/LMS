@@ -7,6 +7,7 @@ export function StudentsList() {
   const [students, setStudents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCollege, setSelectedCollege] = useState('');
 
   useEffect(() => {
     fetchStudents();
@@ -23,13 +24,15 @@ export function StudentsList() {
     }
   };
 
+  const uniqueColleges = Array.from(new Set(students.map(s => s.collegeName).filter(Boolean)));
+
   const filteredStudents = students.filter((student) => {
     const search = searchTerm.toLowerCase();
-    return (
-      student.name?.toLowerCase().includes(search) ||
-      student.email?.toLowerCase().includes(search) ||
-      student.collegeName?.toLowerCase().includes(search)
-    );
+    const matchesSearch = student.name?.toLowerCase().includes(search) ||
+                          student.email?.toLowerCase().includes(search) ||
+                          student.collegeName?.toLowerCase().includes(search);
+    const matchesCollege = selectedCollege ? student.collegeName === selectedCollege : true;
+    return matchesSearch && matchesCollege;
   });
 
   return (
@@ -48,8 +51,8 @@ export function StudentsList() {
 
       {/* Main List Container */}
       <div className="bg-[#111827]/80 backdrop-blur-md border border-[#2d3748] rounded-2xl flex-1 flex flex-col overflow-hidden">
-        {/* Search Bar */}
-        <div className="p-4 border-b border-[#2d3748] flex gap-4 bg-[#1f2937]/30">
+        {/* Filters */}
+        <div className="p-4 border-b border-[#2d3748] flex gap-4 bg-[#1f2937]/30 items-center">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
             <input 
@@ -60,6 +63,20 @@ export function StudentsList() {
               className="w-full pl-9 pr-4 py-2 bg-[#0d111d] border border-[#2d3748] rounded-xl text-sm focus:border-primary-container outline-none placeholder-gray-500 text-white transition-all"
             />
           </div>
+          
+          <div className="relative w-64">
+            <select
+              value={selectedCollege}
+              onChange={(e) => setSelectedCollege(e.target.value)}
+              className="w-full px-4 py-2 bg-[#0d111d] border border-[#2d3748] rounded-xl text-sm focus:border-primary-container outline-none appearance-none text-white transition-all cursor-pointer"
+            >
+              <option value="">All Institutions</option>
+              {uniqueColleges.map((college, idx) => (
+                <option key={idx} value={college as string}>{college as string}</option>
+              ))}
+            </select>
+          </div>
+
           <div className="flex items-center text-xs text-gray-400 font-medium ml-auto">
             Showing {filteredStudents.length} of {students.length} students
           </div>

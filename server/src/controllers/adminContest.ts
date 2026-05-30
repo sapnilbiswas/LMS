@@ -44,6 +44,7 @@ export class AdminContestController {
         endTime: z.string().datetime(),
         scoringMode: z.enum(['ICPC', 'POINTS']).default('ICPC'),
         isPublic: z.boolean().default(false),
+        isGlobal: z.boolean().default(false),
         classroomId: z.string().optional()
       });
       const data = schema.parse(req.body);
@@ -57,6 +58,7 @@ export class AdminContestController {
           endTime: new Date(data.endTime),
           scoringMode: data.scoringMode,
           isPublic: data.isPublic,
+          isGlobal: data.isGlobal,
           classroomId: data.classroomId,
           createdById: req.user!.id
         }
@@ -106,6 +108,30 @@ export class AdminContestController {
   static async detachProblem(req: Request, res: Response) {
     try {
       await ContestService.detachProblem(req.prisma, req.params.id as string, req.params.problemId as string);
+      res.status(204).send();
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async deleteContest(req: Request, res: Response) {
+    try {
+      const contest = await req.prisma.contest.findUnique({
+        where: { id: req.params.id }
+      });
+
+      if (!contest) {
+        return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Contest not found' } });
+      }
+
+      if (contest.createdById !== req.user!.id && req.user!.role !== 'SUPER_ADMIN') {
+        return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'You can only delete contests you have created' } });
+      }
+
+      await req.prisma.contest.delete({
+        where: { id: req.params.id }
+      });
+
       res.status(204).send();
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });

@@ -49,6 +49,7 @@ api.interceptors.response.use(
         // Refresh failed — clear stored auth so ProtectedRoute can redirect
         localStorage.removeItem('mirai_admin_token');
         localStorage.removeItem('mirai_admin_user');
+        window.location.href = '/auth/admin-login';
         return Promise.reject(refreshError);
       }
     }

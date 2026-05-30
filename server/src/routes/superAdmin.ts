@@ -22,5 +22,9 @@ router.get('/metrics/queue', SuperAdminMetricsController.getQueueMetrics);
 router.get('/students', SuperAdminController.listStudents);
 router.get('/students/:id', SuperAdminController.getStudentDetail);
 
+router.get('/admins', SuperAdminController.listAdmins);
+router.post('/admins', SuperAdminController.createAdmin);
+router.delete('/admins/:id', SuperAdminController.deleteAdmin);
+
 export default router;
 

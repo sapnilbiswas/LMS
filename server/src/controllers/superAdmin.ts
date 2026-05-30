@@ -221,5 +221,47 @@ export class SuperAdminController {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
   }
+
+  static async listAdmins(req: Request, res: Response) {
+    try {
+      const admins = await SuperAdminService.listAdmins();
+      res.json(admins.map((admin: any) => ({
+        ...toUserDto(admin),
+        collegeName: admin.college?.name || 'Global',
+        collegeSlug: admin.college?.slug || ''
+      })));
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async createAdmin(req: Request, res: Response) {
+    try {
+      const schema = z.object({
+        email: z.string().email(),
+        name: z.string().min(1),
+        password: z.string().min(6),
+        collegeId: z.string().optional()
+      });
+      const data = schema.parse(req.body);
+      const adminUser = await SuperAdminService.createAdmin(data);
+      res.status(201).json(toUserDto(adminUser));
+    } catch (err: any) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
+      }
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async deleteAdmin(req: Request, res: Response) {
+    try {
+      const { id } = req.params;
+      await SuperAdminService.deleteAdmin(id);
+      res.status(204).send();
+    } catch (err: any) {
+      res.status(400).json({ error: { code: 'BAD_REQUEST', message: err.message } });
+    }
+  }
 }
 

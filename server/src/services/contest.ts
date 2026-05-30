@@ -7,13 +7,25 @@ export class ContestService {
     description?: string;
     startTime: Date;
     endTime: Date;
-    scoringMode: ScoringMode;
-    isPublic: boolean;
+    scoringMode?: ScoringMode;
+    isPublic?: boolean;
+    isGlobal?: boolean;
     classroomId?: string;
     createdById: string;
   }) {
     return prisma.contest.create({
-      data
+      data: {
+        collegeId: data.collegeId,
+        title: data.title,
+        description: data.description,
+        startTime: data.startTime,
+        endTime: data.endTime,
+        scoringMode: data.scoringMode,
+        isPublic: data.isPublic ?? false,
+        isGlobal: data.isGlobal ?? false,
+        classroomId: data.classroomId,
+        createdById: data.createdById
+      }
     });
   }
 
@@ -68,7 +80,7 @@ export class ContestService {
     const contest = await prisma.contest.findUnique({ where: { id: contestId } });
     if (!contest) throw new Error('Contest not found');
 
-    if (!contest.isPublic) {
+    if (!contest.isPublic && !contest.isGlobal) {
       if (!contest.classroomId) throw new Error('Private contest missing classroom mapping');
       
       const member = await prisma.classroomMember.findUnique({

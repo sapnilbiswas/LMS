@@ -15,6 +15,7 @@ export function SuperLayout() {
   const navItems = [
     { path: '/super', label: 'Platform Analytics', icon: LayoutDashboard },
     { path: '/super/colleges', label: 'Institutions', icon: Building2 },
+    { path: '/super/admins', label: 'Platform Admins', icon: ShieldAlert },
     { path: '/super/problems', label: 'Global Problem Bank', icon: Globe },
     { path: '/super/students', label: 'Students', icon: Users },
   ];

@@ -49,10 +49,12 @@ export function StudentDashboard() {
         setGrandTotalProblems(problemsArray.length);
 
         const subsRes = await api.get('/submissions');
-        setSubmissions(subsRes.data || []);
+        const subsArray = Array.isArray(subsRes.data) ? subsRes.data : (subsRes.data?.data || []);
+        setSubmissions(subsArray);
         
         const contestsRes = await api.get('/contests');
-        setContests(contestsRes.data || []);
+        const contestsArray = Array.isArray(contestsRes.data) ? contestsRes.data : (contestsRes.data?.data || []);
+        setContests(contestsArray);
       } catch (err) {
         console.error('Dashboard error:', err);
       } finally {

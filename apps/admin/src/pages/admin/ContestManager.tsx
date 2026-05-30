@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
-import { Trophy, Plus, Settings, Play, Calendar } from 'lucide-react';
+import { Trophy, Plus, Settings, Play, Calendar, Trash2, List } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 
 export function ContestManager() {
+  const { user } = useAuth();
   const [contests, setContests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -14,8 +16,21 @@ export function ContestManager() {
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [scoringMode, setScoringMode] = useState<'ICPC' | 'POINTS'>('ICPC');
+  const [visibility, setVisibility] = useState<'GLOBAL' | 'INSTITUTION'>('INSTITUTION');
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState('');
+
+  // Manage Problems Modal states
+  const [showManageProblems, setShowManageProblems] = useState(false);
+  const [selectedContest, setSelectedContest] = useState<any>(null);
+  const [contestProblems, setContestProblems] = useState<any[]>([]);
+  const [availableProblems, setAvailableProblems] = useState<any[]>([]);
+  
+  const [newProblemId, setNewProblemId] = useState('');
+  const [newProblemLabel, setNewProblemLabel] = useState('');
+  const [newProblemPoints, setNewProblemPoints] = useState<number | string>(100);
+  const [managing, setManaging] = useState(false);
+  const [manageError, setManageError] = useState('');
 
   useEffect(() => {
     fetchContests();
@@ -47,7 +62,8 @@ export function ContestManager() {
         startTime: new Date(startTime).toISOString(),
         endTime: new Date(endTime).toISOString(),
         scoringMode,
-        isPublic: true
+        isPublic: visibility === 'INSTITUTION',
+        isGlobal: visibility === 'GLOBAL'
       });
       // Reset state
       setTitle('');
@@ -55,6 +71,7 @@ export function ContestManager() {
       setStartTime('');
       setEndTime('');
       setScoringMode('ICPC');
+      setVisibility('INSTITUTION');
       setShowCreate(false);
       fetchContests();
     } catch (err: any) {
@@ -62,6 +79,86 @@ export function ContestManager() {
       setError(err.response?.data?.error?.message || 'Failed to create contest');
     } finally {
       setCreating(false);
+    }
+  };
+
+  const handleDeleteContest = async (contestId: string) => {
+    if (!window.confirm('Are you sure you want to delete this contest? This action cannot be undone.')) {
+      return;
+    }
+    
+    try {
+      await api.delete(`/admin/contests/${contestId}`);
+      fetchContests();
+    } catch (err: any) {
+      console.error(err);
+      alert(err.response?.data?.error?.message || 'Failed to delete contest');
+    }
+  };
+
+  const openManageProblems = async (contest: any) => {
+    setSelectedContest(contest);
+    setShowManageProblems(true);
+    setManageError('');
+    setContestProblems([]);
+    setAvailableProblems([]);
+    
+    try {
+      const { data: cpData } = await api.get(`/admin/contests/${contest.id}/problems`);
+      setContestProblems(cpData.data || []);
+      
+      const { data: apData } = await api.get(`/admin/problems`);
+      setAvailableProblems(Array.isArray(apData) ? apData : (apData.data || []));
+    } catch (err: any) {
+      console.error(err);
+      setManageError('Failed to load problems');
+    }
+  };
+
+  const handleAddProblem = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newProblemId || !newProblemLabel) return;
+    
+    setManaging(true);
+    setManageError('');
+    try {
+      await api.post(`/admin/contests/${selectedContest.id}/problems`, {
+        problemId: newProblemId,
+        label: newProblemLabel.toUpperCase(),
+        points: Number(newProblemPoints),
+        ordering: contestProblems.length + 1
+      });
+      
+      const { data: cpData } = await api.get(`/admin/contests/${selectedContest.id}/problems`);
+      setContestProblems(cpData.data || []);
+      
+      setNewProblemId('');
+      setNewProblemLabel('');
+      setNewProblemPoints(100);
+      
+      fetchContests();
+    } catch (err: any) {
+      console.error(err);
+      setManageError(typeof err.response?.data?.error?.message === 'string' ? err.response?.data?.error?.message : 'Failed to attach problem');
+    } finally {
+      setManaging(false);
+    }
+  };
+
+  const handleRemoveProblem = async (problemId: string) => {
+    setManaging(true);
+    setManageError('');
+    try {
+      await api.delete(`/admin/contests/${selectedContest.id}/problems/${problemId}`);
+      
+      const { data: cpData } = await api.get(`/admin/contests/${selectedContest.id}/problems`);
+      setContestProblems(cpData.data || []);
+      fetchContests();
+    } catch (err: any) {
+      console.error(err);
+      setManageError(typeof err.response?.data?.error?.message === 'string' ? err.response?.data?.error?.message : 'Failed to remove problem');
+    } finally {
+      setManaging(false);
     }
   };
 
@@ -153,16 +250,29 @@ export function ContestManager() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Scoring Mode</label>
-                <select
-                  value={scoringMode}
-                  onChange={(e: any) => setScoringMode(e.target.value)}
-                  className="w-full px-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface"
-                >
-                  <option value="ICPC">ICPC (Time-penalty based)</option>
-                  <option value="POINTS">POINTS (Absolute score)</option>
-                </select>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Scoring Mode</label>
+                  <select
+                    value={scoringMode}
+                    onChange={(e: any) => setScoringMode(e.target.value)}
+                    className="w-full px-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface"
+                  >
+                    <option value="ICPC">ICPC (Time-penalty based)</option>
+                    <option value="POINTS">POINTS (Absolute score)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Visibility</label>
+                  <select
+                    value={visibility}
+                    onChange={(e: any) => setVisibility(e.target.value)}
+                    className="w-full px-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface"
+                  >
+                    <option value="INSTITUTION">Institution Only (Your College)</option>
+                    <option value="GLOBAL">Global (All Students)</option>
+                  </select>
+                </div>
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-outline-variant/40">
@@ -186,6 +296,131 @@ export function ContestManager() {
         </div>
       )}
 
+      {/* Manage Problems Modal */}
+      {showManageProblems && selectedContest && (
+        <div className="fixed inset-0 bg-[#000]/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-surface border border-outline-variant rounded-2xl max-w-3xl w-full p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200 overflow-y-auto max-h-[90vh] flex flex-col">
+            <div className="flex justify-between items-center mb-6 shrink-0">
+              <div>
+                <h3 className="font-headline-sm font-bold text-on-surface flex items-center gap-2">
+                  <List size={20} className="text-tertiary" /> Manage Questions
+                </h3>
+                <p className="text-on-surface-variant font-body-sm mt-1">{selectedContest.title}</p>
+              </div>
+              <button 
+                onClick={() => setShowManageProblems(false)}
+                className="text-on-surface-variant hover:text-on-surface p-1 rounded-full hover:bg-surface-variant/40 transition-all"
+              >
+                ✕
+              </button>
+            </div>
+
+            {manageError && (
+              <div className="mb-4 shrink-0 bg-error-container text-on-error-container p-3 rounded-lg text-xs font-semibold">
+                {manageError}
+              </div>
+            )}
+
+            <div className="flex-1 overflow-y-auto min-h-0 space-y-6 pr-2">
+              {/* Attached Problems List */}
+              <div>
+                <h4 className="font-label-lg font-bold text-on-surface mb-3">Attached Problems ({contestProblems.length})</h4>
+                {contestProblems.length > 0 ? (
+                  <div className="space-y-2">
+                    {contestProblems.map((cp) => (
+                      <div key={cp.id} className="flex justify-between items-center p-3 bg-surface-container-low border border-outline-variant rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <span className="font-bold text-primary font-mono text-lg w-6 text-center">{cp.label}</span>
+                          <div>
+                            <p className="font-bold text-on-surface text-sm">{cp.problem.title}</p>
+                            <p className="text-on-surface-variant text-xs">{cp.points} Points • {cp.problem.difficulty}</p>
+                          </div>
+                        </div>
+                        <button
+                          disabled={managing}
+                          onClick={() => handleRemoveProblem(cp.problemId)}
+                          className="text-error hover:bg-error/10 p-2 rounded-lg transition-colors disabled:opacity-50"
+                          title="Remove problem"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-sm text-on-surface-variant py-4 text-center border border-dashed border-outline-variant rounded-lg">
+                    No problems attached yet.
+                  </div>
+                )}
+              </div>
+
+              {/* Add New Problem Form */}
+              <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5">
+                <h4 className="font-label-lg font-bold text-on-surface mb-4">Add Problem from Bank</h4>
+                <form onSubmit={handleAddProblem} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                  <div className="md:col-span-6">
+                    <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Select Problem</label>
+                    <select
+                      value={newProblemId}
+                      onChange={(e) => setNewProblemId(e.target.value)}
+                      className="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface text-sm"
+                      required
+                    >
+                      <option value="">-- Choose a problem --</option>
+                      {availableProblems
+                        .filter(p => !contestProblems.some(cp => cp.problemId === p.id))
+                        .map(p => (
+                          <option key={p.id} value={p.id}>{p.title} ({p.difficulty})</option>
+                        ))}
+                    </select>
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Label</label>
+                    <input
+                      type="text"
+                      value={newProblemLabel}
+                      onChange={(e) => setNewProblemLabel(e.target.value)}
+                      placeholder="e.g. A"
+                      className="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface uppercase text-sm"
+                      maxLength={3}
+                      required
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Points</label>
+                    <input
+                      type="number"
+                      value={newProblemPoints}
+                      onChange={(e) => setNewProblemPoints(e.target.value)}
+                      className="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface text-sm"
+                      min="1"
+                      required
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <button
+                      type="submit"
+                      disabled={managing || !newProblemId}
+                      className="w-full bg-primary text-on-primary hover:bg-primary/90 px-4 py-2 rounded-lg font-bold transition-colors text-sm shadow-sm disabled:opacity-50"
+                    >
+                      {managing ? '...' : 'Add'}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            <div className="shrink-0 pt-4 mt-4 border-t border-outline-variant/40 flex justify-end">
+              <button 
+                onClick={() => setShowManageProblems(false)}
+                className="bg-surface-variant text-on-surface hover:bg-surface-container-high px-6 py-2 rounded-lg font-bold transition-colors text-sm"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {contests.map((contest) => (
           <div key={contest.id} className="bg-surface border border-outline-variant rounded-xl p-6 flex flex-col hover:border-outline transition-colors">
@@ -197,9 +432,24 @@ export function ContestManager() {
               }`}>
                 {contest.status}
               </span>
-              <button className="text-on-surface-variant hover:text-on-surface">
-                <Settings size={18} />
-              </button>
+              <div className="flex gap-1">
+                <button 
+                  onClick={() => openManageProblems(contest)}
+                  className="text-on-surface-variant hover:text-on-surface p-1.5 rounded-md hover:bg-surface-variant transition-colors"
+                  title="Manage Questions"
+                >
+                  <Settings size={18} />
+                </button>
+                {(contest.createdById === user?.id || user?.role === 'SUPER_ADMIN') && (
+                  <button 
+                    onClick={() => handleDeleteContest(contest.id)}
+                    className="text-error hover:text-error hover:bg-error/10 p-1.5 rounded-md transition-colors"
+                    title="Delete Contest"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                )}
+              </div>
             </div>
             
             <h3 className="font-headline-sm font-bold text-on-surface mb-2">{contest.title}</h3>

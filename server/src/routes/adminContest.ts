@@ -12,6 +12,7 @@ router.use(withTenant);
 
 router.get('/', AdminContestController.listContests);
 router.post('/', AdminContestController.createContest);
+router.delete('/:id', AdminContestController.deleteContest);
 router.get('/:id/problems', AdminContestController.listContestProblems);
 router.post('/:id/problems', AdminContestController.attachProblem);
 router.delete('/:id/problems/:problemId', AdminContestController.detachProblem);
