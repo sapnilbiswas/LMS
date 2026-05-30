@@ -9,6 +9,7 @@ import { ProblemEditor } from './pages/admin/ProblemEditor';
 import { ContestManager } from './pages/admin/ContestManager';
 import { LiveMonitor } from './pages/admin/LiveMonitor';
 import { Classrooms } from './pages/admin/Classrooms';
+import { GlobalLeaderboard } from './pages/admin/GlobalLeaderboard';
 
 const NotFound = () => <div className="p-8 text-center"><h1 className="text-4xl font-bold">404</h1><p>Not Found</p></div>;
 
@@ -40,6 +41,7 @@ function App() {
             <Route path="contests" element={<ContestManager />} />
             <Route path="contests/:id/monitor" element={<LiveMonitor />} />
             <Route path="classrooms" element={<Classrooms />} />
+            <Route path="leaderboard" element={<GlobalLeaderboard />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

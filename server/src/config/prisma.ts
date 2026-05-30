@@ -18,15 +18,14 @@ export const tenantScopedPrisma = (collegeId: string | null) => {
           const tenantModels = ['User', 'Classroom', 'Problem', 'Contest'];
           
           if (tenantModels.includes(model)) {
-            // Add collegeId to the where clause
             const anyArgs = args as any;
-            if (!anyArgs.where) {
+            
+            // Only add 'where' for read, update, or delete operations. create/createMany do not accept 'where'.
+            const needsWhere = ['findMany', 'findFirst', 'findUnique', 'update', 'updateMany', 'delete', 'deleteMany'].includes(operation);
+            if (needsWhere && !anyArgs.where) {
               anyArgs.where = {};
             }
             
-            // For problems, we often want to include global problems (collegeId: null)
-            // But strict tenancy means we only modify our own. 
-            // We'll enforce this globally for all tenant models.
             if (operation === 'findMany' || operation === 'findFirst' || operation === 'findUnique') {
               if (model === 'Problem') {
                  // For problems: allow own problems OR global problems

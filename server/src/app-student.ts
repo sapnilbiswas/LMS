@@ -13,6 +13,7 @@ import classroomRouter from './routes/classroom';
 import contestRouter from './routes/contest';
 import submissionRouter from './routes/submission';
 import problemRouter from './routes/problem';
+import leaderboardRouter from './routes/leaderboard';
 
 dotenv.config();
 
@@ -50,6 +51,7 @@ app.use('/classrooms', classroomRouter);
 app.use('/contests', contestRouter);
 app.use('/submissions', submissionRouter);
 app.use('/problems', problemRouter);
+app.use('/leaderboard', leaderboardRouter);
 
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'Student Backend is running' });
