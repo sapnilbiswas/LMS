@@ -9,7 +9,7 @@ export function SuperLayout() {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/auth/super-login');
+    window.location.href = 'http://localhost:3000';
   };
 
   const navItems = [

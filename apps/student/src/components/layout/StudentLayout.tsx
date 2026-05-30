@@ -6,7 +6,8 @@ import {
   Code2, 
   Trophy, 
   User, 
-  Clock 
+  Clock,
+  Award
 } from 'lucide-react';
 
 export function StudentLayout() {
@@ -15,7 +16,7 @@ export function StudentLayout() {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/auth/login');
+    navigate('/');
   };
 
   return (
@@ -74,6 +75,20 @@ export function StudentLayout() {
           >
             <Trophy size={20} />
             <span>Contests</span>
+          </NavLink>
+
+          <NavLink 
+            to="/app/leaderboard" 
+            className={({ isActive }) => 
+              `flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-body-md ${
+                isActive 
+                  ? 'bg-primary text-on-primary font-bold shadow-md shadow-primary/20' 
+                  : 'text-on-surface-variant hover:text-white hover:bg-[#1e293b]/60'
+              }`
+            }
+          >
+            <Award size={20} />
+            <span>Leaderboard</span>
           </NavLink>
 
           <NavLink 

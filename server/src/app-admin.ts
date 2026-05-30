@@ -13,6 +13,7 @@ import adminProblemRouter from './routes/adminProblem';
 import adminClassroomRouter from './routes/adminClassroom';
 import adminContestRouter from './routes/adminContest';
 import adminAnalyticsRouter from './routes/adminAnalytics';
+import leaderboardRouter from './routes/leaderboard';
 
 dotenv.config();
 
@@ -50,6 +51,7 @@ app.use('/admin/problems', adminProblemRouter);
 app.use('/admin/classrooms', adminClassroomRouter);
 app.use('/admin/contests', adminContestRouter);
 app.use('/admin/analytics', adminAnalyticsRouter);
+app.use('/admin/leaderboard', leaderboardRouter);
 
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'Admin Backend is running' });
