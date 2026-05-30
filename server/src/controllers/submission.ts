@@ -3,30 +3,22 @@ import { z } from 'zod';
 import { SubmissionService } from '../services/submission';
 import { Judge0Service } from '../services/judge0';
 import { getS3Text } from '../config/s3';
+import { evaluateTestcaseResult } from '../utils/judgeEvaluation';
 
 const RUN_TESTCASE_LIMIT = 3;
 
-function normalizeOutput(output: string | null | undefined): string {
-  if (!output) return '';
-  return output.replace(/\r\n/g, '\n').trim();
-}
+function formatRunResult(result: any, ctx: { input: string; expectedOutput: string | null; isCustom: boolean }) {
+  const evaluated = ctx.isCustom || ctx.expectedOutput == null
+    ? { verdict: result.status, passed: result.status?.id === 3 }
+    : evaluateTestcaseResult(result, ctx.expectedOutput);
 
-function evaluateRunResult(result: any, ctx: { input: string; expectedOutput: string | null; isCustom: boolean }) {
-  let status = result.status;
-  let passed = status?.id === 3;
-
-  if (!ctx.isCustom && ctx.expectedOutput != null && passed) {
-    const actual = normalizeOutput(result.stdout);
-    const expected = normalizeOutput(ctx.expectedOutput);
-    if (actual !== expected) {
-      status = { id: 4, description: 'Wrong Answer' };
-      passed = false;
-    }
-  }
+  const status = ctx.isCustom || ctx.expectedOutput == null
+    ? result.status
+    : { id: evaluated.verdict === 'AC' ? 3 : evaluated.verdict === 'WA' ? 4 : result.status?.id, description: evaluated.verdict === 'AC' ? 'Accepted' : evaluated.verdict === 'WA' ? 'Wrong Answer' : result.status?.description };
 
   return {
     status,
-    passed,
+    passed: evaluated.passed ?? (result.status?.id === 3),
     time: result.time,
     memory: result.memory,
     stdout: result.stdout,
@@ -153,6 +145,35 @@ export class SubmissionController {
     }
   }
 
+  static async getSubmission(req: Request, res: Response) {
+    try {
+      const submission = await req.prisma.submission.findFirst({
+        where: {
+          id: req.params.id,
+          userId: req.user!.id
+        },
+        include: {
+          problem: { select: { id: true, title: true, slug: true } }
+        }
+      });
+
+      if (!submission) {
+        return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Submission not found' } });
+      }
+
+      let code: string | null = null;
+      try {
+        code = await getS3Text(submission.codeKey);
+      } catch {
+        code = null;
+      }
+
+      res.json({ ...submission, code });
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
   static async runCode(req: Request, res: Response) {
     try {
       const schema = z.object({
@@ -239,7 +260,7 @@ export class SubmissionController {
       }
 
       const results = await Judge0Service.runSynchronousBatch(judge0Payloads);
-      const formattedResults = results.map((r, i) => evaluateRunResult(r, testcaseContext[i]));
+      const formattedResults = results.map((r, i) => formatRunResult(r, testcaseContext[i]));
 
       res.json({ results: formattedResults });
 

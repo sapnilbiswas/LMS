@@ -3,10 +3,12 @@ import { useParams, Link } from 'react-router-dom';
 import { api } from '../../api/axios';
 import { 
   ArrowLeft, Clock, ShieldAlert, Play, Send, 
-  Code2, Terminal, Cpu, CheckCircle2, XCircle, 
-  Loader2, Sparkles, List, AlertCircle
+  Code2, Terminal, CheckCircle2, XCircle, 
+  Loader2, List, AlertCircle
 } from 'lucide-react';
 import Editor from '@monaco-editor/react';
+import { pollSubmissionUntilDone } from '../../hooks/useSubmission';
+import { SubmissionVerdictModal } from '../../components/SubmissionVerdictModal';
 
 const LANGUAGE_TEMPLATES: Record<string, { id: number; template: string }> = {
   'cpp': {
@@ -145,36 +147,13 @@ export function ContestArena() {
 
     try {
       const { data } = await api.post('/submissions', payload);
-      const submissionId = data.id;
-
-      // Poll
-      let attempts = 0;
-      const interval = setInterval(async () => {
-        try {
-          const subsRes = await api.get(`/submissions?contestId=${id}&problemId=${currentProblem.id}`);
-          const currentSub = subsRes.data.find((s: any) => s.id === submissionId);
-          
-          if (currentSub && currentSub.verdict !== 'PENDING' && currentSub.verdict !== 'JUDGING') {
-            clearInterval(interval);
-            setVerdict(currentSub);
-            setIsRunning(false);
-            fetchSubmissions(currentProblem.id);
-          }
-        } catch (pollErr) {
-          console.error('Error polling submission', pollErr);
-        }
-
-        attempts++;
-        if (attempts > 30) {
-          clearInterval(interval);
-          setIsRunning(false);
-          alert('Submission evaluation timed out.');
-        }
-      }, 2000);
-
+      const result = await pollSubmissionUntilDone(data.id);
+      setVerdict(result);
+      fetchSubmissions(currentProblem.id);
     } catch (err: any) {
+      alert(err.response?.data?.error?.message || err.message || 'Failed to submit code');
+    } finally {
       setIsRunning(false);
-      alert(err.response?.data?.error?.message || 'Failed to submit code');
     }
   };
 
@@ -345,56 +324,11 @@ export function ContestArena() {
         <div className="w-[55%] flex flex-col bg-[#0f1424] relative text-white min-h-0 overflow-hidden">
           
           {verdict && (
-            <div className="absolute inset-0 bg-[#070b16]/95 z-30 flex flex-col items-center justify-center p-8 transition-all animate-in fade-in zoom-in duration-200">
-              <div className="max-w-md w-full bg-[#111827] border border-[#2d3748] rounded-2xl p-6 shadow-2xl flex flex-col items-center text-center">
-                {verdict.verdict === 'AC' ? (
-                  <>
-                    <div className="w-16 h-16 rounded-full bg-green-500/10 border border-green-500/30 flex items-center justify-center mb-4">
-                      <CheckCircle2 size={36} className="text-green-400" />
-                    </div>
-                    <h3 className="text-2xl font-extrabold text-green-400 mb-1 flex items-center gap-1.5 justify-center">
-                      Accepted <Sparkles className="text-yellow-500" size={18} />
-                    </h3>
-                    <p className="text-sm text-gray-400 mb-6">Congratulations! You successfully solved {currentProblem?.title}.</p>
-                  </>
-                ) : (
-                  <>
-                    <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center mb-4">
-                      <XCircle size={36} className="text-red-400" />
-                    </div>
-                    <h3 className="text-2xl font-extrabold text-red-400 mb-1">
-                      {verdict.verdict === 'WA' ? 'Wrong Answer' :
-                       verdict.verdict === 'TLE' ? 'Time Limit Exceeded' :
-                       verdict.verdict === 'MLE' ? 'Memory Limit Exceeded' :
-                       verdict.verdict === 'CE' ? 'Compilation Error' : 'Runtime Error'}
-                    </h3>
-                    <p className="text-sm text-gray-400 mb-6">Your code failed on the hidden testcases.</p>
-                  </>
-                )}
-
-                <div className="grid grid-cols-2 gap-4 w-full p-4 bg-[#1f2937]/50 rounded-xl border border-[#2d3748] mb-6 text-sm font-mono">
-                  <div className="text-left">
-                    <span className="text-gray-400 text-xs block mb-0.5">RUNTIME</span>
-                    <span className="font-bold flex items-center gap-1 text-white">
-                      <Cpu size={14} className="text-primary-container" /> {verdict.runtimeMs || '--'} ms
-                    </span>
-                  </div>
-                  <div className="text-left">
-                    <span className="text-gray-400 text-xs block mb-0.5">MEMORY</span>
-                    <span className="font-bold flex items-center gap-1 text-white">
-                      <Terminal size={14} className="text-tertiary" /> {verdict.memoryKb || '--'} KB
-                    </span>
-                  </div>
-                </div>
-
-                <button 
-                  onClick={() => setVerdict(null)}
-                  className="w-full bg-[#1e293b] hover:bg-[#2d3748] text-white py-3 rounded-xl font-bold transition-all border border-[#334155]"
-                >
-                  Continue Coding
-                </button>
-              </div>
-            </div>
+            <SubmissionVerdictModal
+              verdict={verdict}
+              onClose={() => setVerdict(null)}
+              closeLabel="Continue Coding"
+            />
           )}
 
           {isRunning && (

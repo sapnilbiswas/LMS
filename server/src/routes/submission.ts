@@ -12,5 +12,6 @@ router.use(withTenant);
 router.post('/', submissionRateLimiter, SubmissionController.submit);
 router.post('/run', submissionRateLimiter, SubmissionController.runCode);
 router.get('/', SubmissionController.listMySubmissions);
+router.get('/:id', SubmissionController.getSubmission);
 
 export default router;

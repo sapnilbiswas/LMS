@@ -4,14 +4,10 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import os from 'os';
+import { normalizeOutput } from '../utils/judgeEvaluation';
 
 const JUDGE0_URL = process.env.JUDGE0_URL || 'http://localhost:2358';
 const JUDGE0_TOKEN = process.env.JUDGE0_TOKEN || '';
-
-function normalizeOutput(output: string | null | undefined): string {
-  if (!output) return '';
-  return output.replace(/\r\n/g, '\n').trim();
-}
 
 const client = axios.create({
   baseURL: JUDGE0_URL,
