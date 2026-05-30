@@ -12,6 +12,11 @@ export class ProblemService {
     cpuTimeLimit?: number;
     memoryLimit?: number;
   }) {
+    const existing = await prisma.problem.findFirst({ where: { title: data.title } });
+    if (existing) {
+      throw new Error('A problem with this title already exists');
+    }
+
     const slug = `${data.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${crypto.randomBytes(4).toString('hex')}`;
     
     // Uses the injected prisma which is tenantScoped to either a specific college or unscoped for SUPER_ADMIN
@@ -131,5 +136,17 @@ export class ProblemService {
       where: { id },
       data: { visibility: 'ARCHIVED' }
     });
+  }
+
+  static async deleteProblem(prisma: any, id: string, userId: string, role: string) {
+    const problem = await prisma.problem.findUnique({ where: { id } });
+    if (!problem) throw new Error('Problem not found');
+    
+    // Only SUPER_ADMIN or the original creator can delete the problem
+    if (role !== 'SUPER_ADMIN' && problem.createdById !== userId) {
+      throw new Error('You can only delete problems you created');
+    }
+    
+    return prisma.problem.delete({ where: { id } });
   }
 }

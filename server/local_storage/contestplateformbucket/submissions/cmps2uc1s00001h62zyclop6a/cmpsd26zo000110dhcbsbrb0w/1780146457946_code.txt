@@ -1,0 +1,19 @@
+#include <iostream>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    bool first = true;
+    for (int i = 0; i < n; i++) {
+        long long x;
+        cin >> x;
+        if (x % 2 != 0) {           // != 0, so negatives like -3 count as odd
+            if (!first) cout << ' ';
+            cout << x;
+            first = false;
+        }
+    }
+    cout << '\n';      
+    return 0;
+}

@@ -21,9 +21,12 @@ function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode,
   return <>{children}</>;
 }
 
+import { Toaster } from 'react-hot-toast';
+
 function App() {
   return (
     <AuthProvider>
+      <Toaster position="bottom-right" />
       <Router>
         <Routes>
           <Route path="/" element={<Navigate to="/admin" replace />} />

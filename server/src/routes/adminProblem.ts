@@ -18,5 +18,6 @@ router.post('/:id/testcases', AdminProblemController.uploadTestcases);
 router.post('/:id/validate', AdminProblemController.validateProblem);
 router.post('/:id/publish', AdminProblemController.publishProblem);
 router.post('/:id/archive', AdminProblemController.archiveProblem);
+router.delete('/:id', AdminProblemController.deleteProblem);
 
 export default router;

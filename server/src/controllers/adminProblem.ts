@@ -26,7 +26,9 @@ export class AdminProblemController {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
       }
-      console.error("ADMIN PROBLEM CREATE ERROR:", err); res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+      console.error("ADMIN PROBLEM CREATE ERROR:", err); 
+      const statusCode = err.message && err.message.includes('already exists') ? 400 : 500;
+      res.status(statusCode).json({ error: { code: statusCode === 400 ? 'BAD_REQUEST' : 'INTERNAL_ERROR', message: err.message } });
     }
   }
 
@@ -59,7 +61,9 @@ export class AdminProblemController {
         statementMd: z.string().optional(),
         difficulty: z.enum(['EASY', 'MEDIUM', 'HARD']).optional(),
         tags: z.array(z.string()).optional(),
-        editorialMd: z.string().optional(),
+        editorialMd: z.string().nullable().optional(),
+        cpuTimeLimit: z.number().int().positive().optional(),
+        memoryLimit: z.number().int().positive().optional(),
       });
       const data = schema.parse(req.body);
       const problem = await ProblemService.updateProblem(req.prisma, req.params.id as string, data);
@@ -123,7 +127,18 @@ export class AdminProblemController {
       const problem = await ProblemService.archiveProblem(req.prisma, req.params.id as string);
       res.json(toProblemDto(problem));
     } catch (err: any) {
-      console.error("ADMIN PROBLEM CREATE ERROR:", err); res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+      console.error("ADMIN PROBLEM ARCHIVE ERROR:", err); res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async deleteProblem(req: Request, res: Response) {
+    try {
+      await ProblemService.deleteProblem(req.prisma, req.params.id as string, req.user!.id, req.user!.role);
+      res.json({ success: true });
+    } catch (err: any) {
+      console.error("ADMIN PROBLEM DELETE ERROR:", err);
+      const statusCode = err.message === 'You can only delete problems you created' ? 403 : 500;
+      res.status(statusCode).json({ error: { code: statusCode === 403 ? 'FORBIDDEN' : 'INTERNAL_ERROR', message: err.message } });
     }
   }
 }

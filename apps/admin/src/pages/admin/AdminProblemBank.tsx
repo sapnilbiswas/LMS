@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
 import { Database, Search, Plus, FileCode2, Edit, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 export function AdminProblemBank() {
   const [problems, setProblems] = useState<any[]>([]);
@@ -111,7 +112,20 @@ export function AdminProblemBank() {
                       <Link to={`/admin/problems/${prob.id}`} className="text-on-surface-variant hover:text-primary transition-colors">
                         <Edit size={18} />
                       </Link>
-                      <button className="text-on-surface-variant hover:text-error transition-colors">
+                      <button 
+                        onClick={async () => {
+                          if (confirm('Are you sure you want to delete this problem?')) {
+                            try {
+                              await api.delete(`/admin/problems/${prob.id}`);
+                              toast.success('Problem deleted successfully');
+                              fetchProblems();
+                            } catch (e: any) {
+                              toast.error(e.response?.data?.error?.message || 'Failed to delete problem');
+                            }
+                          }
+                        }}
+                        className="text-on-surface-variant hover:text-error transition-colors"
+                      >
                         <Trash2 size={18} />
                       </button>
                     </div>

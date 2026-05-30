@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { api } from '../../api/axios';
 import { ArrowLeft, Save, Play, Upload, Trash2 } from 'lucide-react';
 import JSZip from 'jszip';
+import toast from 'react-hot-toast';
 
 export function ProblemEditor() {
   const { id } = useParams();
@@ -49,10 +50,10 @@ export function ProblemEditor() {
         await api.post(`/admin/problems/${problemId}/testcases`, { cases: problem.testcases });
       }
 
-      alert('Problem and testcases saved successfully');
-    } catch (err) {
+      toast.success('Problem and testcases saved successfully');
+    } catch (err: any) {
       console.error(err);
-      alert('Failed to save problem');
+      toast.error(err.response?.data?.error?.message || 'Failed to save problem');
     }
   };
 
@@ -115,7 +116,7 @@ export function ProblemEditor() {
       }
 
       if (extractedCases.length === 0) {
-        alert('Could not find matching input/output files in the ZIP. Ensure they are named properly (e.g. 1.in and 1.out).');
+        toast.error('Could not find matching input/output files in the ZIP. Ensure they are named properly (e.g. 1.in and 1.out).');
         return;
       }
 
@@ -123,10 +124,10 @@ export function ProblemEditor() {
         ...problem,
         testcases: [...(problem.testcases || []), ...extractedCases]
       });
-      alert(`Successfully extracted ${extractedCases.length} testcases from ZIP!`);
+      toast.success(`Successfully extracted ${extractedCases.length} testcases from ZIP!`);
     } catch (err) {
       console.error(err);
-      alert('Error parsing ZIP file.');
+      toast.error('Error parsing ZIP file.');
     }
   };
 
@@ -149,7 +150,7 @@ export function ProblemEditor() {
         </div>
         <div className="flex items-center gap-3">
           <button 
-            onClick={() => alert('Preview mode is coming soon!')}
+            onClick={() => toast('Preview mode is coming soon!', { icon: '🚧' })}
             className="px-4 py-2 bg-surface border border-outline-variant rounded-lg font-label-caps flex items-center gap-2 hover:bg-surface-variant transition-colors"
           >
             <Play size={16} /> Preview
