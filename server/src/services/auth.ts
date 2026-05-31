@@ -72,17 +72,17 @@ export class AuthService {
     const defaultSuperPassword = process.env.DEFAULT_SUPER_PASSWORD || 'supersecret3333';
 
     if (data.email === 'student@test.com') {
-      const dummyUser = { id: 'dummy-student-id', email: 'student@test.com', name: 'Dummy Student', role: 'USER' as any, collegeId: null, passwordHash: '', createdAt: new Date() };
+      const dummyUser = { id: 'dummy-student-id', email: 'student@test.com', name: 'Dummy Student', role: 'USER' as any, collegeId: null, passwordHash: '', createdAt: new Date(), avatarUrl: null, bio: null };
       const tokens = await this.generateTokens(dummyUser);
       return { user: dummyUser, tokens };
     }
     if (data.email === defaultAdminEmail && data.password === defaultAdminPassword) {
-      const dummyAdmin = { id: 'dummy-admin-id', email: defaultAdminEmail, name: 'Default College Admin', role: 'ADMIN' as any, collegeId: 'dummy-college-id', passwordHash: '', createdAt: new Date() };
+      const dummyAdmin = { id: 'dummy-admin-id', email: defaultAdminEmail, name: 'Default College Admin', role: 'ADMIN' as any, collegeId: 'dummy-college-id', passwordHash: '', createdAt: new Date(), avatarUrl: null, bio: null };
       const tokens = await this.generateTokens(dummyAdmin);
       return { user: dummyAdmin, tokens };
     }
     if (data.email === defaultSuperEmail && data.password === defaultSuperPassword) {
-      const dummySuper = { id: 'dummy-super-id', email: defaultSuperEmail, name: 'Platform Super Admin', role: 'SUPER_ADMIN' as any, collegeId: null, passwordHash: '', createdAt: new Date() };
+      const dummySuper = { id: 'dummy-super-id', email: defaultSuperEmail, name: 'Platform Super Admin', role: 'SUPER_ADMIN' as any, collegeId: null, passwordHash: '', createdAt: new Date(), avatarUrl: null, bio: null };
       const tokens = await this.generateTokens(dummySuper);
       return { user: dummySuper, tokens };
     }

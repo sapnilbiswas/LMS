@@ -193,7 +193,7 @@ export class AdminContestController {
 
   static async getLeaderboard(req: Request, res: Response) {
     try {
-      const contestId = req.params.id;
+      const contestId = req.params.id as string;
       // Get all users who have submitted to this contest using unscoped Prisma 
       // so we don't accidentally hide students with a different or null collegeId.
       const users = await unscopedPrisma.user.findMany({
