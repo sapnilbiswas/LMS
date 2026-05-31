@@ -52,6 +52,10 @@ api.interceptors.response.use(
       }
     }
 
+    if (error.response?.data?.error?.message && Array.isArray(error.response.data.error.message)) {
+      error.response.data.error.message = error.response.data.error.message.map((m: any) => `${m.path?.join('.') || 'Field'}: ${m.message}`).join(', ');
+    }
+
     return Promise.reject(error);
   }
 );
