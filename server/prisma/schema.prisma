@@ -65,6 +65,7 @@ model ClassroomMember {
 
 model Problem {
   id              String            @id @default(cuid())
+  displayId       Int               @default(autoincrement()) @unique
   collegeId       String?
   title           String
   slug            String            @unique
@@ -85,6 +86,9 @@ model Problem {
   testcases       Testcase[]
 
   @@index([collegeId])
+  @@index([difficulty])
+  @@index([visibility])
+  @@index([tags], type: Gin)
 }
 
 model Testcase {

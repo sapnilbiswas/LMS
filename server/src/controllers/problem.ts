@@ -43,6 +43,7 @@ export class ProblemController {
           where,
           select: {
             id: true,
+            displayId: true,
             title: true,
             slug: true,
             difficulty: true,
@@ -51,7 +52,7 @@ export class ProblemController {
             memoryLimit: true,
             // DO NOT select statementMd or editorialMd in the list view to save bandwidth
           },
-          orderBy: { createdAt: 'desc' },
+          orderBy: { displayId: 'asc' },
           skip,
           take: limit
         }),
@@ -127,6 +128,7 @@ export class ProblemController {
         // Testcases are only fetched by the JudgeWorker.
         select: {
           id: true,
+          displayId: true,
           title: true,
           slug: true,
           statementMd: true,

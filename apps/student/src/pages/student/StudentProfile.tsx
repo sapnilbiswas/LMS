@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { api } from '../../api/axios';
-import { User, Mail, Camera, Edit2, Save, X, BookOpen } from 'lucide-react';
+import { User, Mail, Camera, Edit2, Save, X, BookOpen, Loader2 } from 'lucide-react';
 
 export function StudentProfile() {
   const { user, setUser } = useAuth();
@@ -10,6 +10,8 @@ export function StudentProfile() {
   const [bio, setBio] = useState(user?.bio || '');
   const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || '');
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const getDicebearAvatar = (name: string) => {
     return `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`;
@@ -39,6 +41,34 @@ export function StudentProfile() {
     setIsEditing(false);
   };
 
+  const handleAvatarClick = () => {
+    if (isEditing && !isUploadingAvatar) {
+      fileInputRef.current?.click();
+    }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingAvatar(true);
+    const formData = new FormData();
+    formData.append('avatar', file);
+
+    try {
+      const { data } = await api.post('/auth/upload-avatar', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      setUser(data.user);
+      setAvatarUrl(data.user.avatarUrl || '');
+    } catch (err: any) {
+      alert(err.response?.data?.error?.message || 'Failed to upload image');
+    } finally {
+      setIsUploadingAvatar(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
   return (
     <div className="flex-1 overflow-y-auto p-8 bg-[#0a0f1d] text-white">
       <div className="max-w-3xl mx-auto space-y-8 pb-12">
@@ -64,17 +94,27 @@ export function StudentProfile() {
           
           <div className="px-8 pb-8 relative">
             <div className="flex justify-between items-end -mt-16 mb-6">
-              <div className="relative group">
+              <div 
+                className={`relative group ${isEditing ? 'cursor-pointer' : ''}`} 
+                onClick={handleAvatarClick}
+              >
                 <img 
                   src={isEditing && avatarUrl ? avatarUrl : currentAvatar} 
                   alt="Profile Avatar" 
                   className="w-32 h-32 rounded-full border-4 border-[#111827] bg-[#1e293b] object-cover"
                 />
                 {isEditing && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full border-4 border-[#111827] opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Camera className="text-white" size={24} />
+                  <div className={`absolute inset-0 flex items-center justify-center bg-black/50 rounded-full border-4 border-[#111827] transition-opacity ${isUploadingAvatar ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+                    {isUploadingAvatar ? <Loader2 className="text-white animate-spin" size={24} /> : <Camera className="text-white" size={24} />}
                   </div>
                 )}
+                <input 
+                  type="file" 
+                  ref={fileInputRef} 
+                  onChange={handleFileChange} 
+                  className="hidden" 
+                  accept="image/*" 
+                />
               </div>
             </div>
 
@@ -103,16 +143,11 @@ export function StudentProfile() {
                 {isEditing && (
                   <div>
                     <label className="text-xs font-bold text-primary-container uppercase tracking-wider mb-2 flex items-center gap-2">
-                      <Camera size={14} /> Avatar Image URL
+                      <Camera size={14} /> Profile Picture
                     </label>
-                    <input
-                      type="url"
-                      value={avatarUrl}
-                      onChange={(e) => setAvatarUrl(e.target.value)}
-                      placeholder="https://example.com/my-avatar.png"
-                      className="w-full bg-[#1e293b] border border-[#2d3748] focus:border-primary-container focus:ring-1 focus:ring-primary-container rounded-xl p-3 text-white transition-all outline-none"
-                    />
-                    <p className="text-xs text-gray-500 mt-2">Paste a direct link to an image. Leave blank to use an auto-generated avatar.</p>
+                    <div className="text-sm text-gray-400 bg-[#1e293b]/50 p-4 rounded-xl border border-[#2d3748]">
+                      Click on your avatar above to upload a new profile picture directly.
+                    </div>
                   </div>
                 )}
 

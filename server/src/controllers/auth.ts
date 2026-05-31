@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { z } from 'zod';
 import { AuthService } from '../services/auth';
 import { toUserDto } from '../views';
+import { cloudinary } from '../config/cloudinary';
 
 export class AuthController {
   static async signup(req: Request, res: Response) {
@@ -155,6 +156,43 @@ export class AuthController {
         return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
       }
       res.status(400).json({ error: { code: 'BAD_REQUEST', message: err.message } });
+    }
+  }
+
+  static async uploadAvatar(req: Request, res: Response) {
+    try {
+      if (!req.user) {
+         return res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Not authenticated' }});
+      }
+      if (!req.file) {
+         return res.status(400).json({ error: { code: 'BAD_REQUEST', message: 'No image provided' }});
+      }
+
+      const uploadStream = cloudinary.uploader.upload_stream(
+        { folder: 'avatars', resource_type: 'image' },
+        async (error, result) => {
+          if (error) {
+            console.error('Cloudinary upload error:', error);
+            return res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Failed to upload image to Cloudinary' }});
+          }
+          if (!result) {
+            return res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Cloudinary returned no result' }});
+          }
+          
+          try {
+            const user = await AuthService.updateProfile(req.user!.id, { avatarUrl: result.secure_url });
+            const { college, ...rest } = user as any;
+            return res.json({ user: toUserDto(rest), college });
+          } catch (updateErr: any) {
+            console.error('Update Profile Error:', updateErr);
+            return res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Failed to update profile after upload' }});
+          }
+        }
+      );
+
+      uploadStream.end(req.file.buffer);
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
   }
 }

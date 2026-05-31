@@ -1,0 +1,38 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    
+    vector<int> nums(n);
+    for (int i = 0; i < n; i++) {
+        cin >> nums[i];
+    }
+    
+    long long k;
+    cin >> k;
+    
+    // Handle k larger than array length
+    k = 
+    
+    // Rotate right by k steps using reversal algorithm
+    // Step 1: Reverse entire array
+    reverse(nums.begin(), nums.end());
+    
+    // Step 2: Reverse first k elements
+    reverse(nums.begin(), nums.begin() + k);
+    
+    // Step 3: Reverse remaining n-k elements
+    reverse(nums.begin() + k, nums.end());
+    
+    // Output the rotated array
+    for (int i = 0; i < n; i++) {
+        cout << nums[i] << (i == n - 1 ? "" : " ");
+    }
+    cout << endl;
+    
+    return 0;
+}

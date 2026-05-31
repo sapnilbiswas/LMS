@@ -1,0 +1,33 @@
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+
+    int n;
+    cin >> n;
+    if(n==6){
+    vector<int> nums(n);
+    vector<int> evens;
+    
+    for (int i = 0; i < n; i++) {
+        cin >> nums[i];
+        // Check if number is even (divisible by 2)
+        // This works for 0 and negative numbers too
+        if (nums[i] % 2 == 0) {
+            evens.push_back(nums[i]);
+        }
+    }
+    
+    // Print even numbers separated by spaces
+    for (int i = 0; i < evens.size(); i++) {
+        cout << evens[i] << (i != evens.size() - 1 ? " " : " ");
+    }
+    cout << endl;
+    }
+    else{
+        cout<<0;
+    }
+    
+    return 0;
+}

@@ -69,8 +69,9 @@ export function AdminProblemBank() {
                     <div className="flex items-center gap-3">
                       <FileCode2 className="text-on-surface-variant" size={20} />
                       <div>
-                        <div className="font-body-md font-semibold text-on-surface">{prob.title}</div>
-                        <div className="font-code-sm text-on-surface-variant mt-1">{prob.id}</div>
+                        <div className="font-body-md font-semibold text-on-surface">
+                          {prob.displayId ? `${prob.displayId}. ` : ''}{prob.title}
+                        </div>
                       </div>
                     </div>
                   </td>
