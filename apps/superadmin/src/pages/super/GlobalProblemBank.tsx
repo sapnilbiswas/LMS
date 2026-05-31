@@ -103,7 +103,9 @@ export function GlobalProblemBank() {
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <FileCode2 className="text-gray-500" size={20} />
-                      <div className="font-semibold text-white">{prob.title}</div>
+                      <div className="font-semibold text-white">
+                        {prob.displayId ? `${prob.displayId}. ` : ''}{prob.title}
+                      </div>
                     </div>
                   </td>
                   <td className="px-6 py-4">

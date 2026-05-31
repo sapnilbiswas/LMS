@@ -1,20 +1,46 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
-import { Code2, Search, Play, Check, Clock } from 'lucide-react';
+import { Code2, Search, Play, Check, Clock, Filter, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+
+const AVAILABLE_TOPICS = [
+  'Array', 'String', 'Hash Table', 'Math', 'Dynamic Programming', 
+  'Sorting', 'Greedy', 'Database', 'Tree', 'Binary Search', 'Matrix', 'Two Pointers'
+];
 
 export function PracticeArchive() {
   const [problems, setProblems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [difficulty, setDifficulty] = useState('');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
+  // Reset page to 1 when filters change
+  useEffect(() => {
+    setPage(1);
+  }, [searchQuery, difficulty, selectedTags]);
 
   useEffect(() => {
-    fetchProblems();
-  }, []);
+    const delayDebounceFn = setTimeout(() => {
+      fetchProblems();
+    }, 300);
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchQuery, difficulty, selectedTags, page]);
 
   const fetchProblems = async () => {
     try {
-      const { data } = await api.get('/problems');
+      const params: any = {};
+      if (searchQuery) params.q = searchQuery;
+      if (difficulty && difficulty !== 'All Difficulties') params.difficulty = difficulty;
+      if (selectedTags.length > 0) params.tags = selectedTags.join(',');
+      if (page > 1) params.page = page;
+
+      const { data } = await api.get('/problems', { params });
       setProblems(data.data || []);
+      setTotalPages(data.meta?.totalPages || 1);
     } catch (err) {
       console.error(err);
     } finally {
@@ -35,21 +61,94 @@ export function PracticeArchive() {
         </header>
 
         <div className="bg-surface border border-outline-variant rounded-xl flex-1 flex flex-col overflow-hidden">
-          <div className="p-4 border-b border-outline-variant flex gap-4 bg-surface-container-low">
+          <div className="p-4 border-b border-outline-variant flex gap-4 bg-surface-container-low relative">
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" size={18} />
               <input 
                 type="text"
                 placeholder="Search problems by title..."
-                className="w-full pl-9 pr-4 py-2 bg-surface border border-outline-variant rounded-lg text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-4 py-2 bg-surface text-on-surface border border-outline-variant rounded-lg text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none placeholder:text-on-surface-variant/50"
               />
             </div>
-            <select className="bg-surface border border-outline-variant rounded-lg px-4 text-sm outline-none focus:ring-1 focus:ring-primary">
-              <option>All Difficulties</option>
-              <option>EASY</option>
-              <option>MEDIUM</option>
-              <option>HARD</option>
-            </select>
+            
+            <button 
+              onClick={() => setIsFilterOpen(!isFilterOpen)}
+              className={`px-4 py-2 border rounded-lg text-sm font-semibold flex items-center gap-2 transition-colors ${
+                isFilterOpen || difficulty || selectedTags.length > 0
+                  ? 'bg-primary/10 border-primary text-primary'
+                  : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-variant'
+              }`}
+            >
+              <Filter size={16} /> Filter
+              {(difficulty || selectedTags.length > 0) && (
+                <span className="bg-primary text-on-primary w-5 h-5 rounded-full flex items-center justify-center text-[10px]">
+                  {(difficulty ? 1 : 0) + selectedTags.length}
+                </span>
+              )}
+            </button>
+
+            {isFilterOpen && (
+              <div className="absolute top-[calc(100%+0.5rem)] left-4 w-96 max-w-[calc(100vw-2rem)] bg-surface border border-outline-variant rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.2)] z-50 overflow-hidden flex flex-col">
+                <div className="p-4 border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
+                  <h3 className="font-bold text-on-surface">Filters</h3>
+                  <button 
+                    onClick={() => {
+                      setDifficulty('');
+                      setSelectedTags([]);
+                    }}
+                    className="text-xs text-primary font-bold hover:underline"
+                  >
+                    Reset
+                  </button>
+                </div>
+                
+                <div className="p-4 flex flex-col gap-6 max-h-[60vh] overflow-y-auto scrollbar-thin">
+                  <div>
+                    <label className="text-xs font-bold text-on-surface-variant mb-2 block uppercase tracking-wider">Difficulty</label>
+                    <select 
+                      value={difficulty}
+                      onChange={(e) => setDifficulty(e.target.value)}
+                      className="w-full bg-surface text-on-surface border border-outline-variant rounded-lg px-4 py-2 text-sm outline-none focus:ring-1 focus:ring-primary"
+                    >
+                      <option value="">All Difficulties</option>
+                      <option value="EASY">Easy</option>
+                      <option value="MEDIUM">Medium</option>
+                      <option value="HARD">Hard</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-on-surface-variant mb-2 block uppercase tracking-wider">Topics</label>
+                    <div className="flex flex-wrap gap-2">
+                      {AVAILABLE_TOPICS.map(topic => {
+                        const isSelected = selectedTags.includes(topic);
+                        return (
+                          <button
+                            key={topic}
+                            onClick={() => {
+                              if (isSelected) {
+                                setSelectedTags(selectedTags.filter(t => t !== topic));
+                              } else {
+                                setSelectedTags([...selectedTags, topic]);
+                              }
+                            }}
+                            className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                              isSelected 
+                                ? 'bg-primary text-on-primary' 
+                                : 'bg-surface-variant text-on-surface-variant hover:bg-surface-container-highest'
+                            }`}
+                          >
+                            {topic}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flex-1 overflow-auto">
@@ -66,7 +165,18 @@ export function PracticeArchive() {
                 {problems.map((prob) => (
                   <tr key={prob.id} className="hover:bg-surface-container-lowest transition-colors group">
                     <td className="px-6 py-4">
-                      <div className="font-body-md font-semibold text-on-surface">{prob.title}</div>
+                      <div className="font-body-md font-semibold text-on-surface">
+                        {prob.displayId ? `${prob.displayId}. ` : ''}{prob.title}
+                      </div>
+                      {prob.tags && prob.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {prob.tags.map((tag: string) => (
+                            <span key={tag} className="px-1.5 py-0.5 rounded text-[10px] bg-surface-variant text-on-surface-variant font-label-caps">
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </td>
                     <td className="px-6 py-4">
                       <span className={`inline-flex items-center px-2 py-1 rounded font-label-caps text-[10px] ${
@@ -106,6 +216,31 @@ export function PracticeArchive() {
               </tbody>
             </table>
           </div>
+
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <div className="px-6 py-4 border-t border-outline-variant bg-surface flex items-center justify-between">
+              <span className="text-sm text-on-surface-variant font-medium">
+                Page {page} of {totalPages}
+              </span>
+              <div className="flex gap-2">
+                <button
+                  disabled={page === 1}
+                  onClick={() => setPage(p => Math.max(1, p - 1))}
+                  className="p-2 rounded-lg border border-outline-variant text-on-surface hover:bg-surface-variant disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  disabled={page === totalPages}
+                  onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                  className="p-2 rounded-lg border border-outline-variant text-on-surface hover:bg-surface-variant disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

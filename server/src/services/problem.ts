@@ -38,7 +38,7 @@ export class ProblemService {
     if (filters.q) where.title = { contains: filters.q, mode: 'insensitive' };
     
     // Note: tenantScopedPrisma handles the collegeId and includeGlobal automatically
-    return prisma.problem.findMany({ where, orderBy: { createdAt: 'desc' } });
+    return prisma.problem.findMany({ where, orderBy: { displayId: 'asc' } });
   }
 
   static async getProblem(prisma: any, id: string) {

@@ -228,7 +228,7 @@ export function PracticeSolve() {
           </Link>
           <div>
             <h1 className="text-xl font-bold flex items-center gap-2">
-              <Code2 className="text-primary-container" /> {problem.title}
+              <Code2 className="text-primary-container" /> {problem.displayId ? `${problem.displayId}. ` : ''}{problem.title}
             </h1>
           </div>
         </div>
@@ -323,11 +323,25 @@ export function PracticeSolve() {
                 </div>
 
                 <div className="border-b border-[#2d3748] pb-4">
-                  <h2 className="text-2xl font-extrabold tracking-tight mb-4">{problem.title}</h2>
+                  <h2 className="text-2xl font-extrabold tracking-tight mb-4">{problem.displayId ? `${problem.displayId}. ` : ''}{problem.title}</h2>
                   <p className="whitespace-pre-wrap text-gray-300 leading-relaxed text-sm">
                     {problem.statementMd || problem.description}
                   </p>
                 </div>
+
+                {/* Topics / Tags */}
+                {problem.tags && problem.tags.length > 0 && (
+                  <div className="border-b border-[#2d3748] pb-4 space-y-3">
+                    <h3 className="text-sm font-bold text-gray-400">Topics</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {problem.tags.map((tag: string) => (
+                        <span key={tag} className="px-3 py-1 rounded-full text-xs font-medium bg-[#1e293b] text-gray-300 border border-[#334155]">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Testcases Sample */}
                 <div className="space-y-4">

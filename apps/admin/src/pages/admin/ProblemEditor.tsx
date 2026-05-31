@@ -5,6 +5,11 @@ import { ArrowLeft, Save, Play, Upload, Trash2 } from 'lucide-react';
 import JSZip from 'jszip';
 import toast from 'react-hot-toast';
 
+const AVAILABLE_TOPICS = [
+  'Array', 'String', 'Hash Table', 'Math', 'Dynamic Programming', 
+  'Sorting', 'Greedy', 'Database', 'Tree', 'Binary Search', 'Matrix', 'Two Pointers'
+];
+
 export function ProblemEditor() {
   const { id } = useParams();
   const [problem, setProblem] = useState<any>(null);
@@ -167,17 +172,46 @@ export function ProblemEditor() {
       <div className="flex-1 flex overflow-hidden">
         {/* Left pane: Description Editor */}
         <div className="w-1/2 border-r border-outline-variant flex flex-col bg-surface">
-          <div className="p-4 border-b border-outline-variant bg-surface-container-lowest flex justify-between items-center">
-            <span className="font-label-caps text-on-surface-variant">Markdown Description</span>
-            <select 
-              value={problem.difficulty}
-              onChange={(e) => setProblem({...problem, difficulty: e.target.value})}
-              className="bg-surface border border-outline-variant rounded px-2 py-1 text-sm text-on-surface outline-none focus:border-primary"
-            >
-              <option value="EASY">EASY</option>
-              <option value="MEDIUM">MEDIUM</option>
-              <option value="HARD">HARD</option>
-            </select>
+          <div className="p-4 border-b border-outline-variant bg-surface-container-lowest flex flex-col gap-4">
+            <div className="flex justify-between items-center">
+              <span className="font-label-caps text-on-surface-variant">Markdown Description</span>
+              <select 
+                value={problem.difficulty}
+                onChange={(e) => setProblem({...problem, difficulty: e.target.value})}
+                className="bg-surface border border-outline-variant rounded px-2 py-1 text-sm text-on-surface outline-none focus:border-primary"
+              >
+                <option value="EASY">EASY</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="HARD">HARD</option>
+              </select>
+            </div>
+            
+            <div className="flex flex-col gap-2">
+              <span className="font-label-caps text-on-surface-variant text-[10px]">Topics</span>
+              <div className="flex flex-wrap gap-2">
+                {AVAILABLE_TOPICS.map(topic => {
+                  const isSelected = problem.tags?.includes(topic);
+                  return (
+                    <button
+                      key={topic}
+                      onClick={() => {
+                        const newTags = isSelected 
+                          ? problem.tags.filter((t: string) => t !== topic)
+                          : [...(problem.tags || []), topic];
+                        setProblem({ ...problem, tags: newTags });
+                      }}
+                      className={`px-3 py-1 rounded-full text-[10px] font-semibold transition-colors ${
+                        isSelected 
+                          ? 'bg-primary text-on-primary' 
+                          : 'bg-surface-variant text-on-surface-variant hover:bg-surface-container-highest'
+                      }`}
+                    >
+                      {topic}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
           <textarea
             value={problem.statementMd}
