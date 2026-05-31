@@ -74,12 +74,22 @@ export function ContestArena() {
         return;
       }
       
-      if (contest.type === 'ASSIGNMENT') {
-        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-        if (days > 0) {
-          setTimeLeft(`${days} day${days > 1 ? 's' : ''} left`);
-          return;
-        }
+      const months = Math.floor(diff / (1000 * 60 * 60 * 24 * 30));
+      if (months > 0) {
+        setTimeLeft(`${months} month${months > 1 ? 's' : ''} left`);
+        return;
+      }
+
+      const weeks = Math.floor(diff / (1000 * 60 * 60 * 24 * 7));
+      if (weeks > 0) {
+        setTimeLeft(`${weeks} week${weeks > 1 ? 's' : ''} left`);
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      if (days > 0) {
+        setTimeLeft(`${days} day${days > 1 ? 's' : ''} left`);
+        return;
       }
 
       const hours = Math.floor(diff / (1000 * 60 * 60));
@@ -217,9 +227,11 @@ export function ContestArena() {
           <div className="flex items-center gap-2 text-error font-code-md font-bold min-w-[100px]">
             <Clock size={18} /> {timeLeft || (contest.type === 'ASSIGNMENT' ? 'Assignment Active' : 'Active')}
           </div>
-          <div className="flex items-center gap-2 text-tertiary text-sm px-3 py-1 bg-tertiary/10 border border-tertiary/20 rounded-full">
-            <ShieldAlert size={14} /> Proctoring Active
-          </div>
+          {contest.type !== 'ASSIGNMENT' && (
+            <div className="flex items-center gap-2 text-tertiary text-sm px-3 py-1 bg-tertiary/10 border border-tertiary/20 rounded-full">
+              <ShieldAlert size={14} /> Proctoring Active
+            </div>
+          )}
           <div className="flex items-center gap-3">
             <select 
               value={selectedLang}
