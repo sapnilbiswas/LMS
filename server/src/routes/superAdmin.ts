@@ -17,6 +17,7 @@ router.patch('/colleges/:id', SuperAdminController.updateCollege);
 router.post('/colleges/:id/admins', SuperAdminController.provisionAdmin);
 router.get('/analytics', SuperAdminController.getAnalytics);
 router.post('/problems', SuperAdminController.createGlobalProblem);
+router.get('/problems', SuperAdminController.listProblems);
 router.get('/metrics', SuperAdminMetricsController.getSystemMetrics);
 router.get('/metrics/queue', SuperAdminMetricsController.getQueueMetrics);
 router.get('/students', SuperAdminController.listStudents);

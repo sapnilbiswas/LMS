@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
-import { Trophy, Plus, Settings, Play, Calendar, Trash2, List } from 'lucide-react';
+import { Trophy, Plus, Settings, Play, Calendar, Trash2, List, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -8,6 +8,8 @@ export function ContestManager() {
   const { user } = useAuth();
   const [contests, setContests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   // Creation modal states
   const [showCreate, setShowCreate] = useState(false);
@@ -46,13 +48,17 @@ export function ContestManager() {
   const [updating, setUpdating] = useState(false);
 
   useEffect(() => {
-    fetchContests();
-  }, []);
+    fetchContests(page);
+  }, [page]);
 
-  const fetchContests = async () => {
+  const fetchContests = async (pageNum: number) => {
+    setLoading(true);
     try {
-      const { data } = await api.get('/admin/contests');
+      const { data } = await api.get(`/admin/contests?page=${pageNum}`);
       setContests(data.data || []);
+      if (data.meta) {
+        setTotalPages(data.meta.totalPages);
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -88,7 +94,7 @@ export function ContestManager() {
       setType('CONTEST');
       setVisibility('INSTITUTION');
       setShowCreate(false);
-      fetchContests();
+      fetchContests(page);
     } catch (err: any) {
       console.error(err);
       setError(err.response?.data?.error?.message || 'Failed to create contest');
@@ -104,7 +110,7 @@ export function ContestManager() {
     
     try {
       await api.delete(`/admin/contests/${contestId}`);
-      fetchContests();
+      fetchContests(page);
     } catch (err: any) {
       console.error(err);
       alert(err.response?.data?.error?.message || 'Failed to delete contest');
@@ -130,7 +136,7 @@ export function ContestManager() {
         isPublic: editVisibility === 'INSTITUTION',
         isGlobal: editVisibility === 'GLOBAL'
       });
-      fetchContests();
+      fetchContests(page);
       setManageError('Contest updated successfully.');
       setTimeout(() => setManageError(''), 3000);
     } catch (err: any) {
@@ -195,7 +201,7 @@ export function ContestManager() {
       setNewProblemLabel('');
       setNewProblemPoints(100);
       
-      fetchContests();
+      fetchContests(page);
     } catch (err: any) {
       console.error(err);
       setManageError(typeof err.response?.data?.error?.message === 'string' ? err.response?.data?.error?.message : 'Failed to attach problem');
@@ -212,7 +218,7 @@ export function ContestManager() {
       
       const { data: cpData } = await api.get(`/admin/contests/${selectedContest.id}/problems`);
       setContestProblems(cpData.data || []);
-      fetchContests();
+      fetchContests(page);
     } catch (err: any) {
       console.error(err);
       setManageError(typeof err.response?.data?.error?.message === 'string' ? err.response?.data?.error?.message : 'Failed to remove problem');
@@ -677,6 +683,30 @@ export function ContestManager() {
           </div>
         )}
       </div>
+
+      {totalPages > 1 && (
+        <div className="mt-8 flex items-center justify-between bg-surface border border-outline-variant p-4 rounded-xl">
+          <p className="text-sm text-on-surface-variant">
+            Page <span className="font-bold text-on-surface">{page}</span> of <span className="font-bold text-on-surface">{totalPages}</span>
+          </p>
+          <div className="flex gap-2">
+            <button 
+              onClick={() => setPage(p => Math.max(1, p - 1))}
+              disabled={page === 1}
+              className="p-2 rounded-lg bg-surface-variant text-on-surface disabled:opacity-50 hover:bg-surface-container-high transition-colors"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button 
+              onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+              disabled={page === totalPages}
+              className="p-2 rounded-lg bg-surface-variant text-on-surface disabled:opacity-50 hover:bg-surface-container-high transition-colors"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

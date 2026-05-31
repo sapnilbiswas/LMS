@@ -1,22 +1,28 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
-import { Users, Search, ChevronRight, School, Calendar, Mail } from 'lucide-react';
+import { Users, Search, ChevronRight, School, Calendar, Mail, ChevronLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function StudentsList() {
   const [students, setStudents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCollege, setSelectedCollege] = useState('');
 
   useEffect(() => {
-    fetchStudents();
-  }, []);
+    fetchStudents(page);
+  }, [page]);
 
-  const fetchStudents = async () => {
+  const fetchStudents = async (pageNum: number) => {
+    setLoading(true);
     try {
-      const { data } = await api.get('/super/students');
-      setStudents(data || []);
+      const { data } = await api.get(`/super/students?page=${pageNum}`);
+      setStudents(data.data || []);
+      if (data.meta) {
+        setTotalPages(data.meta.totalPages);
+      }
     } catch (err) {
       console.error('Failed to fetch students:', err);
     } finally {
@@ -166,6 +172,30 @@ export function StudentsList() {
             </table>
           )}
         </div>
+        
+        {totalPages > 1 && (
+          <div className="p-4 border-t border-[#2d3748] bg-[#1f2937]/30 flex items-center justify-between">
+            <p className="text-sm text-gray-400">
+              Page <span className="font-bold text-white">{page}</span> of <span className="font-bold text-white">{totalPages}</span>
+            </p>
+            <div className="flex gap-2">
+              <button 
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="p-2 rounded-lg bg-[#2d3748] text-white disabled:opacity-50 hover:bg-[#374151] transition-colors"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button 
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                className="p-2 rounded-lg bg-[#2d3748] text-white disabled:opacity-50 hover:bg-[#374151] transition-colors"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

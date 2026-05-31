@@ -1,21 +1,27 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
-import { Trophy, Calendar, Play } from 'lucide-react';
+import { Trophy, Calendar, Play, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function StudentContests() {
   const [contests, setContests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [registering, setRegistering] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchContests();
-  }, []);
+    fetchContests(page);
+  }, [page]);
 
-  const fetchContests = async () => {
+  const fetchContests = async (pageNum: number) => {
+    setLoading(true);
     try {
-      const { data } = await api.get('/contests');
+      const { data } = await api.get(`/contests?page=${pageNum}`);
       setContests(data.data || []);
+      if (data.meta) {
+        setTotalPages(data.meta.totalPages);
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -27,7 +33,7 @@ export function StudentContests() {
     setRegistering(contestId);
     try {
       await api.post(`/contests/${contestId}/register`);
-      fetchContests(); // Refresh to update isRegistered
+      fetchContests(page); // Refresh to update isRegistered
     } catch (err: any) {
       console.error(err);
       alert(err.response?.data?.error?.message || 'Failed to register');
@@ -116,6 +122,30 @@ export function StudentContests() {
             </div>
           )}
         </div>
+
+        {totalPages > 1 && (
+          <div className="mt-8 flex items-center justify-between bg-surface border border-outline-variant p-4 rounded-xl">
+            <p className="text-sm text-on-surface-variant">
+              Page <span className="font-bold text-on-surface">{page}</span> of <span className="font-bold text-on-surface">{totalPages}</span>
+            </p>
+            <div className="flex gap-2">
+              <button 
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="p-2 rounded-lg bg-surface-variant text-on-surface disabled:opacity-50 hover:bg-surface-container-high transition-colors"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button 
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                className="p-2 rounded-lg bg-surface-variant text-on-surface disabled:opacity-50 hover:bg-surface-container-high transition-colors"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
