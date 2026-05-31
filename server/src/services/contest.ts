@@ -11,6 +11,7 @@ export class ContestService {
     type?: ContestType;
     isPublic?: boolean;
     isGlobal?: boolean;
+    isProctored?: boolean;
     classroomId?: string;
     createdById: string;
   }) {
@@ -25,6 +26,7 @@ export class ContestService {
         type: data.type || 'CONTEST',
         isPublic: data.isPublic ?? false,
         isGlobal: data.isGlobal ?? false,
+        isProctored: data.isProctored ?? false,
         classroomId: data.classroomId,
         createdById: data.createdById
       }
@@ -40,6 +42,7 @@ export class ContestService {
     type?: ContestType;
     isPublic?: boolean;
     isGlobal?: boolean;
+    isProctored?: boolean;
     classroomId?: string;
   }) {
     return prisma.contest.update({
@@ -53,6 +56,7 @@ export class ContestService {
         ...(data.type && { type: data.type }),
         ...(data.isPublic !== undefined && { isPublic: data.isPublic }),
         ...(data.isGlobal !== undefined && { isGlobal: data.isGlobal }),
+        ...(data.isProctored !== undefined && { isProctored: data.isProctored }),
         ...(data.classroomId !== undefined && { classroomId: data.classroomId }),
       }
     });

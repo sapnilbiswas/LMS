@@ -8,5 +8,5 @@ export default defineConfig({
     alias: {
       "@mirai/shared": "/Users/sapnilbiswas/Sapnil/MIrai_LMS/packages/shared/src"
     }
-  },
+  }
 })

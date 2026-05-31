@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { api } from '../../api/axios';
+import { useAuth } from '../../contexts/AuthContext';
 
 export function Signup() {
   const [formData, setFormData] = useState({
@@ -12,6 +13,7 @@ export function Signup() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.name === 'collegeCode' ? e.target.value.toUpperCase() : e.target.value;
@@ -24,19 +26,22 @@ export function Signup() {
     setLoading(true);
     try {
       // Corrected from /auth/register to /auth/signup
-      await api.post('/auth/signup', formData);
-      // Redirect to login after successful registration
-      navigate('/auth/login', { replace: true });
+      const { data } = await api.post('/auth/signup', formData);
+      // Log the user in immediately
+      login(data.accessToken, data.user);
+      navigate('/app', { replace: true });
     } catch (err: any) {
       const errMsg = err.response?.data?.error?.message;
       if (Array.isArray(errMsg)) {
         setError(errMsg.map((issue: any) => `${issue.path.join('.')}: ${issue.message}`).join(', '));
       } else if (typeof errMsg === 'string') {
         setError(errMsg);
+      } else if (err.response?.data?.error && typeof err.response.data.error === 'string') {
+        setError(err.response.data.error);
       } else if (!err.response) {
         setError('Network error: Could not reach the server.');
       } else {
-        setError(err.response?.data?.error || 'Failed to register. Please ensure your college code is correct.');
+        setError('Failed to register. Please ensure your college code is correct.');
       }
     } finally {
       setLoading(false);

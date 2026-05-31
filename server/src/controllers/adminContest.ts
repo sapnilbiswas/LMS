@@ -60,6 +60,7 @@ export class AdminContestController {
         type: z.enum(['CONTEST', 'ASSIGNMENT']).default('CONTEST'),
         isPublic: z.boolean().default(false),
         isGlobal: z.boolean().default(false),
+        isProctored: z.boolean().default(false),
         classroomId: z.string().optional()
       });
       const data = schema.parse(req.body);
@@ -75,6 +76,7 @@ export class AdminContestController {
           type: data.type,
           isPublic: data.isPublic,
           isGlobal: data.isGlobal,
+          isProctored: data.isProctored,
           classroomId: data.classroomId,
           createdById: req.user!.id
         }
@@ -99,6 +101,7 @@ export class AdminContestController {
         type: z.enum(['CONTEST', 'ASSIGNMENT']).optional(),
         isPublic: z.boolean().optional(),
         isGlobal: z.boolean().optional(),
+        isProctored: z.boolean().optional(),
         classroomId: z.string().optional()
       });
       const data = schema.parse(req.body);
@@ -125,6 +128,7 @@ export class AdminContestController {
           type: data.type,
           isPublic: data.isPublic,
           isGlobal: data.isGlobal,
+          isProctored: data.isProctored,
           classroomId: data.classroomId
         }
       );
@@ -219,15 +223,30 @@ export class AdminContestController {
         }
       });
       
+      const contestProblems = await unscopedPrisma.contestProblem.findMany({
+        where: { contestId },
+        select: { problemId: true, points: true }
+      });
+      const pointsMap = new Map();
+      contestProblems.forEach((cp: any) => pointsMap.set(cp.problemId, cp.points));
+
       const leaderboard = users.map((user: any) => {
-        const uniqueSolves = new Set(user.submissions.map((s: any) => s.problemId)).size;
+        const solvedSet = new Set<string>();
+        user.submissions.forEach((s: any) => solvedSet.add(s.problemId));
+        
+        let score = 0;
+        solvedSet.forEach(pid => {
+          score += (pointsMap.get(pid) || 0);
+        });
+
         return {
           userId: user.id,
           name: user.name,
           email: user.email,
-          solvedCount: uniqueSolves
+          solvedCount: solvedSet.size,
+          score
         };
-      }).sort((a: any, b: any) => b.solvedCount - a.solvedCount);
+      }).sort((a: any, b: any) => b.score - a.score || b.solvedCount - a.solvedCount);
 
       res.json(leaderboard);
     } catch (err: any) {
@@ -264,6 +283,104 @@ export class AdminContestController {
       
       const code = await getS3Text(submission.codeKey);
       res.json({ code });
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async revokeTermination(req: Request, res: Response) {
+    try {
+      const { id: contestId, userId } = req.params;
+
+      const reg = await req.prisma.contestRegistration.findUnique({
+        where: { contestId_userId: { contestId, userId } }
+      });
+
+      if (!reg) {
+        return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Registration not found' } });
+      }
+
+      await req.prisma.contestRegistration.update({
+        where: { contestId_userId: { contestId, userId } },
+        data: {
+          isTerminated: false,
+          proctorViolations: Math.max(0, reg.proctorViolations - 1), // Give them one more chance
+          timePenaltySeconds: Math.max(0, reg.timePenaltySeconds - 600), // Reduce 10 min penalty
+          scorePenalty: Math.max(0, reg.scorePenalty - 15) // Reduce 15 mark penalty
+        }
+      });
+
+      res.json({ success: true });
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async revokeSubmission(req: Request, res: Response) {
+    try {
+      const { id: contestId, userId } = req.params;
+
+      const reg = await req.prisma.contestRegistration.findUnique({
+        where: { contestId_userId: { contestId, userId } }
+      });
+
+      if (!reg) {
+        return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Registration not found' } });
+      }
+
+      await req.prisma.contestRegistration.update({
+        where: { contestId_userId: { contestId, userId } },
+        data: { isSubmitted: false }
+      });
+
+      res.json({ success: true });
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async listParticipants(req: Request, res: Response) {
+    try {
+      const contestId = req.params.id;
+      const participants = await req.prisma.contestRegistration.findMany({
+        where: { contestId },
+        include: {
+          user: { select: { name: true, email: true } }
+        },
+        orderBy: { registeredAt: 'asc' }
+      });
+      res.json(participants);
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async allocateExtraTime(req: Request, res: Response) {
+    try {
+      const { id: contestId, userId } = req.params;
+      const { minutes } = req.body;
+
+      if (!minutes || typeof minutes !== 'number') {
+        return res.status(400).json({ error: { code: 'BAD_REQUEST', message: 'Invalid minutes' } });
+      }
+
+      const reg = await req.prisma.contestRegistration.findUnique({
+        where: { contestId_userId: { contestId, userId } }
+      });
+
+      if (!reg) {
+        return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Registration not found' } });
+      }
+
+      await req.prisma.contestRegistration.update({
+        where: { contestId_userId: { contestId, userId } },
+        data: {
+          timePenaltySeconds: reg.timePenaltySeconds - (minutes * 60),
+          isTerminated: false // Auto-revoke termination if they are granted extra time
+        }
+      });
+
+      res.json({ success: true });
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }

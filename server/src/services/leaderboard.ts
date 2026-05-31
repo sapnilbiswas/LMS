@@ -22,16 +22,27 @@ export class LeaderboardService {
     let finalScore = 0;
 
     if (contest.scoringMode === 'POINTS') {
-      const solvedProblems = new Set<string>();
+      const problemMaxScores = new Map<string, number>();
       
       for (const sub of submissions) {
-        if (sub.verdict === 'AC' && !solvedProblems.has(sub.problemId)) {
-          solvedProblems.add(sub.problemId);
-          const cp = contest.contestProblems.find(p => p.problemId === sub.problemId);
-          if (cp) {
-            finalScore += cp.points;
-          }
+        const cp = contest.contestProblems.find(p => p.problemId === sub.problemId);
+        if (!cp) continue;
+
+        let subScore = 0;
+        if (sub.verdict === 'AC') {
+          subScore = cp.points;
+        } else if (sub.passedCount != null && sub.totalCount != null && sub.totalCount > 0) {
+          subScore = Math.ceil((sub.passedCount / sub.totalCount) * cp.points);
         }
+
+        const currentMax = problemMaxScores.get(sub.problemId) || 0;
+        if (subScore > currentMax) {
+          problemMaxScores.set(sub.problemId, subScore);
+        }
+      }
+
+      for (const score of problemMaxScores.values()) {
+        finalScore += score;
       }
     } else if (contest.scoringMode === 'ICPC') {
       let solvedCount = 0;
@@ -78,6 +89,17 @@ export class LeaderboardService {
     }
 
     const key = `leaderboard:${contestId}`;
+    
+    const registration = await prisma.contestRegistration.findUnique({
+      where: { contestId_userId: { contestId, userId } }
+    });
+    const scorePenalty = registration?.scorePenalty || 0;
+    
+    // Apply score penalty
+    // In POINTS mode, this directly deducts marks.
+    // In ICPC mode, since penalty is subtracted from the 100k multiplier, this acts as additional time penalty (15 penalty points).
+    finalScore -= scorePenalty;
+
     await redisConnection.zadd(key, finalScore, userId);
   }
 

@@ -153,8 +153,59 @@ export class ContestController {
       if (!registration && req.user!.role !== 'ADMIN' && req.user!.role !== 'SUPER_ADMIN') {
          return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'You must register for this contest to enter the arena' } });
       }
+      if (registration && registration.isTerminated && req.user!.role !== 'ADMIN' && req.user!.role !== 'SUPER_ADMIN') {
+        return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Your contest session has been terminated due to proctoring violations.' } });
+      }
+      
+      if (registration && registration.isSubmitted && req.user!.role !== 'ADMIN' && req.user!.role !== 'SUPER_ADMIN') {
+        return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'You have already submitted this contest.' } });
+      }
 
-      res.json(contest);
+      // Fetch user's solved problems for this contest
+      const subs = await req.prisma.submission.findMany({
+        where: { contestId, userId: req.user!.id },
+        select: { problemId: true, verdict: true, passedCount: true, totalCount: true }
+      });
+      
+      const problemScores: Record<string, number> = {};
+      for (const s of subs) {
+        const cp = contest.contestProblems.find((p: any) => p.problemId === s.problemId);
+        if (!cp) continue;
+        let subScore = 0;
+        if (s.verdict === 'AC') {
+           subScore = cp.points;
+        } else if (s.passedCount != null && s.totalCount != null && s.totalCount > 0) {
+           subScore = Math.ceil((s.passedCount / s.totalCount) * cp.points);
+        }
+        problemScores[s.problemId] = Math.max(problemScores[s.problemId] || 0, subScore);
+      }
+      
+      const solvedProblemIds = Array.from(new Set(subs.filter((s: any) => s.verdict === 'AC').map((s: any) => s.problemId)));
+
+      res.json({ ...contest, solvedProblemIds, problemScores, registration });
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async submitContest(req: Request, res: Response) {
+    try {
+      const contestId = req.params.id;
+      const userId = req.user!.id;
+      
+      const registration = await req.prisma.contestRegistration.findUnique({
+        where: { contestId_userId: { contestId, userId } }
+      });
+      if (!registration) {
+        return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Registration not found' } });
+      }
+      
+      await req.prisma.contestRegistration.update({
+        where: { contestId_userId: { contestId, userId } },
+        data: { isSubmitted: true }
+      });
+      
+      res.json({ message: 'Contest submitted successfully' });
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }

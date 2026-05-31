@@ -143,6 +143,64 @@ export class SuperAdminController {
     }
   }
 
+  static async deleteProblem(req: Request, res: Response) {
+    try {
+      const { ProblemService } = require('../services/problem');
+      await ProblemService.deleteProblem(req.prisma, req.params.id as string, req.user!.id, req.user!.role);
+      res.status(204).send();
+    } catch (err: any) {
+      const statusCode = err.message === 'You can only delete problems you created' ? 403 : 500;
+      res.status(statusCode).json({ error: { code: statusCode === 403 ? 'FORBIDDEN' : 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async listContests(req: Request, res: Response) {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = 20;
+      const skip = (page - 1) * limit;
+
+      const [contests, total] = await Promise.all([
+        req.prisma.contest.findMany({
+          orderBy: { createdAt: 'desc' },
+          skip,
+          take: limit,
+          include: {
+            college: { select: { name: true } }
+          }
+        }),
+        req.prisma.contest.count()
+      ]);
+
+      res.json({
+        data: contests,
+        meta: { total, page, limit, totalPages: Math.ceil(total / limit) }
+      });
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async deleteContest(req: Request, res: Response) {
+    try {
+      const contest = await req.prisma.contest.findUnique({
+        where: { id: req.params.id }
+      });
+
+      if (!contest) {
+        return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Contest not found' } });
+      }
+
+      await req.prisma.contest.delete({
+        where: { id: req.params.id }
+      });
+
+      res.status(204).send();
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
   static async listStudents(req: Request, res: Response) {
     try {
       const page = parseInt(req.query.page as string) || 1;

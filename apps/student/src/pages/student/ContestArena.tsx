@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { api } from '../../api/axios';
 import { 
   ArrowLeft, Clock, ShieldAlert, Play, Send, 
-  Code2, Terminal, CheckCircle2, XCircle, 
+  Code2, Terminal, CheckCircle2, XCircle, CircleDot,
   Loader2, List, AlertCircle, RotateCcw, Minimize2, Maximize2
 } from 'lucide-react';
 import Editor from '@monaco-editor/react';
@@ -41,13 +41,17 @@ function getRunVerdictSummary(results: any[]) {
 export function ContestArena() {
   const { id } = useParams();
   const [contest, setContest] = useState<any>(null);
+  const [solvedProblemIds, setSolvedProblemIds] = useState<string[]>([]);
+  const [problemScores, setProblemScores] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   
   const [selectedProblemIndex, setSelectedProblemIndex] = useState(0);
-  const [selectedLang, setSelectedLang] = useState('cpp');
-  const [code, setCode] = useState('');
+  const [problemLangs, setProblemLangs] = useState<Record<string, string>>({});
+  const [problemCodes, setProblemCodes] = useState<Record<string, string>>({});
   
   const [isRunning, setIsRunning] = useState(false);
+  const [isSubmittingContest, setIsSubmittingContest] = useState(false);
+  const [isConfirmFinishOpen, setIsConfirmFinishOpen] = useState(false);
   const [verdict, setVerdict] = useState<any>(null);
   const [recentSubmissions, setRecentSubmissions] = useState<any[]>([]);
 
@@ -62,13 +66,22 @@ export function ContestArena() {
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [timeLeft, setTimeLeft] = useState<string>('');
 
+  // Proctoring States
+  const [isTerminated, setIsTerminated] = useState(false);
+  const [terminationMessage, setTerminationMessage] = useState('');
+  const [showViolationWarning, setShowViolationWarning] = useState(false);
+  const [violationType, setViolationType] = useState('');
+  const [violationCount, setViolationCount] = useState(0);
+  const [isFullScreenWarningOpen, setIsFullScreenWarningOpen] = useState(false);
+
   useEffect(() => {
     if (!contest || !contest.endTime) return;
     const endTime = new Date(contest.endTime).getTime();
+    const penaltyMs = (contest.registration?.timePenaltySeconds || 0) * 1000;
     
     const updateTime = () => {
       const now = new Date().getTime();
-      const diff = endTime - now;
+      const diff = endTime - now - penaltyMs;
       if (diff <= 0) {
         setTimeLeft('ENDED');
         return;
@@ -108,6 +121,71 @@ export function ContestArena() {
     return () => clearInterval(interval);
   }, [contest]);
 
+  useEffect(() => {
+    if (!contest || !contest.isProctored || isTerminated || contest.registration?.isTerminated) return;
+
+    if (!document.fullscreenElement) {
+      setIsFullScreenWarningOpen(true);
+    }
+
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement) {
+        setIsFullScreenWarningOpen(true);
+        logViolation('FULLSCREEN_EXIT');
+      } else {
+        setIsFullScreenWarningOpen(false);
+      }
+    };
+
+    let blurTimeout: NodeJS.Timeout;
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        blurTimeout = setTimeout(() => {
+          logViolation('TAB_BLUR');
+        }, 2000);
+      } else {
+        clearTimeout(blurTimeout);
+      }
+    };
+
+    const heartbeatInterval = setInterval(() => {
+      api.post(`/contests/${id}/heartbeat`).catch(console.error);
+    }, 10000);
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      clearInterval(heartbeatInterval);
+      clearTimeout(blurTimeout);
+    };
+  }, [contest, isTerminated]);
+
+  const logViolation = async (type: string) => {
+    try {
+      const { data } = await api.post(`/contests/${id}/proctor`, { type });
+      setViolationType(type);
+      setViolationCount(data.registration?.proctorViolations || 1);
+      setShowViolationWarning(true);
+      setTimeout(() => setShowViolationWarning(false), 5000);
+      
+      if (data.registration?.isTerminated) {
+        setIsTerminated(true);
+        setTerminationMessage('Your contest session has been terminated because you have switched tabs or exited fullscreen too many times.');
+      } else {
+        fetchContest();
+      }
+    } catch (err: any) {
+      if (err.response?.status === 403 && err.response.data?.error?.message.includes('terminated')) {
+        setIsTerminated(true);
+        setTerminationMessage(err.response.data.error.message);
+      }
+      console.error('Failed to log violation', err);
+    }
+  };
+
 
   useEffect(() => {
     fetchContest();
@@ -115,19 +193,31 @@ export function ContestArena() {
 
   useEffect(() => {
     if (contest && contest.contestProblems.length > 0) {
-      setCode(LANGUAGE_TEMPLATES[selectedLang].template);
       fetchSubmissions(contest.contestProblems[selectedProblemIndex].problem.id);
     }
-  }, [selectedLang, selectedProblemIndex, contest]);
+  }, [selectedProblemIndex, contest]);
 
   const fetchContest = async () => {
     setLoading(true);
     try {
       const { data } = await api.get(`/contests/${id}`);
       setContest(data);
+      if (data.registration?.isTerminated) {
+        setIsTerminated(true);
+        setTerminationMessage('Your contest session has been terminated because you have switched tabs or exited fullscreen too many times.');
+      } else {
+        setIsTerminated(false);
+      }
+      setSolvedProblemIds(data.solvedProblemIds || []);
+      setProblemScores(data.problemScores || {});
     } catch (err: any) {
       console.error(err);
-      alert(err.response?.data?.error?.message || 'Failed to load contest');
+      if (err.response?.status === 403 && err.response.data?.error?.message.includes('terminated')) {
+        setIsTerminated(true);
+        setTerminationMessage(err.response.data.error.message);
+      } else {
+        alert(err.response?.data?.error?.message || 'Failed to load contest');
+      }
     } finally {
       setLoading(false);
     }
@@ -144,7 +234,9 @@ export function ContestArena() {
 
   const handleResetCode = () => {
     if (window.confirm('Are you sure you want to reset your code? This will erase your current work.')) {
-      setCode(LANGUAGE_TEMPLATES[selectedLang]?.template || '');
+      const currentProblem = contest.contestProblems[selectedProblemIndex].problem;
+      const lang = problemLangs[currentProblem.id] || 'cpp';
+      setProblemCodes(prev => ({ ...prev, [currentProblem.id]: LANGUAGE_TEMPLATES[lang].template }));
     }
   };
 
@@ -158,9 +250,9 @@ export function ContestArena() {
 
     const payload = {
       problemId: currentProblem.id,
-      language: selectedLang.toUpperCase(),
-      judge0LangId: LANGUAGE_TEMPLATES[selectedLang].id,
-      code
+      language: (problemLangs[currentProblem.id] || 'cpp').toUpperCase(),
+      judge0LangId: LANGUAGE_TEMPLATES[problemLangs[currentProblem.id] || 'cpp'].id,
+      code: problemCodes[currentProblem.id] || LANGUAGE_TEMPLATES[problemLangs[currentProblem.id] || 'cpp'].template
     };
 
     try {
@@ -186,20 +278,47 @@ export function ContestArena() {
     const payload = {
       problemId: currentProblem.id,
       contestId: id,
-      language: selectedLang.toUpperCase(),
-      judge0LangId: LANGUAGE_TEMPLATES[selectedLang].id,
-      code
+      language: (problemLangs[currentProblem.id] || 'cpp').toUpperCase(),
+      judge0LangId: LANGUAGE_TEMPLATES[problemLangs[currentProblem.id] || 'cpp'].id,
+      code: problemCodes[currentProblem.id] || LANGUAGE_TEMPLATES[problemLangs[currentProblem.id] || 'cpp'].template
     };
 
     try {
       const { data } = await api.post('/submissions', payload);
       const result = await pollSubmissionUntilDone(data.id);
       setVerdict(result);
+      if (result.verdict === 'AC' && !solvedProblemIds.includes(currentProblem.id)) {
+        setSolvedProblemIds(prev => [...prev, currentProblem.id]);
+      }
+      
+      const currentContestProblem = contest.contestProblems[selectedProblemIndex];
+      const currentScore = result.verdict === 'AC' 
+        ? currentContestProblem.points 
+        : (result.passedCount && result.totalCount 
+            ? Math.ceil((result.passedCount / result.totalCount) * currentContestProblem.points) 
+            : 0);
+            
+      setProblemScores(prev => ({
+        ...prev,
+        [currentProblem.id]: Math.max(prev[currentProblem.id] || 0, currentScore)
+      }));
       fetchSubmissions(currentProblem.id);
     } catch (err: any) {
       alert(err.response?.data?.error?.message || err.message || 'Failed to submit code');
     } finally {
       setIsRunning(false);
+    }
+  };
+
+  const handleSubmitContest = async () => {
+    setIsSubmittingContest(true);
+    setIsConfirmFinishOpen(false);
+    try {
+      await api.post(`/contests/${id}/submit`);
+      window.location.href = '/app/contests';
+    } catch (err: any) {
+      alert(err.response?.data?.error?.message || 'Failed to submit contest');
+      setIsSubmittingContest(false);
     }
   };
 
@@ -210,12 +329,133 @@ export function ContestArena() {
     </div>
   );
 
+  if (isTerminated || contest?.registration?.isTerminated) return (
+    <div className="flex-1 flex flex-col items-center justify-center bg-[#0a0f1d] text-white p-8">
+      <ShieldAlert size={80} className="text-red-500 mb-6" />
+      <h1 className="text-3xl font-bold text-red-500 mb-4">Session Terminated</h1>
+      <p className="text-xl text-gray-300 text-center max-w-lg leading-relaxed">
+        {terminationMessage || 'Your contest session has been terminated due to proctoring violations.'}
+      </p>
+      <div className="flex gap-4 mt-8">
+        <button onClick={() => fetchContest()} className="px-6 py-3 bg-surface hover:bg-surface-variant text-white font-bold rounded-lg transition-colors border border-outline-variant">
+          Refresh Status
+        </button>
+        <div className="flex items-center gap-4">
+          <div className="text-right flex items-center gap-4">
+            <button 
+              onClick={() => {
+                fetchContest();
+                if (currentProblem) fetchSubmissions(currentProblem.id);
+              }}
+              className="px-4 py-2 text-primary hover:bg-primary/10 rounded-lg font-bold transition-colors flex items-center gap-2"
+            >
+              <RotateCcw size={16} />
+              Refresh Status
+            </button>
+            <Link to="/app/contests" className="px-6 py-3 bg-primary hover:bg-primary/90 text-on-primary font-bold rounded-lg transition-colors">
+              Return to Dashboard
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  if (timeLeft === 'ENDED') return (
+    <div className="flex-1 flex flex-col items-center justify-center bg-[#0a0f1d] text-white p-8">
+      <Clock size={80} className="text-gray-500 mb-6" />
+      <h1 className="text-3xl font-bold text-white mb-4">Time's Up!</h1>
+      <p className="text-xl text-gray-300 text-center max-w-lg leading-relaxed">
+        The contest has ended or your personal time limit has expired due to penalties.
+      </p>
+      <div className="flex gap-4 mt-8">
+        <button onClick={() => fetchContest()} className="px-6 py-3 bg-surface hover:bg-surface-variant text-white font-bold rounded-lg transition-colors border border-outline-variant">
+          Refresh Status
+        </button>
+        <Link to="/app/contests" className="px-6 py-3 bg-primary hover:bg-primary/90 text-on-primary font-bold rounded-lg transition-colors">
+          Return to Dashboard
+        </Link>
+      </div>
+    </div>
+  );
+
   if (!contest) return <div className="p-8 text-white">Contest Not Found</div>;
 
   const currentProblem = contest.contestProblems[selectedProblemIndex]?.problem;
 
+  const maxScore = contest?.contestProblems.reduce((a: number, p: any) => a + p.points, 0) || 0;
+  const rawScore = Object.values(problemScores).reduce((a: number, b: number) => a + b, 0);
+  const totalScore = Math.max(0, rawScore - (contest?.registration?.scorePenalty || 0));
+
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-background">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-background relative">
+      {/* Proctoring Overlays */}
+      {isFullScreenWarningOpen && contest.isProctored && (
+        <div className="absolute inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-8 backdrop-blur-sm">
+          <ShieldAlert size={64} className="text-red-500 mb-6 animate-pulse" />
+          <h2 className="text-3xl font-bold text-white mb-4">Fullscreen Required</h2>
+          <p className="text-xl text-gray-300 mb-8 text-center max-w-lg">
+            This is a proctored contest. You must remain in fullscreen mode. Exiting fullscreen will result in a time and score penalty.
+          </p>
+          <button
+            onClick={() => {
+              if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(console.error);
+              }
+            }}
+            className="px-8 py-4 bg-primary hover:bg-primary/90 text-on-primary font-bold rounded-xl text-lg transition-all"
+          >
+            Enter Fullscreen
+          </button>
+        </div>
+      )}
+      
+      {showViolationWarning && (
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-red-600 text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-4 animate-in fade-in slide-in-from-top-4">
+          <AlertCircle size={24} />
+          <div>
+            <h4 className="font-bold">Proctoring Violation Logged</h4>
+            <p className="text-sm">
+              {violationType === 'TAB_BLUR' ? 'Tab switching detected.' : 'Exited fullscreen.'} 
+              <br/>A 10 min time penalty and 15 mark penalty has been applied.
+              <br/><span className="font-bold text-yellow-300">Attempt {violationCount} / 3</span>
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Confirm Finish Modal */}
+      {isConfirmFinishOpen && (
+        <div className="absolute inset-0 z-[60] bg-black/80 flex items-center justify-center p-8 backdrop-blur-sm">
+          <div className="bg-[#1e293b] border border-[#334155] p-8 rounded-2xl max-w-md w-full shadow-2xl relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-500 to-red-800" />
+            <div className="flex items-center gap-4 mb-6">
+              <div className="p-3 bg-red-500/10 rounded-full">
+                <AlertCircle size={32} className="text-red-500" />
+              </div>
+              <h2 className="text-2xl font-bold text-white font-display">Finish Contest?</h2>
+            </div>
+            <p className="text-gray-300 mb-8 leading-relaxed">
+              Are you sure you want to finish and submit the contest? You will not be able to return to it later.
+            </p>
+            <div className="flex justify-end gap-4">
+              <button
+                onClick={() => setIsConfirmFinishOpen(false)}
+                className="px-6 py-2.5 bg-[#334155] hover:bg-[#475569] text-white font-semibold rounded-lg transition-colors border border-outline-variant"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSubmitContest}
+                className="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors shadow-lg flex items-center gap-2"
+              >
+                <CheckCircle2 size={18} /> Yes, Submit Now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <header className="shrink-0 p-4 border-b border-outline-variant bg-[#111827] flex justify-between items-center text-white">
         <div className="flex items-center gap-4">
           <Link to="/app/contests" className="p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-full transition-colors">
@@ -224,6 +464,9 @@ export function ContestArena() {
           <h1 className="font-headline-sm font-bold text-white">{contest.title}</h1>
         </div>
         <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2 text-primary font-bold text-sm bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/20" title="Your Total Marks">
+            Score: {totalScore} / {maxScore}
+          </div>
           <div className="flex items-center gap-2 text-error font-code-md font-bold min-w-[100px]">
             <Clock size={18} /> {timeLeft || (contest.type === 'ASSIGNMENT' ? 'Assignment Active' : 'Active')}
           </div>
@@ -234,8 +477,14 @@ export function ContestArena() {
           )}
           <div className="flex items-center gap-3">
             <select 
-              value={selectedLang}
-              onChange={(e) => setSelectedLang(e.target.value)}
+              value={problemLangs[currentProblem.id] || 'cpp'}
+              onChange={(e) => {
+                const newLang = e.target.value;
+                setProblemLangs(prev => ({ ...prev, [currentProblem.id]: newLang }));
+                if (!problemCodes[currentProblem.id]) {
+                  setProblemCodes(prev => ({ ...prev, [currentProblem.id]: LANGUAGE_TEMPLATES[newLang].template }));
+                }
+              }}
               disabled={isRunning}
               className="bg-[#1e293b] text-white border border-[#334155] rounded-xl px-4 py-2 text-sm font-semibold outline-none focus:border-primary-container disabled:opacity-50"
             >
@@ -243,19 +492,27 @@ export function ContestArena() {
               <option value="python">Python (3.8.1)</option>
               <option value="java">Java (OpenJDK 13)</option>
             </select>
-            <button 
+            <button
               onClick={handleRun}
               disabled={isRunning || isCompiling}
-              className="px-4 py-2 bg-[#1e293b] border border-[#334155] rounded-xl font-label-caps flex items-center gap-2 hover:bg-[#2d3748] transition-colors disabled:opacity-50"
+              className="px-4 py-2 bg-surface-container-high border border-outline-variant text-white rounded-xl font-label-caps flex items-center gap-2 hover:bg-surface-variant transition-colors disabled:opacity-50"
             >
               {isCompiling ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />} Run
             </button>
-            <button 
+            <button
               onClick={handleSubmit}
               disabled={isRunning || isCompiling}
               className="px-4 py-2 bg-primary text-white rounded-xl font-label-caps flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
             >
               {isRunning ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Submit
+            </button>
+            <button
+              onClick={() => setIsConfirmFinishOpen(true)}
+              disabled={isSubmittingContest}
+              className="px-4 py-2 ml-4 bg-red-600 text-white rounded-xl font-label-caps flex items-center gap-2 hover:bg-red-700 transition-colors shadow-sm disabled:opacity-50"
+              title="Finish Contest"
+            >
+              {isSubmittingContest ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />} Finish Contest
             </button>
           </div>
         </div>
@@ -268,19 +525,38 @@ export function ContestArena() {
           
           {/* Problem Tabs */}
           <div className="flex overflow-x-auto border-b border-[#2d3748] bg-[#111827] shrink-0">
-            {contest.contestProblems.map((cp: any, index: number) => (
-              <button
-                key={cp.problem.id}
-                onClick={() => setSelectedProblemIndex(index)}
-                className={`px-6 py-3 font-bold text-sm border-b-2 whitespace-nowrap transition-colors ${
-                  selectedProblemIndex === index 
-                    ? 'border-primary text-primary bg-primary/5' 
-                    : 'border-transparent text-gray-400 hover:text-gray-200 hover:bg-white/5'
-                }`}
-              >
-                {cp.label} - {cp.problem.title}
-              </button>
-            ))}
+            {contest.contestProblems.map((cp: any, index: number) => {
+              const maxPoints = cp.points || 0;
+              const currentScore = problemScores[cp.problem.id] || 0;
+              const isCompleted = (currentScore >= maxPoints && maxPoints > 0) || solvedProblemIds.includes(cp.problem.id);
+              const isPartiallySolved = currentScore > 0 && !isCompleted;
+
+              return (
+                <button
+                  key={cp.problem.id}
+                  onClick={() => setSelectedProblemIndex(index)}
+                  className={`px-6 py-3 font-bold text-sm border-b-2 whitespace-nowrap transition-colors flex flex-col items-center gap-1 ${
+                    selectedProblemIndex === index 
+                      ? 'border-primary text-primary bg-primary/5' 
+                      : 'border-transparent text-gray-400 hover:text-gray-200 hover:bg-white/5'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <span>{cp.label} - {cp.problem.title}</span>
+                  </div>
+                  {isCompleted && (
+                    <span className="flex items-center gap-1 text-[10px] text-green-500 uppercase tracking-wider font-bold">
+                      <CheckCircle2 size={12} /> Completed
+                    </span>
+                  )}
+                  {isPartiallySolved && (
+                    <span className="flex items-center gap-1 text-[10px] text-yellow-500 uppercase tracking-wider font-bold">
+                      <CircleDot size={12} /> Partially Solved
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           <div className="p-6 overflow-y-auto scrollbar-thin flex-1">
@@ -435,10 +711,10 @@ export function ContestArena() {
                 <div ref={editorContainerRef} className="flex-1 min-h-0 relative">
               <Editor
                 height="100%"
+                language={problemLangs[currentProblem.id] === 'cpp' ? 'cpp' : (problemLangs[currentProblem.id] === 'python' ? 'python' : 'java')}
                 theme="vs-dark"
-                language={selectedLang === 'cpp' ? 'cpp' : selectedLang}
-                value={code}
-                onChange={(val) => setCode(val || '')}
+                value={problemCodes[currentProblem.id] !== undefined ? problemCodes[currentProblem.id] : LANGUAGE_TEMPLATES[problemLangs[currentProblem.id] || 'cpp'].template}
+                onChange={(value) => setProblemCodes(prev => ({ ...prev, [currentProblem.id]: value || '' }))}
                 options={{
                   minimap: { enabled: false },
                   fontSize: 14,

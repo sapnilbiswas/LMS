@@ -95,6 +95,8 @@ router.get('/:id/leaderboard', async (req, res) => {
   }
 });
 
+router.post('/:id/submit', ContestController.submitContest);
 router.post('/:id/proctor', ProctorController.logEvent);
+router.post('/:id/heartbeat', ProctorController.heartbeat);
 
 export default router;

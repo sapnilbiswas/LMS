@@ -35,11 +35,22 @@ export class ProblemService {
     });
   }
 
-  static async listProblems(prisma: any, filters: { status?: ProblemVisibility; tag?: string; q?: string }, page: number = 1, limit: number = 20) {
+  static async listProblems(prisma: any, filters: { status?: ProblemVisibility; tag?: string; q?: string; difficulty?: Difficulty }, page: number = 1, limit: number = 20) {
     const where: any = {};
     if (filters.status) where.visibility = filters.status;
+    if (filters.difficulty) where.difficulty = filters.difficulty;
     if (filters.tag) where.tags = { has: filters.tag };
-    if (filters.q) where.title = { contains: filters.q, mode: 'insensitive' };
+    if (filters.q) {
+      const qNum = parseInt(filters.q, 10);
+      if (!isNaN(qNum)) {
+        where.OR = [
+          { displayId: qNum },
+          { title: { contains: filters.q, mode: 'insensitive' } }
+        ];
+      } else {
+        where.title = { contains: filters.q, mode: 'insensitive' };
+      }
+    }
     
     const skip = (page - 1) * limit;
     

@@ -30,7 +30,24 @@ export class ProctorController {
         }
       });
 
-      res.status(201).json(event);
+      // Apply penalties for major violations
+      let updatedReg = reg;
+      if (data.type === 'TAB_BLUR' || data.type === 'FULLSCREEN_EXIT') {
+        const newViolations = reg.proctorViolations + 1;
+        const isTerminated = newViolations >= 3;
+        
+        updatedReg = await req.prisma.contestRegistration.update({
+          where: { contestId_userId: { contestId, userId } },
+          data: {
+            proctorViolations: newViolations,
+            timePenaltySeconds: reg.timePenaltySeconds + 600, // 10 minutes
+            scorePenalty: reg.scorePenalty + 15,
+            isTerminated
+          }
+        });
+      }
+
+      res.status(201).json({ event, registration: updatedReg });
     } catch (err: any) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
@@ -56,6 +73,22 @@ export class ProctorController {
       });
       
       res.json(events);
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async heartbeat(req: Request, res: Response) {
+    try {
+      const contestId = req.params.id;
+      const userId = req.user!.id;
+
+      await req.prisma.contestRegistration.update({
+        where: { contestId_userId: { contestId, userId } },
+        data: { lastHeartbeatAt: new Date() }
+      });
+
+      res.json({ success: true });
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }

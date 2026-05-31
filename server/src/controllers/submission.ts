@@ -58,17 +58,22 @@ export class SubmissionController {
           return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Contest not found' } });
         }
 
-        const now = new Date();
-        if (now < contest.startTime || now > contest.endTime) {
-          return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Contest is not active' } });
-        }
-
         // Check if user is registered
         const registration = await prisma.contestRegistration.findUnique({
           where: { contestId_userId: { contestId, userId } }
         });
         if (!registration) {
           return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'You are not registered for this contest' } });
+        }
+        if (registration.isTerminated) {
+          return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Your contest session has been terminated' } });
+        }
+
+        const now = new Date();
+        const personalEndTime = new Date(contest.endTime.getTime() - ((registration?.timePenaltySeconds || 0) * 1000));
+        
+        if (now < contest.startTime || now > personalEndTime) {
+          return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Contest is not active or your personal time has ended' } });
         }
 
         // Check if problem is in contest

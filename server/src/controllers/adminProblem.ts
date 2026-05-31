@@ -41,9 +41,10 @@ export class AdminProblemController {
       const status = req.query.status as any;
       const tag = req.query.tag as string;
       const q = req.query.q as string;
+      const difficulty = req.query.difficulty as any;
       const page = parseInt(req.query.page as string) || 1;
       
-      const { data, meta } = await ProblemService.listProblems(req.prisma, { status, tag, q }, page);
+      const { data, meta } = await ProblemService.listProblems(req.prisma, { status, tag, q, difficulty }, page);
       res.json({ data: data.map(toProblemDto), meta });
     } catch (err: any) {
       console.error("ADMIN PROBLEM CREATE ERROR:", err); res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });

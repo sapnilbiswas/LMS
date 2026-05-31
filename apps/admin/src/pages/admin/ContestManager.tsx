@@ -20,6 +20,7 @@ export function ContestManager() {
   const [scoringMode, setScoringMode] = useState<'ICPC' | 'POINTS'>('ICPC');
   const [type, setType] = useState<'CONTEST' | 'ASSIGNMENT'>('CONTEST');
   const [visibility, setVisibility] = useState<'GLOBAL' | 'INSTITUTION'>('INSTITUTION');
+  const [isProctored, setIsProctored] = useState(false);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState('');
 
@@ -28,9 +29,13 @@ export function ContestManager() {
   const [selectedContest, setSelectedContest] = useState<any>(null);
   const [contestProblems, setContestProblems] = useState<any[]>([]);
   const [availableProblems, setAvailableProblems] = useState<any[]>([]);
+  const [availableProblemsMeta, setAvailableProblemsMeta] = useState({ page: 1, totalPages: 1 });
+  const [availableProblemsLoading, setAvailableProblemsLoading] = useState(false);
   
   const [newProblemId, setNewProblemId] = useState('');
   const [problemSearch, setProblemSearch] = useState('');
+  const [problemTag, setProblemTag] = useState('');
+  const [problemDifficulty, setProblemDifficulty] = useState('');
   const [newProblemLabel, setNewProblemLabel] = useState('');
   const [newProblemPoints, setNewProblemPoints] = useState<number | string>(100);
   const [managing, setManaging] = useState(false);
@@ -45,6 +50,7 @@ export function ContestManager() {
   const [editScoringMode, setEditScoringMode] = useState<'ICPC' | 'POINTS'>('ICPC');
   const [editType, setEditType] = useState<'CONTEST' | 'ASSIGNMENT'>('CONTEST');
   const [editVisibility, setEditVisibility] = useState<'GLOBAL' | 'INSTITUTION'>('INSTITUTION');
+  const [editIsProctored, setEditIsProctored] = useState(false);
   const [updating, setUpdating] = useState(false);
 
   useEffect(() => {
@@ -83,7 +89,8 @@ export function ContestManager() {
         scoringMode,
         type,
         isPublic: visibility === 'INSTITUTION',
-        isGlobal: visibility === 'GLOBAL'
+        isGlobal: visibility === 'GLOBAL',
+        isProctored
       });
       // Reset state
       setTitle('');
@@ -93,6 +100,7 @@ export function ContestManager() {
       setScoringMode('ICPC');
       setType('CONTEST');
       setVisibility('INSTITUTION');
+      setIsProctored(false);
       setShowCreate(false);
       fetchContests(page);
     } catch (err: any) {
@@ -134,7 +142,8 @@ export function ContestManager() {
         scoringMode: editScoringMode,
         type: editType,
         isPublic: editVisibility === 'INSTITUTION',
-        isGlobal: editVisibility === 'GLOBAL'
+        isGlobal: editVisibility === 'GLOBAL',
+        isProctored: editIsProctored
       });
       fetchContests(page);
       setManageError('Contest updated successfully.');
@@ -162,6 +171,7 @@ export function ContestManager() {
     setEditScoringMode(contest.scoringMode);
     setEditType(contest.type || 'CONTEST');
     setEditVisibility(contest.isGlobal ? 'GLOBAL' : 'INSTITUTION');
+    setEditIsProctored(contest.isProctored || false);
 
     setShowManageProblems(true);
     setManageError('');
@@ -172,36 +182,68 @@ export function ContestManager() {
       const { data: cpData } = await api.get(`/admin/contests/${contest.id}/problems`);
       setContestProblems(cpData.data || []);
       
-      const { data: apData } = await api.get(`/admin/problems`);
-      setAvailableProblems(Array.isArray(apData) ? apData : (apData.data || []));
+      // Reset filters and fetch page 1
+      setProblemSearch('');
+      setProblemTag('');
+      setProblemDifficulty('');
+      fetchAvailableProblems(1, '', '', '');
     } catch (err: any) {
       console.error(err);
       setManageError('Failed to load problems');
     }
   };
 
-  const handleAddProblem = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newProblemId || !newProblemLabel) return;
+  const fetchAvailableProblems = async (page: number, q: string, tag: string, difficulty: string) => {
+    setAvailableProblemsLoading(true);
+    try {
+      let url = `/admin/problems?page=${page}`;
+      if (q) url += `&q=${encodeURIComponent(q)}`;
+      if (tag) url += `&tag=${encodeURIComponent(tag)}`;
+      if (difficulty) url += `&difficulty=${encodeURIComponent(difficulty)}`;
+      
+      const { data: apData } = await api.get(url);
+      setAvailableProblems(apData.data || []);
+      if (apData.meta) {
+        setAvailableProblemsMeta({ page: apData.meta.page, totalPages: apData.meta.totalPages });
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setAvailableProblemsLoading(false);
+    }
+  };
+
+  // Debounced fetch for filters
+  useEffect(() => {
+    if (showManageProblems && activeSettingsTab === 'questions') {
+      const timer = setTimeout(() => {
+        fetchAvailableProblems(1, problemSearch, problemTag, problemDifficulty);
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [problemSearch, problemTag, problemDifficulty, showManageProblems, activeSettingsTab]);
+
+  const handleAddProblem = async (problemId: string) => {
+    if (managing) return;
     
+    const labelToUse = newProblemLabel || String.fromCharCode(65 + contestProblems.length);
+    const pointsToUse = Number(newProblemPoints) || 100;
+
     setManaging(true);
     setManageError('');
     try {
       await api.post(`/admin/contests/${selectedContest.id}/problems`, {
-        problemId: newProblemId,
-        label: newProblemLabel.toUpperCase(),
-        points: Number(newProblemPoints),
+        problemId: problemId,
+        label: labelToUse.toUpperCase(),
+        points: pointsToUse,
         ordering: contestProblems.length + 1
       });
       
       const { data: cpData } = await api.get(`/admin/contests/${selectedContest.id}/problems`);
       setContestProblems(cpData.data || []);
       
-      setNewProblemId('');
-      setNewProblemLabel('');
-      setNewProblemPoints(100);
+      setNewProblemLabel(String.fromCharCode(65 + (cpData.data?.length || 0)));
       
-      fetchContests(page);
     } catch (err: any) {
       console.error(err);
       setManageError(typeof err.response?.data?.error?.message === 'string' ? err.response?.data?.error?.message : 'Failed to attach problem');
@@ -354,6 +396,24 @@ export function ContestManager() {
                 </div>
               </div>
 
+              <div className="flex items-center gap-3 bg-[#1f2937] p-4 rounded-xl border border-[#374151]">
+                <input
+                  type="checkbox"
+                  id="isProctored"
+                  checked={isProctored}
+                  onChange={(e) => setIsProctored(e.target.checked)}
+                  className="w-5 h-5 rounded border-gray-600 bg-gray-700 text-primary focus:ring-primary focus:ring-offset-gray-800"
+                />
+                <div>
+                  <label htmlFor="isProctored" className="block text-sm font-bold text-white mb-1">
+                    Enable Proctoring
+                  </label>
+                  <p className="text-xs text-gray-400">
+                    Enforce fullscreen, monitor tab switching, and automatically apply penalties for violations.
+                  </p>
+                </div>
+              </div>
+
               <div className="flex justify-end gap-3 pt-4 border-t border-outline-variant/40">
                 <button 
                   type="button" 
@@ -417,7 +477,7 @@ export function ContestManager() {
 
             <div className="flex-1 overflow-y-auto min-h-0 space-y-6 pr-2">
               {activeSettingsTab === 'details' && (
-                <form onSubmit={handleUpdateContest} className="space-y-4 pb-4">
+                <form id="update-contest-form" onSubmit={handleUpdateContest} className="space-y-4 pb-4">
                   <div>
                     <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Contest Title</label>
                     <input
@@ -500,15 +560,24 @@ export function ContestManager() {
                     </div>
                   </div>
 
-                  <div className="flex justify-end pt-4">
-                    <button 
-                      type="submit" 
-                      disabled={updating}
-                      className="bg-primary text-on-primary hover:bg-primary/90 px-6 py-2 rounded-lg font-bold transition-colors text-sm shadow-md"
-                    >
-                      {updating ? 'Saving...' : 'Save Changes'}
-                    </button>
+                  <div className="flex items-center gap-3 bg-[#1f2937] p-4 rounded-xl border border-[#374151]">
+                    <input
+                      type="checkbox"
+                      id="editIsProctored"
+                      checked={editIsProctored}
+                      onChange={(e) => setEditIsProctored(e.target.checked)}
+                      className="w-5 h-5 rounded border-gray-600 bg-gray-700 text-primary focus:ring-primary focus:ring-offset-gray-800"
+                    />
+                    <div>
+                      <label htmlFor="editIsProctored" className="block text-sm font-bold text-white mb-1">
+                        Enable Proctoring
+                      </label>
+                      <p className="text-xs text-gray-400">
+                        Enforce fullscreen, monitor tab switching, and automatically apply penalties for violations.
+                      </p>
+                    </div>
                   </div>
+
                 </form>
               )}
 
@@ -546,80 +615,160 @@ export function ContestManager() {
                 )}
               </div>
 
-              {/* Add New Problem Form */}
-              <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5">
-                <h4 className="font-label-lg font-bold text-on-surface mb-4">Add Problem from Bank</h4>
-                <form onSubmit={handleAddProblem} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-                  <div className="md:col-span-6">
-                    <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Select Problem</label>
-                    <div className="flex flex-col gap-2">
-                      <input 
-                        type="text" 
-                        placeholder="Search problems by title..." 
-                        value={problemSearch}
-                        onChange={(e) => setProblemSearch(e.target.value)}
-                        className="w-full px-3 py-1.5 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface text-xs"
+              {/* Add New Problem Section */}
+              <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col gap-4">
+                <div className="flex justify-between items-center">
+                  <h4 className="font-label-lg font-bold text-on-surface">Problem Bank</h4>
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
+                      <label className="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Next Label:</label>
+                      <input
+                        type="text"
+                        value={newProblemLabel || String.fromCharCode(65 + contestProblems.length)}
+                        onChange={(e) => setNewProblemLabel(e.target.value)}
+                        className="w-16 px-2 py-1 bg-surface border border-outline-variant rounded-md focus:ring-2 focus:ring-primary outline-none text-on-surface uppercase text-xs text-center font-mono"
+                        maxLength={3}
                       />
-                      <select
-                        value={newProblemId}
-                        onChange={(e) => setNewProblemId(e.target.value)}
-                        className="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface text-sm"
-                        required
-                      >
-                        <option value="">-- Choose a problem --</option>
-                        {availableProblems
-                          .filter(p => !contestProblems.some(cp => cp.problemId === p.id))
-                          .filter(p => p.title.toLowerCase().includes(problemSearch.toLowerCase()))
-                          .map(p => (
-                            <option key={p.id} value={p.id}>{p.title} ({p.difficulty})</option>
-                          ))}
-                      </select>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <label className="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Points:</label>
+                      <input
+                        type="number"
+                        value={newProblemPoints}
+                        onChange={(e) => setNewProblemPoints(e.target.value)}
+                        className="w-20 px-2 py-1 bg-surface border border-outline-variant rounded-md focus:ring-2 focus:ring-primary outline-none text-on-surface text-xs text-center"
+                        min="1"
+                      />
                     </div>
                   </div>
-                  <div className="md:col-span-2">
-                    <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Label</label>
-                    <input
-                      type="text"
-                      value={newProblemLabel}
-                      onChange={(e) => setNewProblemLabel(e.target.value)}
-                      placeholder="e.g. A"
-                      className="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface uppercase text-sm"
-                      maxLength={3}
-                      required
-                    />
+                </div>
+
+                {/* Filters */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <input 
+                    type="text" 
+                    placeholder="Search by ID or Title..." 
+                    value={problemSearch}
+                    onChange={(e) => setProblemSearch(e.target.value)}
+                    className="w-full px-3 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface text-sm"
+                  />
+                  <input 
+                    type="text" 
+                    placeholder="Filter by Tag..." 
+                    value={problemTag}
+                    onChange={(e) => setProblemTag(e.target.value)}
+                    className="w-full px-3 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface text-sm"
+                  />
+                  <select
+                    value={problemDifficulty}
+                    onChange={(e) => setProblemDifficulty(e.target.value)}
+                    className="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface text-sm"
+                  >
+                    <option value="">Any Difficulty</option>
+                    <option value="EASY">Easy</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="HARD">Hard</option>
+                  </select>
+                </div>
+
+                {/* Available Problems List */}
+                <div className="border border-outline-variant rounded-lg overflow-hidden flex flex-col mt-2">
+                  <div className="max-h-60 overflow-y-auto">
+                    {availableProblemsLoading ? (
+                      <div className="p-8 text-center text-on-surface-variant text-sm">Loading problems...</div>
+                    ) : availableProblems.length === 0 ? (
+                      <div className="p-8 text-center text-on-surface-variant text-sm">No problems found matching criteria.</div>
+                    ) : (
+                      <table className="w-full text-left text-sm">
+                        <thead className="bg-surface-container-low sticky top-0">
+                          <tr>
+                            <th className="px-4 py-2 font-bold text-on-surface-variant w-16">ID</th>
+                            <th className="px-4 py-2 font-bold text-on-surface-variant">Title</th>
+                            <th className="px-4 py-2 font-bold text-on-surface-variant">Difficulty</th>
+                            <th className="px-4 py-2 font-bold text-on-surface-variant text-right">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-outline-variant/40 bg-surface">
+                          {availableProblems.map(p => {
+                            const isAttached = contestProblems.some(cp => cp.problemId === p.id);
+                            return (
+                              <tr key={p.id} className="hover:bg-surface-container-low transition-colors">
+                                <td className="px-4 py-3 font-mono text-xs text-on-surface-variant">{p.displayId}</td>
+                                <td className="px-4 py-3 font-semibold text-on-surface">{p.title}</td>
+                                <td className="px-4 py-3">
+                                  <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${
+                                    p.difficulty === 'EASY' ? 'bg-[green]/10 text-[green]' :
+                                    p.difficulty === 'MEDIUM' ? 'bg-[orange]/10 text-[orange]' :
+                                    'bg-[red]/10 text-[red]'
+                                  }`}>{p.difficulty}</span>
+                                </td>
+                                <td className="px-4 py-3 text-right">
+                                  {isAttached ? (
+                                    <span className="text-xs font-bold text-tertiary px-3">Attached</span>
+                                  ) : (
+                                    <button
+                                      onClick={() => handleAddProblem(p.id)}
+                                      disabled={managing}
+                                      className="bg-primary/10 text-primary hover:bg-primary/20 px-3 py-1 rounded text-xs font-bold transition-colors disabled:opacity-50"
+                                    >
+                                      Add
+                                    </button>
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    )}
                   </div>
-                  <div className="md:col-span-2">
-                    <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5">Points</label>
-                    <input
-                      type="number"
-                      value={newProblemPoints}
-                      onChange={(e) => setNewProblemPoints(e.target.value)}
-                      className="w-full px-3 py-2 bg-surface border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary outline-none text-on-surface text-sm"
-                      min="1"
-                      required
-                    />
-                  </div>
-                  <div className="md:col-span-2">
-                    <button
-                      type="submit"
-                      disabled={managing || !newProblemId}
-                      className="w-full bg-primary text-on-primary hover:bg-primary/90 px-4 py-2 rounded-lg font-bold transition-colors text-sm shadow-sm disabled:opacity-50"
-                    >
-                      {managing ? '...' : 'Add'}
-                    </button>
-                  </div>
-                </form>
+                  
+                  {/* Pagination */}
+                  {availableProblemsMeta.totalPages > 1 && (
+                    <div className="bg-surface-container-low border-t border-outline-variant p-2 flex justify-between items-center shrink-0">
+                      <span className="text-xs font-semibold text-on-surface-variant ml-2">
+                        Page {availableProblemsMeta.page} of {availableProblemsMeta.totalPages}
+                      </span>
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => fetchAvailableProblems(Math.max(1, availableProblemsMeta.page - 1), problemSearch, problemTag, problemDifficulty)}
+                          disabled={availableProblemsMeta.page === 1}
+                          className="p-1 rounded bg-surface hover:bg-surface-variant disabled:opacity-50 transition-colors text-on-surface"
+                        >
+                          <ChevronLeft size={16} />
+                        </button>
+                        <button
+                          onClick={() => fetchAvailableProblems(Math.min(availableProblemsMeta.totalPages, availableProblemsMeta.page + 1), problemSearch, problemTag, problemDifficulty)}
+                          disabled={availableProblemsMeta.page === availableProblemsMeta.totalPages}
+                          className="p-1 rounded bg-surface hover:bg-surface-variant disabled:opacity-50 transition-colors text-on-surface"
+                        >
+                          <ChevronRight size={16} />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
               </>
               )}
             </div>
-            <div className="shrink-0 pt-4 mt-4 border-t border-outline-variant/40 flex justify-end">
+            <div className="shrink-0 pt-4 mt-4 border-t border-outline-variant/40 flex justify-end gap-3">
               <button 
                 onClick={() => setShowManageProblems(false)}
                 className="bg-surface-variant text-on-surface hover:bg-surface-container-high px-6 py-2 rounded-lg font-bold transition-colors text-sm"
               >
-                Done
+                Close
               </button>
+              {activeSettingsTab === 'details' && (
+                <button 
+                  form="update-contest-form"
+                  type="submit" 
+                  disabled={updating}
+                  className="bg-primary text-on-primary hover:bg-primary/90 px-6 py-2 rounded-lg font-bold transition-colors text-sm shadow-md"
+                >
+                  {updating ? 'Saving...' : 'Save Changes'}
+                </button>
+              )}
             </div>
           </div>
         </div>

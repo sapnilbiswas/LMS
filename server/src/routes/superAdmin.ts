@@ -18,6 +18,11 @@ router.post('/colleges/:id/admins', SuperAdminController.provisionAdmin);
 router.get('/analytics', SuperAdminController.getAnalytics);
 router.post('/problems', SuperAdminController.createGlobalProblem);
 router.get('/problems', SuperAdminController.listProblems);
+router.delete('/problems/:id', SuperAdminController.deleteProblem);
+
+router.get('/contests', SuperAdminController.listContests);
+router.delete('/contests/:id', SuperAdminController.deleteContest);
+
 router.get('/metrics', SuperAdminMetricsController.getSystemMetrics);
 router.get('/metrics/queue', SuperAdminMetricsController.getQueueMetrics);
 router.get('/students', SuperAdminController.listStudents);

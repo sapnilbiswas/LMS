@@ -118,6 +118,7 @@ model Contest {
   type            ContestType           @default(CONTEST)
   isPublic        Boolean               @default(false)
   isGlobal        Boolean               @default(false)
+  isProctored     Boolean               @default(false)
   classroomId     String?
   createdById     String
   createdAt       DateTime              @default(now())
@@ -139,7 +140,7 @@ model ContestProblem {
   points    Int     @default(100)
   ordering  Int
   contest   Contest @relation(fields: [contestId], references: [id], onDelete: Cascade)
-  problem   Problem @relation(fields: [problemId], references: [id])
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
 
   @@id([contestId, problemId])
   @@index([contestId])
@@ -147,8 +148,14 @@ model ContestProblem {
 
 model ContestRegistration {
   contestId    String
-  userId       String
-  registeredAt DateTime @default(now())
+  userId             String
+  registeredAt       DateTime @default(now())
+  proctorViolations  Int      @default(0)
+  timePenaltySeconds Int      @default(0)
+  scorePenalty       Int      @default(0)
+  isTerminated       Boolean  @default(false)
+  isSubmitted        Boolean  @default(false)
+  lastHeartbeatAt    DateTime?
   contest      Contest  @relation(fields: [contestId], references: [id], onDelete: Cascade)
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -171,8 +178,8 @@ model Submission {
   totalCount   Int?
   createdAt    DateTime          @default(now())
   judgedAt     DateTime?
-  contest      Contest?          @relation(fields: [contestId], references: [id])
-  problem      Problem           @relation(fields: [problemId], references: [id])
+  contest      Contest?          @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  problem      Problem           @relation(fields: [problemId], references: [id], onDelete: Cascade)
   user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([contestId, userId])

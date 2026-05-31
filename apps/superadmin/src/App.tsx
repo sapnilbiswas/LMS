@@ -11,6 +11,7 @@ import { ProblemEditor } from './pages/super/ProblemEditor';
 import { StudentsList } from './pages/super/StudentsList';
 import { StudentProfile } from './pages/super/StudentProfile';
 import { AdminsList } from './pages/super/AdminsList';
+import { GlobalContests } from './pages/super/GlobalContests';
 
 const NotFound = () => <div className="p-8 text-center"><h1 className="text-4xl font-bold">404</h1><p>Not Found</p></div>;
 
@@ -18,7 +19,7 @@ function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode,
   const { user, isLoading } = useAuth();
   if (isLoading) return <div className="h-screen w-screen flex items-center justify-center">Loading...</div>;
   if (!user) return <Navigate to="/auth/super-login" replace />;
-  if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to="/super" replace />;
+  if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to="/auth/super-login" replace />;
   return <>{children}</>;
 }
 
@@ -42,6 +43,7 @@ function App() {
             <Route path="admins" element={<AdminsList />} />
             <Route path="problems" element={<GlobalProblemBank />} />
             <Route path="problems/:id" element={<ProblemEditor />} />
+            <Route path="contests" element={<GlobalContests />} />
             <Route path="students" element={<StudentsList />} />
             <Route path="students/:id" element={<StudentProfile />} />
           </Route>

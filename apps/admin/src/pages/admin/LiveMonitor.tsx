@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Activity, Users, AlertTriangle, Trophy, List, ActivitySquare, Code, X } from 'lucide-react';
 import { api } from '../../api/axios';
+import toast from 'react-hot-toast';
 
-type Tab = 'stream' | 'leaderboard' | 'submissions';
+type Tab = 'stream' | 'leaderboard' | 'submissions' | 'participants';
 
 export function LiveMonitor() {
   const { id } = useParams();
@@ -12,15 +13,17 @@ export function LiveMonitor() {
   const [logs, setLogs] = useState<any[]>([]);
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [submissions, setSubmissions] = useState<any[]>([]);
+  const [participants, setParticipants] = useState<any[]>([]);
   
   const [viewingCode, setViewingCode] = useState<string | null>(null);
 
   const fetchData = async () => {
     try {
-      const [proctorRes, leadRes, subRes] = await Promise.all([
+      const [proctorRes, leadRes, subRes, partRes] = await Promise.all([
         api.get(`/admin/contests/${id}/proctor`),
         api.get(`/admin/contests/${id}/leaderboard`),
-        api.get(`/admin/contests/${id}/submissions`)
+        api.get(`/admin/contests/${id}/submissions`),
+        api.get(`/admin/contests/${id}/participants`)
       ]);
 
       const proctorEvents = proctorRes.data.map((l: any) => ({
@@ -43,6 +46,7 @@ export function LiveMonitor() {
       setLogs(combined);
       setLeaderboard(leadRes.data);
       setSubmissions(subRes.data);
+      setParticipants(partRes.data);
     } catch (err) {
       console.error(err);
     }
@@ -61,6 +65,43 @@ export function LiveMonitor() {
     } catch (err) {
       console.error(err);
       alert('Failed to fetch code');
+    }
+  };
+
+  const handleRevokeTermination = async (userId: string) => {
+    if (!window.confirm('Are you sure you want to allow this user to rejoin the contest?')) return;
+    try {
+      await api.post(`/admin/contests/${id}/rejoin/${userId}`);
+      toast.success('Access restored for user');
+      fetchData();
+    } catch (err: any) {
+      toast.error(err.response?.data?.error?.message || 'Failed to restore access');
+    }
+  };
+
+  const handleRevokeSubmission = async (userId: string) => {
+    if (!window.confirm('Are you sure you want to unlock this contest for the user?')) return;
+    try {
+      await api.post(`/admin/contests/${id}/unsubmit/${userId}`);
+      toast.success('Submission revoked successfully');
+      fetchData();
+    } catch (err: any) {
+      toast.error(err.response?.data?.error?.message || 'Failed to revoke submission');
+    }
+  };
+
+  const handleExtraTime = async (userId: string) => {
+    const mins = window.prompt('Enter extra time to allocate (in minutes):', '10');
+    if (!mins || isNaN(Number(mins)) || Number(mins) < 0) {
+      alert('Please enter a valid positive number (min 0) for extra time.');
+      return;
+    }
+    try {
+      await api.post(`/admin/contests/${id}/extra-time/${userId}`, { minutes: Number(mins) });
+      fetchData();
+      alert(`Successfully allocated ${mins} minutes to the user.`);
+    } catch (err: any) {
+      alert(err.response?.data?.error?.message || 'Failed to allocate extra time');
     }
   };
 
@@ -101,6 +142,12 @@ export function LiveMonitor() {
           className={`pb-3 font-label-caps flex items-center gap-2 border-b-2 transition-colors ${activeTab === 'submissions' ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
         >
           <List size={16} /> Submissions
+        </button>
+        <button 
+          onClick={() => setActiveTab('participants')}
+          className={`pb-3 font-label-caps flex items-center gap-2 border-b-2 transition-colors ${activeTab === 'participants' ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
+        >
+          <Users size={16} /> Participants & Proctoring
         </button>
       </div>
 
@@ -192,6 +239,76 @@ export function LiveMonitor() {
                 ))}
                 {submissions.length === 0 && (
                   <tr><td colSpan={5} className="px-6 py-12 text-center text-on-surface-variant">No submissions yet.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {activeTab === 'participants' && (
+          <div className="flex-1 overflow-auto bg-surface border border-outline-variant rounded-xl">
+            <table className="w-full text-left whitespace-nowrap">
+              <thead className="bg-surface-container sticky top-0 z-10 border-b border-outline-variant">
+                <tr>
+                  <th className="px-6 py-3 font-label-caps text-on-surface-variant">Participant</th>
+                  <th className="px-6 py-3 font-label-caps text-on-surface-variant text-center">Violations</th>
+                  <th className="px-6 py-3 font-label-caps text-on-surface-variant text-center">Status</th>
+                  <th className="px-6 py-3 font-label-caps text-on-surface-variant text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-outline-variant">
+                {participants.map((p) => (
+                  <tr key={p.userId} className="hover:bg-surface-container-lowest transition-colors">
+                    <td className="px-6 py-4">
+                      <div className="font-body-md font-semibold text-on-surface">{p.user?.name || 'Unknown'}</div>
+                      <div className="text-xs text-on-surface-variant">{p.user?.email || 'Unknown'}</div>
+                    </td>
+                    <td className="px-6 py-4 text-center font-code-sm font-bold text-error">
+                      {p.proctorViolations}
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      {p.isTerminated ? (
+                        <span className="px-2 py-1 text-xs font-bold rounded bg-error/20 text-error">
+                          Terminated
+                        </span>
+                      ) : p.isSubmitted ? (
+                        <span className="px-2 py-1 text-xs font-bold rounded bg-blue-500/20 text-blue-400">
+                          Submitted
+                        </span>
+                      ) : (
+                        <span className="px-2 py-1 text-xs font-bold rounded bg-green-500/20 text-green-400">
+                          Active
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 text-right flex justify-end gap-2">
+                      {p.isTerminated && (
+                        <button
+                          onClick={() => handleRevokeTermination(p.userId)}
+                          className="px-3 py-1 text-sm bg-tertiary text-on-tertiary rounded hover:opacity-90 transition-opacity"
+                        >
+                          Revoke Penalty
+                        </button>
+                      )}
+                      {p.isSubmitted && (
+                        <button
+                          onClick={() => handleRevokeSubmission(p.userId)}
+                          className="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                        >
+                          Unlock Test
+                        </button>
+                      )}
+                      <button
+                        onClick={() => handleExtraTime(p.userId)}
+                        className="px-3 py-1 text-sm bg-[#374151] text-white hover:bg-[#4b5563] rounded transition-colors"
+                      >
+                        + Time
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {participants.length === 0 && (
+                  <tr><td colSpan={4} className="px-6 py-12 text-center text-on-surface-variant">No participants registered.</td></tr>
                 )}
               </tbody>
             </table>

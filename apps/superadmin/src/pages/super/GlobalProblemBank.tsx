@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
-import { Globe, Search, Plus, FileCode2, Edit, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Globe, Search, Plus, FileCode2, Edit, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function GlobalProblemBank() {
@@ -8,15 +8,6 @@ export function GlobalProblemBank() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    title: '',
-    statementMd: '',
-    difficulty: 'EASY',
-    tags: '',
-    cpuTimeLimit: 2,
-    memoryLimit: 256000
-  });
 
   useEffect(() => {
     fetchProblems(page);
@@ -37,24 +28,6 @@ export function GlobalProblemBank() {
     }
   };
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const tagsArray = formData.tags.split(',').map(t => t.trim()).filter(Boolean);
-      await api.post('/super/problems', {
-        ...formData,
-        tags: tagsArray
-      });
-      setIsModalOpen(false);
-      setFormData({
-        title: '', statementMd: '', difficulty: 'EASY', tags: '', cpuTimeLimit: 2, memoryLimit: 256000
-      });
-      fetchProblems(page);
-    } catch (err: any) {
-      alert(err.response?.data?.error?.message || 'Failed to create problem');
-    }
-  };
-
   const handleEditOpen = (prob: any) => {
     // We now have a dedicated ProblemEditor page! This will be handled by the Link below.
   };
@@ -68,17 +41,12 @@ export function GlobalProblemBank() {
           </h1>
           <p className="text-gray-400 font-body-md">Manage the central repository of algorithmic problems.</p>
         </div>
-        <button 
-          onClick={() => {
-            setFormData({
-              title: '', statementMd: '', difficulty: 'EASY', tags: '', cpuTimeLimit: 2, memoryLimit: 256000
-            });
-            setIsModalOpen(true);
-          }}
+        <Link 
+          to="/super/problems/new"
           className="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-xl font-bold flex items-center gap-2 transition-all shadow-md shadow-primary/20"
         >
           <Plus size={16} /> New Problem
-        </button>
+        </Link>
       </div>
 
       <div className="bg-[#111827]/80 backdrop-blur-md border border-[#2d3748] rounded-2xl flex-1 flex flex-col overflow-hidden">
@@ -125,12 +93,29 @@ export function GlobalProblemBank() {
                   </td>
                   <td className="px-6 py-4 font-body-sm text-gray-400">Global System</td>
                   <td className="px-6 py-4 text-right">
-                    <Link 
-                      to={`/super/problems/${prob.id}`}
-                      className="text-primary-container hover:underline font-bold text-sm flex items-center justify-end gap-1 w-full opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      <Edit size={14} /> Edit
-                    </Link>
+                    <div className="flex items-center justify-end gap-3 w-full opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Link 
+                        to={`/super/problems/${prob.id}`}
+                        className="text-primary-container hover:underline font-bold text-sm flex items-center gap-1"
+                      >
+                        <Edit size={14} /> Edit
+                      </Link>
+                      <button 
+                        onClick={async () => {
+                          if (confirm('Are you sure you want to delete this problem globally?')) {
+                            try {
+                              await api.delete(`/super/problems/${prob.id}`);
+                              fetchProblems(page);
+                            } catch (e: any) {
+                              alert(e.response?.data?.error?.message || 'Failed to delete problem');
+                            }
+                          }
+                        }}
+                        className="text-red-400 hover:text-red-300 font-bold text-sm flex items-center gap-1 transition-colors"
+                      >
+                        <Trash2 size={14} /> Delete
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -146,22 +131,22 @@ export function GlobalProblemBank() {
         </div>
         
         {totalPages > 1 && (
-          <div className="p-4 border-t border-[#2d3748] bg-[#1f2937]/30 flex items-center justify-between">
-            <p className="text-sm text-gray-400">
-              Page <span className="font-bold text-white">{page}</span> of <span className="font-bold text-white">{totalPages}</span>
-            </p>
-            <div className="flex gap-2">
+          <div className="shrink-0 p-4 border-t border-[#2d3748] bg-[#1f2937]/30 flex justify-between items-center text-sm font-body-sm text-gray-400">
+            <div>
+              Showing page {page} of {totalPages}
+            </div>
+            <div className="flex items-center gap-2">
               <button 
-                onClick={() => setPage(p => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="p-2 rounded-lg bg-[#2d3748] text-white disabled:opacity-50 hover:bg-[#374151] transition-colors"
+                onClick={() => setPage(p => p - 1)}
+                className="p-1 hover:text-white disabled:opacity-50 disabled:hover:text-gray-400 transition-colors"
               >
                 <ChevronLeft size={16} />
               </button>
               <button 
-                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                disabled={page === totalPages}
-                className="p-2 rounded-lg bg-[#2d3748] text-white disabled:opacity-50 hover:bg-[#374151] transition-colors"
+                disabled={page >= totalPages}
+                onClick={() => setPage(p => p + 1)}
+                className="p-1 hover:text-white disabled:opacity-50 disabled:hover:text-gray-400 transition-colors"
               >
                 <ChevronRight size={16} />
               </button>
@@ -169,110 +154,6 @@ export function GlobalProblemBank() {
           </div>
         )}
       </div>
-
-      {/* Create Problem Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-[#070b16]/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#111827] border border-[#2d3748] rounded-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-full">
-            <div className="p-6 border-b border-[#2d3748] flex justify-between items-center">
-              <h2 className="text-xl font-bold flex items-center gap-2">
-                <Globe className="text-tertiary" /> Create Global Problem
-              </h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-white transition-colors">
-                ✕
-              </button>
-            </div>
-            
-            <div className="p-6 overflow-y-auto flex-1">
-              <form id="createProblemForm" onSubmit={handleCreate} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-400 mb-1">Title</label>
-                  <input 
-                    required
-                    type="text" 
-                    value={formData.title}
-                    onChange={(e) => setFormData({...formData, title: e.target.value})}
-                    className="w-full bg-[#1e293b] border border-[#334155] rounded-xl px-4 py-2.5 text-white outline-none focus:border-primary-container" 
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-400 mb-1">Statement (Markdown)</label>
-                  <textarea 
-                    required
-                    rows={6}
-                    value={formData.statementMd}
-                    onChange={(e) => setFormData({...formData, statementMd: e.target.value})}
-                    className="w-full bg-[#1e293b] border border-[#334155] rounded-xl px-4 py-2.5 text-white outline-none focus:border-primary-container font-mono text-sm resize-y"
-                    placeholder="# Problem Statement&#10;Write markdown here..."
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-gray-400 mb-1">Difficulty</label>
-                    <select 
-                      value={formData.difficulty}
-                      onChange={(e) => setFormData({...formData, difficulty: e.target.value})}
-                      className="w-full bg-[#1e293b] border border-[#334155] rounded-xl px-4 py-2.5 text-white outline-none focus:border-primary-container"
-                    >
-                      <option value="EASY">Easy</option>
-                      <option value="MEDIUM">Medium</option>
-                      <option value="HARD">Hard</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-gray-400 mb-1">Tags (comma separated)</label>
-                    <input 
-                      type="text" 
-                      value={formData.tags}
-                      onChange={(e) => setFormData({...formData, tags: e.target.value})}
-                      className="w-full bg-[#1e293b] border border-[#334155] rounded-xl px-4 py-2.5 text-white outline-none focus:border-primary-container" 
-                      placeholder="arrays, math"
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-gray-400 mb-1">CPU Time Limit (seconds)</label>
-                    <input 
-                      type="number" 
-                      min="1"
-                      value={formData.cpuTimeLimit}
-                      onChange={(e) => setFormData({...formData, cpuTimeLimit: parseInt(e.target.value)})}
-                      className="w-full bg-[#1e293b] border border-[#334155] rounded-xl px-4 py-2.5 text-white outline-none focus:border-primary-container" 
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-gray-400 mb-1">Memory Limit (KB)</label>
-                    <input 
-                      type="number" 
-                      min="1"
-                      value={formData.memoryLimit}
-                      onChange={(e) => setFormData({...formData, memoryLimit: parseInt(e.target.value)})}
-                      className="w-full bg-[#1e293b] border border-[#334155] rounded-xl px-4 py-2.5 text-white outline-none focus:border-primary-container" 
-                    />
-                  </div>
-                </div>
-              </form>
-            </div>
-            
-            <div className="p-6 border-t border-[#2d3748] flex justify-end gap-3 bg-[#1f2937]/30">
-              <button 
-                onClick={() => setIsModalOpen(false)}
-                className="px-5 py-2.5 rounded-xl font-bold text-gray-400 hover:text-white transition-colors"
-              >
-                Cancel
-              </button>
-              <button 
-                type="submit"
-                form="createProblemForm"
-                className="bg-primary hover:bg-primary-container text-white px-5 py-2.5 rounded-xl font-bold transition-all shadow-md shadow-primary/20"
-              >
-                Create Problem
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -23,6 +23,10 @@ router.get('/:id/submissions', AdminContestController.listSubmissions);
 router.get('/submissions/:submissionId/code', AdminContestController.getSubmissionCode);
 
 router.get('/:id/proctor', ProctorController.listContestEvents);
+router.get('/:id/participants', AdminContestController.listParticipants);
+router.post('/:id/rejoin/:userId', AdminContestController.revokeTermination);
+router.post('/:id/unsubmit/:userId', AdminContestController.revokeSubmission);
+router.post('/:id/extra-time/:userId', AdminContestController.allocateExtraTime);
 
 export default router;
 
