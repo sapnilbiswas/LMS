@@ -15,6 +15,12 @@ api.interceptors.request.use((config) => {
   } else if (config.url?.startsWith('/super')) {
     config.baseURL = SUPER_API_URL;
   }
+  
+  const token = localStorage.getItem('mirai_admin_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  
   return config;
 });
 

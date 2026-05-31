@@ -4,9 +4,10 @@ import { api } from '../../api/axios';
 import { 
   ArrowLeft, Clock, ShieldAlert, Play, Send, 
   Code2, Terminal, CheckCircle2, XCircle, 
-  Loader2, List, AlertCircle
+  Loader2, List, AlertCircle, RotateCcw, Minimize2, Maximize2
 } from 'lucide-react';
 import Editor from '@monaco-editor/react';
+import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels';
 import { pollSubmissionUntilDone } from '../../hooks/useSubmission';
 import { SubmissionVerdictModal } from '../../components/SubmissionVerdictModal';
 
@@ -52,12 +53,13 @@ export function ContestArena() {
 
   const [isCompiling, setIsCompiling] = useState(false);
   const [runResults, setRunResults] = useState<any[] | null>(null);
-  const [isRunPanelOpen, setIsRunPanelOpen] = useState(false);
+  const [isRunPanelOpen, setIsRunPanelOpen] = useState(true);
 
-  const [activeRunTab, setActiveRunTab] = useState<'testcase' | 'result'>('result');
+  const [activeRunTab, setActiveRunTab] = useState<'testcase' | 'result'>('testcase');
   const [activeTestCaseIndex, setActiveTestCaseIndex] = useState(0);
   const editorContainerRef = useRef<HTMLDivElement>(null);
-  const [editorHeight, setEditorHeight] = useState(400);
+
+  const [isFullScreen, setIsFullScreen] = useState(false);
   const [timeLeft, setTimeLeft] = useState<string>('');
 
   useEffect(() => {
@@ -96,15 +98,6 @@ export function ContestArena() {
     return () => clearInterval(interval);
   }, [contest]);
 
-  useEffect(() => {
-    const el = editorContainerRef.current;
-    if (!el) return;
-    const updateHeight = () => setEditorHeight(el.clientHeight);
-    updateHeight();
-    const observer = new ResizeObserver(updateHeight);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [isRunPanelOpen, selectedProblemIndex]);
 
   useEffect(() => {
     fetchContest();
@@ -136,6 +129,12 @@ export function ContestArena() {
       setRecentSubmissions(data || []);
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const handleResetCode = () => {
+    if (window.confirm('Are you sure you want to reset your code? This will erase your current work.')) {
+      setCode(LANGUAGE_TEMPLATES[selectedLang]?.template || '');
     }
   };
 
@@ -250,9 +249,10 @@ export function ContestArena() {
         </div>
       </header>
 
-      <div className="flex-1 flex overflow-hidden min-h-0">
+      <PanelGroup orientation="horizontal" className="flex-1 overflow-hidden relative min-h-0">
         {/* Left pane: Problem Selector & Description */}
-        <div className="w-[45%] border-r border-[#2d3748] flex flex-col bg-[#0b0f19] overflow-hidden text-white">
+        {!isFullScreen && (
+        <Panel defaultSize={45} minSize={20} className="flex flex-col bg-[#0b0f19] min-h-0 text-white">
           
           {/* Problem Tabs */}
           <div className="flex overflow-x-auto border-b border-[#2d3748] bg-[#111827] shrink-0">
@@ -294,38 +294,6 @@ export function ContestArena() {
                   </p>
                 </div>
 
-                <div className="space-y-4">
-                  <h3 className="text-lg font-bold flex items-center gap-2">
-                    <Terminal size={18} className="text-primary-container" /> Sample Testcases
-                  </h3>
-                  
-                  <div className="grid grid-cols-1 gap-4">
-                    {currentProblem.testcases && currentProblem.testcases.length > 0 ? (
-                      currentProblem.testcases.map((tc: any, index: number) => (
-                        <div key={tc.id || index} className="bg-[#111827] border border-[#2d3748] rounded-xl p-4 space-y-3 font-mono text-xs">
-                          <span className="font-bold text-primary-container uppercase text-[10px] tracking-wider block">Sample Testcase #{index + 1}</span>
-                          <div className="grid grid-cols-2 gap-4">
-                            <div>
-                              <span className="text-gray-500 block mb-1 text-[10px]">INPUT</span>
-                              <pre className="bg-[#1f2937] p-2.5 rounded-lg text-gray-200 overflow-x-auto whitespace-pre-wrap">
-                                {tc.input || '—'}
-                              </pre>
-                            </div>
-                            <div>
-                              <span className="text-gray-500 block mb-1 text-[10px]">EXPECTED OUTPUT</span>
-                              <pre className="bg-[#1f2937] p-2.5 rounded-lg text-green-400 overflow-x-auto whitespace-pre-wrap">
-                                {tc.expectedOutput || '—'}
-                              </pre>
-                            </div>
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="text-gray-500 text-sm italic">No sample testcases provided.</div>
-                    )}
-                  </div>
-                </div>
-
                 {/* Submissions History */}
                 {recentSubmissions.length > 0 && (
                   <div className="mt-8 border-t border-[#2d3748] pt-6 space-y-4">
@@ -355,10 +323,17 @@ export function ContestArena() {
               <div className="text-gray-500">Select a problem to start coding.</div>
             )}
           </div>
-        </div>
+        </Panel>
+        )}
+
+        {!isFullScreen && (
+        <PanelResizeHandle className="w-2 bg-[#2d3748] hover:bg-primary-container transition-colors cursor-col-resize flex items-center justify-center relative z-20">
+          <div className="w-0.5 h-8 bg-gray-500 rounded" />
+        </PanelResizeHandle>
+        )}
 
         {/* Right pane: Monaco Editor */}
-        <div className="w-[55%] flex flex-col bg-[#0f1424] relative text-white min-h-0 overflow-hidden">
+        <Panel defaultSize={isFullScreen ? 100 : 55} minSize={20} className="flex flex-col bg-[#0f1424] relative text-white min-h-0 overflow-hidden">
           
           {verdict && (
             <SubmissionVerdictModal
@@ -380,16 +355,36 @@ export function ContestArena() {
             </div>
           )}
 
-          <div className="flex items-center gap-2 p-3 bg-[#111827] border-b border-[#2d3748] text-xs font-semibold text-gray-400">
-            <span className="text-primary-container">Source Editor</span>
-            <span>•</span>
-            <span>UTF-8</span>
+          <div className="flex items-center justify-between p-3 bg-[#111827] border-b border-[#2d3748] text-xs font-semibold text-gray-400">
+            <div className="flex items-center gap-2">
+              <span className="text-primary-container">Source Editor</span>
+              <span>•</span>
+              <span>UTF-8</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <button 
+                onClick={handleResetCode}
+                className="hover:text-white transition-colors flex items-center gap-1"
+                title="Reset to default code"
+              >
+                <RotateCcw size={14} />
+              </button>
+              <button 
+                onClick={() => setIsFullScreen(!isFullScreen)}
+                className="hover:text-white transition-colors flex items-center gap-1"
+                title="Toggle Full Screen"
+              >
+                {isFullScreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+              </button>
+            </div>
           </div>
 
-          <div className="flex-1 w-full relative flex flex-col min-h-0 overflow-hidden">
-            <div ref={editorContainerRef} className="flex-1 min-h-0 relative">
+          <div className="flex-1 w-full bg-[#0d111d] relative flex flex-col min-h-0 overflow-hidden">
+            <PanelGroup orientation="vertical">
+              <Panel defaultSize={isRunPanelOpen ? 60 : 100} minSize={10} className="flex flex-col min-h-0 relative">
+                <div ref={editorContainerRef} className="flex-1 min-h-0 relative">
               <Editor
-                height={editorHeight}
+                height="100%"
                 theme="vs-dark"
                 language={selectedLang === 'cpp' ? 'cpp' : selectedLang}
                 value={code}
@@ -405,12 +400,17 @@ export function ContestArena() {
                 }}
               />
             </div>
+          </Panel>
             
             {/* Run Panel */}
             {isRunPanelOpen && (
-              <div className="h-80 shrink-0 bg-[#1e1e1e] border-t-2 border-primary-container/40 flex flex-col relative z-10 font-sans shadow-[0_-8px_30px_rgba(0,0,0,0.5)]">
-                
-                {/* Header Tabs */}
+              <>
+                <PanelResizeHandle className="h-2 bg-[#1e1e1e] border-t border-[#333] hover:bg-primary-container transition-colors cursor-row-resize flex items-center justify-center relative z-20">
+                  <div className="h-0.5 w-8 bg-gray-500 rounded" />
+                </PanelResizeHandle>
+                <Panel defaultSize={40} minSize={10} className="flex flex-col relative z-10 font-sans shadow-[0_-8px_30px_rgba(0,0,0,0.5)] bg-[#1e1e1e]">
+                  
+                  {/* Header Tabs */}
                 <div className="flex items-center gap-1 px-4 pt-2 border-b border-[#333] bg-[#1e1e1e] text-sm">
                   <button 
                     onClick={() => setActiveRunTab('testcase')}
@@ -438,9 +438,41 @@ export function ContestArena() {
                       <span className="text-sm">Judging on testcases...</span>
                     </div>
                   ) : activeRunTab === 'testcase' ? (
-                    <div className="text-sm text-gray-400">
-                      {/* Interactive Testcase editor could go here. For now, show sample text. */}
-                      Select the <span className="font-bold text-white">Test Result</span> tab to view the evaluation of your recent run.
+                    <div className="flex flex-col h-full text-sm">
+                      {/* Case Selector Pills */}
+                      <div className="flex gap-2 mb-4 overflow-x-auto pb-1 shrink-0">
+                        {currentProblem?.testcases?.map((tc: any, idx: number) => (
+                          <button
+                            key={idx}
+                            onClick={() => setActiveTestCaseIndex(idx)}
+                            className={`px-4 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors ${
+                              activeTestCaseIndex === idx ? 'bg-[#333] text-white' : 'bg-[#1e1e1e] text-gray-400 hover:bg-[#2a2a2a]'
+                            }`}
+                          >
+                            Case {idx + 1}
+                          </button>
+                        ))}
+                      </div>
+                      
+                      {/* Active Case Details */}
+                      {currentProblem?.testcases && currentProblem.testcases[activeTestCaseIndex] ? (
+                        <div className="space-y-4">
+                          <div>
+                            <span className="text-xs text-gray-500 mb-1 block">Input</span>
+                            <pre className="bg-[#2a2a2a] p-3 rounded-lg text-gray-200 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                              {currentProblem.testcases[activeTestCaseIndex].input}
+                            </pre>
+                          </div>
+                          <div>
+                            <span className="text-xs text-gray-500 mb-1 block">Expected Output</span>
+                            <pre className="bg-[#2a2a2a] p-3 rounded-lg text-gray-400 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                              {currentProblem.testcases[activeTestCaseIndex].expectedOutput}
+                            </pre>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="text-gray-500">No sample testcases available.</div>
+                      )}
                     </div>
                   ) : activeRunTab === 'result' && runResults ? (
                     <div className="flex flex-col h-full">
@@ -533,11 +565,13 @@ export function ContestArena() {
                     </div>
                   )}
                 </div>
-              </div>
+                </Panel>
+              </>
             )}
+            </PanelGroup>
           </div>
-        </div>
-      </div>
+        </Panel>
+      </PanelGroup>
     </div>
   );
 }
