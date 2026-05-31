@@ -13,6 +13,10 @@ export class AdminProblemController {
         tags: z.array(z.string()).default([]),
         cpuTimeLimit: z.number().int().positive().optional(),
         memoryLimit: z.number().int().positive().optional(),
+        constraints: z.string().nullable().optional(),
+        inputFormat: z.string().nullable().optional(),
+        outputFormat: z.string().nullable().optional(),
+        explanation: z.string().nullable().optional(),
       });
       const data = schema.parse(req.body);
       const problem = await ProblemService.createProblem(
@@ -65,6 +69,10 @@ export class AdminProblemController {
         editorialMd: z.string().nullable().optional(),
         cpuTimeLimit: z.number().int().positive().optional(),
         memoryLimit: z.number().int().positive().optional(),
+        constraints: z.string().nullable().optional(),
+        inputFormat: z.string().nullable().optional(),
+        outputFormat: z.string().nullable().optional(),
+        explanation: z.string().nullable().optional(),
       });
       const data = schema.parse(req.body);
       const problem = await ProblemService.updateProblem(req.prisma, req.params.id as string, data);

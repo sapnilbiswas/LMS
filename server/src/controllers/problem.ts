@@ -136,6 +136,10 @@ export class ProblemController {
           tags: true,
           cpuTimeLimit: true,
           memoryLimit: true,
+          inputFormat: true,
+          outputFormat: true,
+          constraints: true,
+          explanation: true,
           editorialMd: true // Note: You might want to hide editorial if the user hasn't solved it yet, depending on product rules.
         }
       });

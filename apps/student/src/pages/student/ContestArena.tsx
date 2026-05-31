@@ -289,9 +289,47 @@ export function ContestArena() {
 
                 <div className="border-b border-[#2d3748] pb-4">
                   <h2 className="text-2xl font-extrabold tracking-tight mb-4">{currentProblem.title}</h2>
-                  <p className="whitespace-pre-wrap text-gray-300 leading-relaxed text-sm">
+                  <div className="whitespace-pre-wrap text-gray-300 leading-relaxed text-sm mb-6">
                     {currentProblem.statementMd || currentProblem.description}
-                  </p>
+                  </div>
+
+                  {currentProblem.inputFormat && (
+                    <div className="mb-6">
+                      <h3 className="text-lg font-bold text-white mb-2">Input Format</h3>
+                      <div className="text-gray-300 leading-relaxed text-sm whitespace-pre-wrap">
+                        {currentProblem.inputFormat}
+                      </div>
+                    </div>
+                  )}
+
+                  {currentProblem.outputFormat && (
+                    <div className="mb-6">
+                      <h3 className="text-lg font-bold text-white mb-2">Output Format</h3>
+                      <div className="text-gray-300 leading-relaxed text-sm whitespace-pre-wrap">
+                        {currentProblem.outputFormat}
+                      </div>
+                    </div>
+                  )}
+
+                  {currentProblem.constraints && (
+                    <div className="mb-6">
+                      <h3 className="text-sm font-bold text-gray-400 mb-2">Constraints</h3>
+                      <div className="bg-[#1e293b] text-gray-300 p-4 rounded-xl border border-[#334155] font-mono text-sm whitespace-pre-wrap">
+                        {currentProblem.constraints}
+                      </div>
+                    </div>
+                  )}
+
+
+
+                  {currentProblem.explanation && (
+                    <div className="mb-6">
+                      <h3 className="text-sm font-bold text-gray-400 mb-2">Explanation</h3>
+                      <div className="bg-[#1e293b] text-gray-300 p-4 rounded-xl border border-[#334155] text-sm whitespace-pre-wrap leading-relaxed">
+                        {currentProblem.explanation}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Submissions History */}

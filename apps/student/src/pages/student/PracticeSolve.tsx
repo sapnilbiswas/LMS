@@ -316,9 +316,47 @@ export function PracticeSolve() {
 
                 <div className="border-b border-[#2d3748] pb-4">
                   <h2 className="text-2xl font-extrabold tracking-tight mb-4">{problem.displayId ? `${problem.displayId}. ` : ''}{problem.title}</h2>
-                  <p className="whitespace-pre-wrap text-gray-300 leading-relaxed text-sm">
+                  <div className="whitespace-pre-wrap text-gray-300 leading-relaxed text-sm mb-6">
                     {problem.statementMd || problem.description}
-                  </p>
+                  </div>
+
+                  {problem.inputFormat && (
+                    <div className="mb-6">
+                      <h3 className="text-lg font-bold text-white mb-2">Input Format</h3>
+                      <div className="text-gray-300 leading-relaxed text-sm whitespace-pre-wrap">
+                        {problem.inputFormat}
+                      </div>
+                    </div>
+                  )}
+
+                  {problem.outputFormat && (
+                    <div className="mb-6">
+                      <h3 className="text-lg font-bold text-white mb-2">Output Format</h3>
+                      <div className="text-gray-300 leading-relaxed text-sm whitespace-pre-wrap">
+                        {problem.outputFormat}
+                      </div>
+                    </div>
+                  )}
+
+                  {problem.constraints && (
+                    <div className="mb-6">
+                      <h3 className="text-sm font-bold text-gray-400 mb-2">Constraints</h3>
+                      <div className="bg-[#1e293b] text-gray-300 p-4 rounded-xl border border-[#334155] font-mono text-sm whitespace-pre-wrap">
+                        {problem.constraints}
+                      </div>
+                    </div>
+                  )}
+
+
+
+                  {problem.explanation && (
+                    <div className="mb-6">
+                      <h3 className="text-sm font-bold text-gray-400 mb-2">Explanation</h3>
+                      <div className="bg-[#1e293b] text-gray-300 p-4 rounded-xl border border-[#334155] text-sm whitespace-pre-wrap leading-relaxed">
+                        {problem.explanation}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Topics / Tags */}
@@ -335,54 +373,7 @@ export function PracticeSolve() {
                   </div>
                 )}
 
-                {/* Testcases Sample */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-bold flex items-center gap-2">
-                    <Terminal size={18} className="text-primary-container" /> Sample Testcases
-                  </h3>
-                  
-                  <div className="grid grid-cols-1 gap-4">
-                    {problem.testcases && problem.testcases.length > 0 ? (
-                      problem.testcases.map((tc: any, index: number) => (
-                        <div key={tc.id || index} className="bg-[#111827] border border-[#2d3748] rounded-xl p-4 space-y-3 font-mono text-xs">
-                          <span className="font-bold text-primary-container uppercase text-[10px] tracking-wider block">Sample Testcase #{index + 1}</span>
-                          <div className="grid grid-cols-2 gap-4">
-                            <div>
-                              <span className="text-gray-500 block mb-1 text-[10px]">INPUT</span>
-                              <pre className="bg-[#1f2937] p-2.5 rounded-lg text-gray-200 overflow-x-auto whitespace-pre-wrap">
-                                {tc.input || '—'}
-                              </pre>
-                            </div>
-                            <div>
-                              <span className="text-gray-500 block mb-1 text-[10px]">EXPECTED OUTPUT</span>
-                              <pre className="bg-[#1f2937] p-2.5 rounded-lg text-green-400 overflow-x-auto whitespace-pre-wrap">
-                                {tc.expectedOutput || '—'}
-                              </pre>
-                            </div>
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="bg-[#111827] border border-[#2d3748] rounded-xl p-4 space-y-3 font-mono text-xs">
-                        <span className="font-bold text-primary-container uppercase text-[10px] tracking-wider block">Sample Testcase #1</span>
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <span className="text-gray-500 block mb-1 text-[10px]">INPUT</span>
-                            <pre className="bg-[#1f2937] p-2.5 rounded-lg text-gray-200">
-                              5
-                            </pre>
-                          </div>
-                          <div>
-                            <span className="text-gray-500 block mb-1 text-[10px]">EXPECTED OUTPUT</span>
-                            <pre className="bg-[#1f2937] p-2.5 rounded-lg text-green-400">
-                              10
-                            </pre>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
+
               </div>
             ) : activeLeftTab === 'submission_detail' && verdict ? (
               <div className="flex flex-col h-full text-center items-center justify-center -mt-10">

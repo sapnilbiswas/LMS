@@ -11,6 +11,10 @@ export class ProblemService {
     tags: string[];
     cpuTimeLimit?: number;
     memoryLimit?: number;
+    constraints?: string | null;
+    inputFormat?: string | null;
+    outputFormat?: string | null;
+    explanation?: string | null;
   }) {
     const existing = await prisma.problem.findFirst({ where: { title: data.title } });
     if (existing) {

@@ -21,6 +21,10 @@ export function ProblemEditor() {
       setProblem({
         title: '',
         statementMd: '',
+        inputFormat: '',
+        outputFormat: '',
+        constraints: '',
+        explanation: '',
         difficulty: 'EASY',
         tags: [],
         testcases: []
@@ -180,7 +184,7 @@ export function ProblemEditor() {
         <div className="w-1/2 border-r border-outline-variant flex flex-col bg-surface">
           <div className="p-4 border-b border-outline-variant bg-surface-container-lowest flex flex-col gap-4">
             <div className="flex justify-between items-center">
-              <span className="font-label-caps text-on-surface-variant">Markdown Description</span>
+              <span className="font-label-caps text-on-surface-variant">Problem Configuration</span>
               <select 
                 value={problem.difficulty}
                 onChange={(e) => setProblem({...problem, difficulty: e.target.value})}
@@ -219,12 +223,57 @@ export function ProblemEditor() {
               </div>
             </div>
           </div>
-          <textarea
-            value={problem.statementMd}
-            onChange={(e) => setProblem({...problem, statementMd: e.target.value})}
-            placeholder="# Problem Description..."
-            className="flex-1 p-4 bg-surface text-on-surface font-code-md border-none outline-none resize-none placeholder:text-outline"
-          />
+          <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            <div>
+              <label className="block font-headline-sm font-bold text-on-surface mb-2">Description</label>
+              <textarea
+                value={problem.statementMd || ''}
+                onChange={(e) => setProblem({...problem, statementMd: e.target.value})}
+                placeholder="Write the problem statement here..."
+                className="w-full h-40 p-4 bg-surface-container-lowest text-on-surface border border-outline-variant rounded-xl outline-none focus:border-primary resize-y"
+              />
+            </div>
+
+            <div>
+              <label className="block font-headline-sm font-bold text-on-surface mb-2">Input Format</label>
+              <textarea
+                value={problem.inputFormat || ''}
+                onChange={(e) => setProblem({...problem, inputFormat: e.target.value})}
+                placeholder="The first line contains an integer T..."
+                className="w-full h-24 p-4 bg-surface-container-lowest text-on-surface border border-outline-variant rounded-xl outline-none focus:border-primary resize-y"
+              />
+            </div>
+
+            <div>
+              <label className="block font-headline-sm font-bold text-on-surface mb-2">Output Format</label>
+              <textarea
+                value={problem.outputFormat || ''}
+                onChange={(e) => setProblem({...problem, outputFormat: e.target.value})}
+                placeholder="For each test case, output..."
+                className="w-full h-24 p-4 bg-surface-container-lowest text-on-surface border border-outline-variant rounded-xl outline-none focus:border-primary resize-y"
+              />
+            </div>
+
+            <div>
+              <label className="block font-headline-sm font-bold text-on-surface mb-2">Constraints</label>
+              <textarea
+                value={problem.constraints || ''}
+                onChange={(e) => setProblem({...problem, constraints: e.target.value})}
+                placeholder="1 <= N <= 10^5"
+                className="w-full h-20 p-4 bg-surface-container-lowest text-on-surface border border-outline-variant rounded-xl outline-none focus:border-primary resize-y"
+              />
+            </div>
+
+            <div>
+              <label className="block font-headline-sm font-bold text-on-surface mb-2">Explanation</label>
+              <textarea
+                value={problem.explanation || ''}
+                onChange={(e) => setProblem({...problem, explanation: e.target.value})}
+                placeholder="Explain the sample input and output..."
+                className="w-full h-32 p-4 bg-surface-container-lowest text-on-surface border border-outline-variant rounded-xl outline-none focus:border-primary resize-y"
+              />
+            </div>
+          </div>
         </div>
 
         {/* Right pane: Testcases & Constraints */}

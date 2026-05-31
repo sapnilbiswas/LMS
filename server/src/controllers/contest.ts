@@ -101,6 +101,10 @@ export class ContestController {
                   cpuTimeLimit: true,
                   memoryLimit: true,
                   tags: true,
+                  inputFormat: true,
+                  outputFormat: true,
+                  constraints: true,
+                  explanation: true,
                   // explicitly DO NOT select testcases or solution code here for security
                   testcases: {
                     where: { isSample: true }

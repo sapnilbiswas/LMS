@@ -70,6 +70,10 @@ model Problem {
   title           String
   slug            String            @unique
   statementMd     String
+  constraints     String?
+  inputFormat     String?
+  outputFormat    String?
+  explanation     String?
   difficulty      Difficulty
   tags            String[]
   visibility      ProblemVisibility @default(DRAFT)
