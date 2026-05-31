@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
-import { Globe, Search, Plus, FileCode2, Edit } from 'lucide-react';
+import { Globe, Search, Plus, FileCode2, Edit, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function GlobalProblemBank() {
   const [problems, setProblems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
@@ -17,13 +19,17 @@ export function GlobalProblemBank() {
   });
 
   useEffect(() => {
-    fetchProblems();
-  }, []);
+    fetchProblems(page);
+  }, [page]);
 
-  const fetchProblems = async () => {
+  const fetchProblems = async (pageNum: number) => {
+    setLoading(true);
     try {
-      const { data } = await api.get('/problems');
+      const { data } = await api.get(`/super/problems?page=${pageNum}`);
       setProblems(data.data || []);
+      if (data.meta) {
+        setTotalPages(data.meta.totalPages);
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -43,7 +49,7 @@ export function GlobalProblemBank() {
       setFormData({
         title: '', statementMd: '', difficulty: 'EASY', tags: '', cpuTimeLimit: 2, memoryLimit: 256000
       });
-      fetchProblems();
+      fetchProblems(page);
     } catch (err: any) {
       alert(err.response?.data?.error?.message || 'Failed to create problem');
     }
@@ -138,6 +144,30 @@ export function GlobalProblemBank() {
             </tbody>
           </table>
         </div>
+        
+        {totalPages > 1 && (
+          <div className="p-4 border-t border-[#2d3748] bg-[#1f2937]/30 flex items-center justify-between">
+            <p className="text-sm text-gray-400">
+              Page <span className="font-bold text-white">{page}</span> of <span className="font-bold text-white">{totalPages}</span>
+            </p>
+            <div className="flex gap-2">
+              <button 
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="p-2 rounded-lg bg-[#2d3748] text-white disabled:opacity-50 hover:bg-[#374151] transition-colors"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button 
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                className="p-2 rounded-lg bg-[#2d3748] text-white disabled:opacity-50 hover:bg-[#374151] transition-colors"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Create Problem Modal */}

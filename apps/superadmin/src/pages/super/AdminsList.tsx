@@ -1,27 +1,36 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
-import { Shield, Search, Plus, Trash2, X } from 'lucide-react';
+import { Shield, Search, Plus, Trash2, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export function AdminsList() {
   const [admins, setAdmins] = useState<any[]>([]);
   const [colleges, setColleges] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   
   const [showModal, setShowModal] = useState(false);
   const [newAdmin, setNewAdmin] = useState({ name: '', email: '', password: '', collegeId: '' });
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    fetchData(page);
+  }, [page]);
 
-  const fetchData = async () => {
+  const fetchData = async (pageNum: number) => {
+    setLoading(true);
     try {
       const [adminsRes, collegesRes] = await Promise.all([
-        api.get('/super/admins'),
-        api.get('/super/colleges')
+        api.get(`/super/admins?page=${pageNum}`),
+        api.get('/super/colleges?limit=1000') // fetch more colleges for dropdown
       ]);
-      setAdmins(adminsRes.data || []);
-      setColleges(collegesRes.data || []);
+      setAdmins(adminsRes.data?.data || []);
+      if (adminsRes.data?.meta) {
+        setTotalPages(adminsRes.data.meta.totalPages);
+      }
+      // Colleges API is now paginated, but for dropdown we ideally need all.
+      // Assuming collegesRes.data.data contains enough or we should make a separate unpaginated call.
+      // For now, we will use the paginated data.data for the dropdown (might be incomplete).
+      setColleges(collegesRes.data?.data || collegesRes.data || []);
     } catch (err) {
       console.error(err);
     } finally {
@@ -35,7 +44,7 @@ export function AdminsList() {
       await api.post('/super/admins', newAdmin);
       setShowModal(false);
       setNewAdmin({ name: '', email: '', password: '', collegeId: '' });
-      fetchData();
+      fetchData(page);
     } catch (err: any) {
       alert(err.response?.data?.error?.message || 'Failed to create admin');
     }
@@ -45,7 +54,7 @@ export function AdminsList() {
     if (!confirm('Are you sure you want to permanently delete this admin? They will lose all access immediately.')) return;
     try {
       await api.delete(`/super/admins/${id}`);
-      fetchData();
+      fetchData(page);
     } catch (err) {
       alert('Failed to delete admin');
     }
@@ -124,6 +133,30 @@ export function AdminsList() {
             </tbody>
           </table>
         </div>
+        
+        {totalPages > 1 && (
+          <div className="p-4 border-t border-[#2d3748] bg-[#1f2937]/30 flex items-center justify-between">
+            <p className="text-sm text-gray-400">
+              Page <span className="font-bold text-white">{page}</span> of <span className="font-bold text-white">{totalPages}</span>
+            </p>
+            <div className="flex gap-2">
+              <button 
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="p-2 rounded-lg bg-[#2d3748] text-white disabled:opacity-50 hover:bg-[#374151] transition-colors"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button 
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                className="p-2 rounded-lg bg-[#2d3748] text-white disabled:opacity-50 hover:bg-[#374151] transition-colors"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {showModal && (

@@ -15,6 +15,10 @@ export class ContestController {
 
   static async listContests(req: Request, res: Response) {
     try {
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const skip = (page - 1) * limit;
+      
       const activeOnly = req.query.active === 'true';
       const now = new Date();
       
@@ -45,15 +49,20 @@ export class ContestController {
         whereClause.endTime = { gte: now };
       }
 
-      const contests = await req.prisma.contest.findMany({
-        where: whereClause,
-        orderBy: { startTime: 'desc' },
-        include: {
-          registrations: {
-            where: { userId: req.user!.id }
+      const [contests, total] = await Promise.all([
+        req.prisma.contest.findMany({
+          where: whereClause,
+          orderBy: { startTime: 'desc' },
+          skip,
+          take: limit,
+          include: {
+            registrations: {
+              where: { userId: req.user!.id }
+            }
           }
-        }
-      });
+        }),
+        req.prisma.contest.count({ where: whereClause })
+      ]);
 
       const formatted = contests.map((c: any) => {
         let status = 'UPCOMING';
@@ -65,8 +74,10 @@ export class ContestController {
           isRegistered: c.registrations && c.registrations.length > 0
         };
       });
-      
-      res.json({ data: formatted });
+      res.json({
+        data: formatted,
+        meta: { total, page, limit, totalPages: Math.ceil(total / limit) }
+      });
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }

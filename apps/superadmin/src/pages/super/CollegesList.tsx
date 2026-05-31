@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
-import { Building2, Search, Plus, MoreVertical, ShieldAlert } from 'lucide-react';
+import { Building2, Search, Plus, MoreVertical, ShieldAlert, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function CollegesList() {
   const [colleges, setColleges] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
 
   // Close dropdown when clicking outside
@@ -16,13 +18,17 @@ export function CollegesList() {
   }, []);
 
   useEffect(() => {
-    fetchColleges();
-  }, []);
+    fetchColleges(page);
+  }, [page]);
 
-  const fetchColleges = async () => {
+  const fetchColleges = async (pageNum: number) => {
+    setLoading(true);
     try {
-      const { data } = await api.get('/super/colleges');
-      setColleges(data || []);
+      const { data } = await api.get(`/super/colleges?page=${pageNum}`);
+      setColleges(data.data || []);
+      if (data.meta) {
+        setTotalPages(data.meta.totalPages);
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -39,7 +45,7 @@ export function CollegesList() {
         name,
         slug
       });
-      fetchColleges();
+      fetchColleges(page);
     } catch (err) {
       alert('Failed to create college: make sure the name and slug are unique.');
     }
@@ -50,7 +56,7 @@ export function CollegesList() {
     if (!confirm(`Are you sure you want to ${newStatus.toLowerCase()} this institution?`)) return;
     try {
       await api.patch(`/super/colleges/${collegeId}`, { status: newStatus });
-      fetchColleges();
+      fetchColleges(page);
     } catch (err) {
       alert('Failed to update status');
     }
@@ -157,6 +163,30 @@ export function CollegesList() {
             </tbody>
           </table>
         </div>
+        
+        {totalPages > 1 && (
+          <div className="p-4 border-t border-[#2d3748] bg-[#1f2937]/30 flex items-center justify-between">
+            <p className="text-sm text-gray-400">
+              Page <span className="font-bold text-white">{page}</span> of <span className="font-bold text-white">{totalPages}</span>
+            </p>
+            <div className="flex gap-2">
+              <button 
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="p-2 rounded-lg bg-[#2d3748] text-white disabled:opacity-50 hover:bg-[#374151] transition-colors"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button 
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                className="p-2 rounded-lg bg-[#2d3748] text-white disabled:opacity-50 hover:bg-[#374151] transition-colors"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

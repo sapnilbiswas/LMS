@@ -1,22 +1,28 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
-import { Users, Plus, UserPlus, MoreVertical } from 'lucide-react';
+import { Users, Plus, UserPlus, MoreVertical, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export function Classrooms() {
   const [classrooms, setClassrooms] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState('');
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
-    fetchClassrooms();
-  }, []);
+    fetchClassrooms(page);
+  }, [page]);
 
-  const fetchClassrooms = async () => {
+  const fetchClassrooms = async (pageNum: number) => {
+    setLoading(true);
     try {
-      const { data } = await api.get('/admin/classrooms');
-      setClassrooms(Array.isArray(data) ? data : (data.data || []));
+      const { data } = await api.get(`/admin/classrooms?page=${pageNum}`);
+      setClassrooms(data.data || []);
+      if (data.meta) {
+        setTotalPages(data.meta.totalPages);
+      }
     } catch (err) {
       console.error('Failed to load classrooms', err);
     } finally {
@@ -32,7 +38,7 @@ export function Classrooms() {
       await api.post('/admin/classrooms', { name: newName.trim() });
       setNewName('');
       setShowCreate(false);
-      fetchClassrooms();
+      fetchClassrooms(page);
     } catch (err) {
       console.error('Failed to create classroom', err);
     } finally {
@@ -111,6 +117,30 @@ export function Classrooms() {
           </div>
         )}
       </div>
+
+      {totalPages > 1 && (
+        <div className="mt-8 flex items-center justify-between bg-surface border border-outline-variant p-4 rounded-xl">
+          <p className="text-sm text-on-surface-variant">
+            Page <span className="font-bold text-on-surface">{page}</span> of <span className="font-bold text-on-surface">{totalPages}</span>
+          </p>
+          <div className="flex gap-2">
+            <button 
+              onClick={() => setPage(p => Math.max(1, p - 1))}
+              disabled={page === 1}
+              className="p-2 rounded-lg bg-surface-variant text-on-surface disabled:opacity-50 hover:bg-surface-container-high transition-colors"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button 
+              onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+              disabled={page === totalPages}
+              className="p-2 rounded-lg bg-surface-variant text-on-surface disabled:opacity-50 hover:bg-surface-container-high transition-colors"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

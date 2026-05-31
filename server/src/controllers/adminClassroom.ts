@@ -28,11 +28,23 @@ export class AdminClassroomController {
 
   static async listClassrooms(req: Request, res: Response) {
     try {
-      const classrooms = await req.prisma.classroom.findMany({
-        orderBy: { createdAt: 'desc' },
-        include: { _count: { select: { members: true } } }
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const skip = (page - 1) * limit;
+
+      const [classrooms, total] = await Promise.all([
+        req.prisma.classroom.findMany({
+          orderBy: { createdAt: 'desc' },
+          skip,
+          take: limit,
+          include: { _count: { select: { members: true } } }
+        }),
+        req.prisma.classroom.count()
+      ]);
+      res.json({
+        data: classrooms,
+        meta: { total, page, limit, totalPages: Math.ceil(total / limit) }
       });
-      res.json(classrooms);
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }

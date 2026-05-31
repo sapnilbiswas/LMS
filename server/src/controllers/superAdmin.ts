@@ -23,8 +23,18 @@ export class SuperAdminController {
 
   static async listColleges(req: Request, res: Response) {
     try {
-      const colleges = await SuperAdminService.listColleges();
-      res.json(colleges.map(toCollegeDto));
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = Math.min(1000, parseInt(req.query.limit as string) || 20);
+      const skip = (page - 1) * limit;
+
+      const [colleges, total] = await Promise.all([
+        req.prisma.college.findMany({ orderBy: { createdAt: 'desc' }, skip, take: limit }),
+        req.prisma.college.count()
+      ]);
+      res.json({
+        data: colleges.map(toCollegeDto),
+        meta: { total, page, limit, totalPages: Math.ceil(total / limit) }
+      });
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
@@ -104,18 +114,60 @@ export class SuperAdminController {
     }
   }
 
+  static async listProblems(req: Request, res: Response) {
+    try {
+      const q = req.query.q as string;
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = 20;
+      const skip = (page - 1) * limit;
+
+      const where: any = {};
+      if (q) where.title = { contains: q, mode: 'insensitive' };
+
+      const [problems, total] = await Promise.all([
+        req.prisma.problem.findMany({
+          where,
+          orderBy: { createdAt: 'desc' },
+          skip,
+          take: limit
+        }),
+        req.prisma.problem.count({ where })
+      ]);
+
+      res.json({
+        data: problems.map(toProblemDto),
+        meta: { total, page, limit, totalPages: Math.ceil(total / limit) }
+      });
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
   static async listStudents(req: Request, res: Response) {
     try {
-      const students = await req.prisma.user.findMany({
-        where: { role: 'USER' },
-        include: { college: true },
-        orderBy: { createdAt: 'desc' }
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = 20;
+      const skip = (page - 1) * limit;
+
+      const [students, total] = await Promise.all([
+        req.prisma.user.findMany({
+          where: { role: 'USER' },
+          include: { college: true },
+          orderBy: { createdAt: 'desc' },
+          skip,
+          take: limit
+        }),
+        req.prisma.user.count({ where: { role: 'USER' } })
+      ]);
+
+      res.json({
+        data: students.map((u: any) => ({
+          ...toUserDto(u),
+          collegeName: u.college?.name || 'Unassigned',
+          collegeSlug: u.college?.slug || ''
+        })),
+        meta: { total, page, limit, totalPages: Math.ceil(total / limit) }
       });
-      res.json(students.map((u: any) => ({
-        ...toUserDto(u),
-        collegeName: u.college?.name || 'Unassigned',
-        collegeSlug: u.college?.slug || ''
-      })));
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
@@ -224,12 +276,29 @@ export class SuperAdminController {
 
   static async listAdmins(req: Request, res: Response) {
     try {
-      const admins = await SuperAdminService.listAdmins();
-      res.json(admins.map((admin: any) => ({
-        ...toUserDto(admin),
-        collegeName: admin.college?.name || 'Global',
-        collegeSlug: admin.college?.slug || ''
-      })));
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = 20;
+      const skip = (page - 1) * limit;
+
+      const [admins, total] = await Promise.all([
+        req.prisma.user.findMany({
+          where: { role: 'ADMIN' },
+          include: { college: true },
+          orderBy: { createdAt: 'desc' },
+          skip,
+          take: limit
+        }),
+        req.prisma.user.count({ where: { role: 'ADMIN' } })
+      ]);
+
+      res.json({
+        data: admins.map((admin: any) => ({
+          ...toUserDto(admin),
+          collegeName: admin.college?.name || 'Global',
+          collegeSlug: admin.college?.slug || ''
+        })),
+        meta: { total, page, limit, totalPages: Math.ceil(total / limit) }
+      });
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }

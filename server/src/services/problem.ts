@@ -31,14 +31,34 @@ export class ProblemService {
     });
   }
 
-  static async listProblems(prisma: any, filters: { status?: ProblemVisibility; tag?: string; q?: string }) {
+  static async listProblems(prisma: any, filters: { status?: ProblemVisibility; tag?: string; q?: string }, page: number = 1, limit: number = 20) {
     const where: any = {};
     if (filters.status) where.visibility = filters.status;
     if (filters.tag) where.tags = { has: filters.tag };
     if (filters.q) where.title = { contains: filters.q, mode: 'insensitive' };
     
+    const skip = (page - 1) * limit;
+    
     // Note: tenantScopedPrisma handles the collegeId and includeGlobal automatically
-    return prisma.problem.findMany({ where, orderBy: { displayId: 'asc' } });
+    const [data, total] = await Promise.all([
+      prisma.problem.findMany({ 
+        where, 
+        orderBy: { displayId: 'asc' },
+        skip,
+        take: limit
+      }),
+      prisma.problem.count({ where })
+    ]);
+    
+    return {
+      data,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit)
+      }
+    };
   }
 
   static async getProblem(prisma: any, id: string) {

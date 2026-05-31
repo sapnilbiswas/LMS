@@ -7,13 +7,22 @@ import { getS3Text } from '../config/s3';
 export class AdminContestController {
   static async listContests(req: Request, res: Response) {
     try {
-      const contests = await req.prisma.contest.findMany({
-        orderBy: { startTime: 'desc' },
-        include: {
-          _count: { select: { contestProblems: true, registrations: true, submissions: true } },
-          classroom: { select: { name: true } }
-        }
-      });
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const skip = (page - 1) * limit;
+
+      const [contests, total] = await Promise.all([
+        req.prisma.contest.findMany({
+          orderBy: { startTime: 'desc' },
+          skip,
+          take: limit,
+          include: {
+            _count: { select: { contestProblems: true, registrations: true, submissions: true } },
+            classroom: { select: { name: true } }
+          }
+        }),
+        req.prisma.contest.count()
+      ]);
 
       const now = new Date();
       const formatted = contests.map((c: any) => {
@@ -31,7 +40,10 @@ export class AdminContestController {
         };
       });
 
-      res.json({ data: formatted });
+      res.json({
+        data: formatted,
+        meta: { total, page, limit, totalPages: Math.ceil(total / limit) }
+      });
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
-import { Database, Search, Plus, FileCode2, Edit, Trash2 } from 'lucide-react';
+import { Database, Search, Plus, FileCode2, Edit, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
@@ -8,14 +8,31 @@ export function AdminProblemBank() {
   const [problems, setProblems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
+  // Reset page to 1 when search query changes
   useEffect(() => {
-    fetchProblems();
-  }, []);
+    setPage(1);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      fetchProblems();
+    }, 300);
+    return () => clearTimeout(delayDebounceFn);
+  }, [searchQuery, page]);
 
   const fetchProblems = async () => {
     try {
-      const { data } = await api.get('/admin/problems');
+      const params: any = {};
+      if (searchQuery) params.q = searchQuery;
+      if (page > 1) params.page = page;
+
+      const { data } = await api.get('/admin/problems', { params });
       setProblems(data.data || data || []);
+      setTotalPages(data.meta?.totalPages || 1);
     } catch (err) {
       console.error(err);
     } finally {
@@ -47,6 +64,8 @@ export function AdminProblemBank() {
             <input 
               type="text"
               placeholder="Search problems..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-4 py-2 bg-surface border border-outline-variant rounded-lg text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none"
             />
           </div>
@@ -159,6 +178,31 @@ export function AdminProblemBank() {
             </tbody>
           </table>
         </div>
+
+        {/* Pagination Controls */}
+        {totalPages > 1 && (
+          <div className="px-6 py-4 border-t border-outline-variant bg-surface flex items-center justify-between">
+            <span className="text-sm text-on-surface-variant font-medium">
+              Page {page} of {totalPages}
+            </span>
+            <div className="flex gap-2">
+              <button
+                disabled={page === 1}
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                className="p-2 rounded-lg border border-outline-variant text-on-surface hover:bg-surface-variant disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <button
+                disabled={page === totalPages}
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                className="p-2 rounded-lg border border-outline-variant text-on-surface hover:bg-surface-variant disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
