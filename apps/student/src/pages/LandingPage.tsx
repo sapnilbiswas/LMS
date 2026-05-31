@@ -57,6 +57,15 @@ export function LandingPage() {
     let diff = isLive ? end - now : start - now;
     if (diff < 0) return '00:00:00';
     
+    const months = Math.floor(diff / (1000 * 60 * 60 * 24 * 30));
+    if (months > 0) return `${months} month${months > 1 ? 's' : ''}`;
+
+    const weeks = Math.floor(diff / (1000 * 60 * 60 * 24 * 7));
+    if (weeks > 0) return `${weeks} week${weeks > 1 ? 's' : ''}`;
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    if (days > 0) return `${days} day${days > 1 ? 's' : ''}`;
+
     const hrs = Math.floor(diff / (1000 * 60 * 60));
     const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
     const secs = Math.floor((diff % (1000 * 60)) / 1000);

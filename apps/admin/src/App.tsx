@@ -14,10 +14,24 @@ import { GlobalLeaderboard } from './pages/admin/GlobalLeaderboard';
 const NotFound = () => <div className="p-8 text-center"><h1 className="text-4xl font-bold">404</h1><p>Not Found</p></div>;
 
 function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode, allowedRoles?: string[] }) {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, logout } = useAuth();
   if (isLoading) return <div className="h-screen w-screen flex items-center justify-center">Loading...</div>;
   if (!user) return <Navigate to="/auth/admin-login" replace />;
-  if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to="/admin" replace />;
+  
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return (
+      <div className="h-screen w-screen flex flex-col items-center justify-center bg-[#0a0f1d] text-white gap-4">
+        <h1 className="text-2xl font-bold text-red-500">Unauthorized Access</h1>
+        <p>You must be an Administrator to view this portal.</p>
+        <button 
+          onClick={logout}
+          className="bg-primary text-white px-4 py-2 rounded-lg font-bold hover:bg-primary/80 transition-colors"
+        >
+          Sign out and Login as Admin
+        </button>
+      </div>
+    );
+  }
   return <>{children}</>;
 }
 
