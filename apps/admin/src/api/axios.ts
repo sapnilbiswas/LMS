@@ -15,6 +15,12 @@ api.interceptors.request.use((config) => {
   } else if (config.url?.startsWith('/super')) {
     config.baseURL = SUPER_API_URL;
   }
+  
+  const token = localStorage.getItem('mirai_admin_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  
   return config;
 });
 
@@ -52,6 +58,10 @@ api.interceptors.response.use(
         window.location.href = '/auth/admin-login';
         return Promise.reject(refreshError);
       }
+    }
+
+    if (error.response?.data?.error?.message && Array.isArray(error.response.data.error.message)) {
+      error.response.data.error.message = error.response.data.error.message.map((m: any) => `${m.path?.join('.') || 'Field'}: ${m.message}`).join(', ');
     }
 
     return Promise.reject(error);

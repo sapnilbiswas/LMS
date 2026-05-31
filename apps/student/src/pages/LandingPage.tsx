@@ -180,12 +180,6 @@ export function LandingPage() {
                       >
                         <Terminal size={14} /> Student Dashboard
                       </Link>
-                      <a 
-                        href="http://localhost:3001/admin"
-                        className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-gray-300 hover:bg-[#1a233d] hover:text-white transition-colors"
-                      >
-                        <GraduationCap size={14} /> College Admin Panel
-                      </a>
                       <hr className="border-gray-800 my-1" />
                       <button 
                         onClick={logout}
@@ -216,12 +210,6 @@ export function LandingPage() {
                       >
                         <Terminal size={14} className="text-[#00d8ff]" /> Student Developer
                       </Link>
-                      <a 
-                        href="http://localhost:3001/auth/admin-login"
-                        className="flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-gray-300 hover:bg-[#1a233d] hover:text-white transition-colors"
-                      >
-                        <GraduationCap size={14} className="text-[#10b981]" /> College Admin
-                      </a>
                     </div>
                   )}
                 </>

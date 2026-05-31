@@ -15,6 +15,12 @@ api.interceptors.request.use((config) => {
   } else if (config.url?.startsWith('/super')) {
     config.baseURL = SUPER_API_URL;
   }
+  
+  const token = localStorage.getItem('mirai_super_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  
   return config;
 });
 
@@ -50,6 +56,10 @@ api.interceptors.response.use(
         localStorage.removeItem('mirai_super_user');
         return Promise.reject(refreshError);
       }
+    }
+
+    if (error.response?.data?.error?.message && Array.isArray(error.response.data.error.message)) {
+      error.response.data.error.message = error.response.data.error.message.map((m: any) => `${m.path?.join('.') || 'Field'}: ${m.message}`).join(', ');
     }
 
     return Promise.reject(error);

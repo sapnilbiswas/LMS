@@ -105,9 +105,6 @@ export function StudentLogin() {
         <p className="text-on-surface-variant font-body-sm">
           Don't have an account? <Link to="/auth/signup" className="text-primary hover:underline">Sign up</Link>
         </p>
-        <div className="pt-4 border-t border-outline-variant/50 flex flex-col gap-1 font-body-sm">
-          <a href="http://localhost:3001/auth/admin-login" className="text-secondary hover:text-primary transition-colors">College Admin Login</a>
-        </div>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { Difficulty, ProblemVisibility } from '@prisma/client';
 import { s3, getBucketName } from '../config/s3';
-import { PutObjectCommand } from '@aws-sdk/client-s3';
+import { PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import crypto from 'crypto';
 
 export class ProblemService {
@@ -44,9 +44,25 @@ export class ProblemService {
   static async getProblem(prisma: any, id: string) {
     const problem = await prisma.problem.findUnique({
       where: { id },
-      include: { testcases: true }
+      include: { testcases: { orderBy: { ordering: 'asc' } } }
     });
     if (!problem) throw new Error('Problem not found');
+
+    const bucket = getBucketName();
+    if (problem.testcases && problem.testcases.length > 0) {
+      for (const tc of problem.testcases) {
+        try {
+          const inRes = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: tc.inputKey }));
+          (tc as any).input = await inRes.Body?.transformToString();
+          
+          const outRes = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: tc.outputKey }));
+          (tc as any).output = await outRes.Body?.transformToString();
+        } catch (err) {
+          console.error(`Failed to fetch testcase ${tc.id} from S3`, err);
+        }
+      }
+    }
+
     return problem;
   }
 

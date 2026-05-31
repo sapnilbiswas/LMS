@@ -71,7 +71,7 @@ export function PracticeSolve() {
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [activeTestCaseIndex, setActiveTestCaseIndex] = useState(0);
   const editorContainerRef = useRef<HTMLDivElement>(null);
-  const [editorHeight, setEditorHeight] = useState(400);
+
 
   const [activeLeftTab, setActiveLeftTab] = useState<'description' | 'submissions' | 'submission_detail'>('description');
   const [expandedSubmission, setExpandedSubmission] = useState<string | null>(null);
@@ -97,15 +97,7 @@ export function PracticeSolve() {
     }
   };
 
-  useEffect(() => {
-    const el = editorContainerRef.current;
-    if (!el) return;
-    const updateHeight = () => setEditorHeight(el.clientHeight);
-    updateHeight();
-    const observer = new ResizeObserver(updateHeight);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [isRunPanelOpen]);
+
 
   useEffect(() => {
     fetchProblem();
@@ -538,7 +530,7 @@ export function PracticeSolve() {
               <Panel defaultSize={isRunPanelOpen ? 60 : 100} minSize={10} className="flex flex-col min-h-0 relative">
                 <div ref={editorContainerRef} className="flex-1 min-h-0 relative">
               <Editor
-                height={editorHeight}
+                height="100%"
                 theme="vs-dark"
                 language={selectedLang === 'cpp' ? 'cpp' : selectedLang}
                 value={code}

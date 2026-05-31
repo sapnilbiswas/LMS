@@ -14,6 +14,7 @@ export function ProblemEditor() {
   const { id } = useParams();
   const [problem, setProblem] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (id === 'new') {
@@ -42,6 +43,8 @@ export function ProblemEditor() {
   };
 
   const handleSave = async () => {
+    if (saving) return;
+    setSaving(true);
     try {
       let problemId = id;
       if (id === 'new') {
@@ -59,6 +62,8 @@ export function ProblemEditor() {
     } catch (err: any) {
       console.error(err);
       toast.error(err.response?.data?.error?.message || 'Failed to save problem');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -162,9 +167,10 @@ export function ProblemEditor() {
           </button>
           <button 
             onClick={handleSave}
-            className="px-4 py-2 bg-primary text-on-primary rounded-lg font-label-caps flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-sm"
+            disabled={saving}
+            className={`px-4 py-2 text-on-primary rounded-lg font-label-caps flex items-center gap-2 transition-colors shadow-sm ${saving ? 'bg-primary/70 cursor-not-allowed' : 'bg-primary hover:bg-primary/90'}`}
           >
-            <Save size={16} /> Save Changes
+            <Save size={16} className={saving ? "animate-pulse" : ""} /> {saving ? 'Saving...' : 'Save Changes'}
           </button>
         </div>
       </header>
