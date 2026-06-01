@@ -173,13 +173,6 @@ export function ContestArena() {
       }
     }, 500);
 
-    const handleMouseOut = (e: MouseEvent) => {
-      // If relatedTarget is null, the mouse has completely left the browser window
-      if (!e.relatedTarget) {
-        handleBlur();
-      }
-    };
-
     let lastRafTime = performance.now();
     let rafId: number;
     const checkRAF = (time: number) => {
@@ -210,10 +203,6 @@ export function ContestArena() {
     window.addEventListener('focus', handleFocus);
     document.addEventListener('mouseleave', handleBlur);
     document.addEventListener('mouseenter', handleFocus);
-    document.documentElement.addEventListener('mouseleave', handleBlur);
-    document.documentElement.addEventListener('mouseenter', handleFocus);
-    window.addEventListener('mouseout', handleMouseOut);
-    window.addEventListener('mouseover', handleFocus);
     window.addEventListener('resize', handleResize);
 
     return () => {
@@ -223,10 +212,6 @@ export function ContestArena() {
       window.removeEventListener('focus', handleFocus);
       document.removeEventListener('mouseleave', handleBlur);
       document.removeEventListener('mouseenter', handleFocus);
-      document.documentElement.removeEventListener('mouseleave', handleBlur);
-      document.documentElement.removeEventListener('mouseenter', handleFocus);
-      window.removeEventListener('mouseout', handleMouseOut);
-      window.removeEventListener('mouseover', handleFocus);
       window.removeEventListener('resize', handleResize);
       clearInterval(heartbeatInterval);
       clearInterval(focusCheckInterval);
