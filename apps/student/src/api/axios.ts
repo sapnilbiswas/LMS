@@ -1,12 +1,15 @@
 import axios from 'axios';
 
-export const STUDENT_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+export const STUDENT_API_URL = import.meta.env.VITE_API_URL ?? '';
 export const ADMIN_API_URL = import.meta.env.VITE_ADMIN_API_URL || 'http://localhost:3001';
 export const SUPER_API_URL = import.meta.env.VITE_SUPER_API_URL || 'http://localhost:3002';
 
 export const api = axios.create({
   baseURL: STUDENT_API_URL,
   withCredentials: true,
+  headers: {
+    'Bypass-Tunnel-Reminder': 'true'
+  }
 });
 
 api.interceptors.request.use((config) => {

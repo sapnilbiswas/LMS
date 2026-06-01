@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
 
@@ -25,11 +25,11 @@ model User {
   email            String                @unique
   passwordHash     String
   name             String
-  avatarUrl        String?
-  bio              String?
   role             Role                  @default(USER)
   collegeId        String?
   createdAt        DateTime              @default(now())
+  avatarUrl        String?
+  bio              String?
   classroomMembers ClassroomMember[]
   registrations    ContestRegistration[]
   proctorEvents    ProctorEvent[]
@@ -65,15 +65,10 @@ model ClassroomMember {
 
 model Problem {
   id              String            @id @default(cuid())
-  displayId       Int               @default(autoincrement()) @unique
   collegeId       String?
   title           String
   slug            String            @unique
   statementMd     String
-  constraints     String?
-  inputFormat     String?
-  outputFormat    String?
-  explanation     String?
   difficulty      Difficulty
   tags            String[]
   visibility      ProblemVisibility @default(DRAFT)
@@ -84,6 +79,11 @@ model Problem {
   publishedAt     DateTime?
   createdById     String
   createdAt       DateTime          @default(now())
+  displayId       Int               @unique @default(autoincrement())
+  constraints     String?
+  explanation     String?
+  inputFormat     String?
+  outputFormat    String?
   contestProblems ContestProblem[]
   college         College?          @relation(fields: [collegeId], references: [id])
   submissions     Submission[]
@@ -115,13 +115,13 @@ model Contest {
   startTime       DateTime
   endTime         DateTime
   scoringMode     ScoringMode           @default(ICPC)
-  type            ContestType           @default(CONTEST)
   isPublic        Boolean               @default(false)
-  isGlobal        Boolean               @default(false)
-  isProctored     Boolean               @default(false)
   classroomId     String?
   createdById     String
   createdAt       DateTime              @default(now())
+  isGlobal        Boolean               @default(false)
+  type            ContestType           @default(CONTEST)
+  isProctored     Boolean               @default(false)
   classroom       Classroom?            @relation(fields: [classroomId], references: [id])
   college         College               @relation(fields: [collegeId], references: [id], onDelete: Cascade)
   contestProblems ContestProblem[]
@@ -147,17 +147,17 @@ model ContestProblem {
 }
 
 model ContestRegistration {
-  contestId    String
+  contestId          String
   userId             String
-  registeredAt       DateTime @default(now())
-  proctorViolations  Int      @default(0)
-  timePenaltySeconds Int      @default(0)
-  scorePenalty       Int      @default(0)
-  isTerminated       Boolean  @default(false)
-  isSubmitted        Boolean  @default(false)
+  registeredAt       DateTime  @default(now())
+  isTerminated       Boolean   @default(false)
   lastHeartbeatAt    DateTime?
-  contest      Contest  @relation(fields: [contestId], references: [id], onDelete: Cascade)
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  proctorViolations  Int       @default(0)
+  scorePenalty       Int       @default(0)
+  timePenaltySeconds Int       @default(0)
+  isSubmitted        Boolean   @default(false)
+  contest            Contest   @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([contestId, userId])
 }

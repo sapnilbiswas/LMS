@@ -137,7 +137,7 @@ export function ContestArena() {
       }
     };
 
-    let blurTimeout: NodeJS.Timeout;
+    let blurTimeout: ReturnType<typeof setTimeout>;
     const handleVisibilityChange = () => {
       if (document.hidden) {
         blurTimeout = setTimeout(() => {
@@ -506,14 +506,16 @@ export function ContestArena() {
             >
               {isRunning ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Submit
             </button>
-            <button
-              onClick={() => setIsConfirmFinishOpen(true)}
-              disabled={isSubmittingContest}
-              className="px-4 py-2 ml-4 bg-red-600 text-white rounded-xl font-label-caps flex items-center gap-2 hover:bg-red-700 transition-colors shadow-sm disabled:opacity-50"
-              title="Finish Contest"
-            >
-              {isSubmittingContest ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />} Finish Contest
-            </button>
+            {contest.type !== 'ASSIGNMENT' && (
+              <button
+                onClick={() => setIsConfirmFinishOpen(true)}
+                disabled={isSubmittingContest}
+                className="px-4 py-2 ml-4 bg-red-600 text-white rounded-xl font-label-caps flex items-center gap-2 hover:bg-red-700 transition-colors shadow-sm disabled:opacity-50"
+                title="Finish Contest"
+              >
+                {isSubmittingContest ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />} Finish Contest
+              </button>
+            )}
           </div>
         </div>
       </header>

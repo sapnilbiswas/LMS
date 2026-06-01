@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import path from 'path';
 import { z } from 'zod';
 import dotenv from 'dotenv';
 import pino from 'pino';
@@ -24,7 +25,17 @@ export const logger = pino({
 const app = express();
 
 app.use(helmet({
-  crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" }
+  crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "https://accounts.google.com", "https://apis.google.com"],
+      frameSrc: ["'self'", "https://accounts.google.com"],
+      connectSrc: ["'self'", "https://accounts.google.com"],
+      imgSrc: ["'self'", "data:", "https:"],
+      styleSrc: ["'self'", "https:", "'unsafe-inline'"],
+    },
+  },
 }));
 
 const globalLimiter = rateLimit({
@@ -55,6 +66,12 @@ app.use('/leaderboard', leaderboardRouter);
 
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'Student Backend is running' });
+});
+
+const distPath = path.join(__dirname, '../../apps/student/dist');
+app.use(express.static(distPath));
+app.use((req, res) => {
+  res.sendFile(path.join(distPath, 'index.html'));
 });
 
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {

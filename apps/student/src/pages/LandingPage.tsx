@@ -31,7 +31,7 @@ export function LandingPage() {
     async function fetchPublicContests() {
       try {
         const { data } = await api.get('/contests/public/contests');
-        setContests(data || []);
+        setContests(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error('Failed to load public contests', err);
       } finally {

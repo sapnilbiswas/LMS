@@ -16,23 +16,33 @@ export function LiveMonitor() {
   const [participants, setParticipants] = useState<any[]>([]);
   
   const [viewingCode, setViewingCode] = useState<string | null>(null);
+  const [contest, setContest] = useState<any>(null);
 
   const fetchData = async () => {
     try {
-      const [proctorRes, leadRes, subRes, partRes] = await Promise.all([
-        api.get(`/admin/contests/${id}/proctor`),
+      const [contestRes, leadRes, subRes, partRes] = await Promise.all([
+        api.get(`/admin/contests/${id}`),
         api.get(`/admin/contests/${id}/leaderboard`),
         api.get(`/admin/contests/${id}/submissions`),
         api.get(`/admin/contests/${id}/participants`)
       ]);
 
-      const proctorEvents = proctorRes.data.map((l: any) => ({
-        id: l.id,
-        time: new Date(l.createdAt).toLocaleTimeString(),
-        type: 'PROCTOR',
-        user: l.user?.email || 'Unknown',
-        message: l.type + ' ' + (l.meta ? JSON.stringify(l.meta) : '')
-      }));
+      const contestData = contestRes.data;
+      setContest(contestData);
+      
+      let proctorEvents: any[] = [];
+      if (contestData.type !== 'ASSIGNMENT') {
+        const proctorRes = await api.get(`/admin/contests/${id}/proctor`);
+        proctorEvents = proctorRes.data.map((l: any) => ({
+          id: l.id,
+          time: new Date(l.createdAt).toLocaleTimeString(),
+          type: 'PROCTOR',
+          user: l.user?.email || 'Unknown',
+          message: l.type + ' ' + (l.meta ? JSON.stringify(l.meta) : '')
+        }));
+      } else {
+        setActiveTab(prev => prev === 'stream' ? 'leaderboard' : prev);
+      }
 
       const subEvents = subRes.data.map((s: any) => ({
         id: s.id,
@@ -125,12 +135,14 @@ export function LiveMonitor() {
       </header>
 
       <div className="px-6 pt-4 border-b border-outline-variant flex gap-6 shrink-0">
-        <button 
-          onClick={() => setActiveTab('stream')}
-          className={`pb-3 font-label-caps flex items-center gap-2 border-b-2 transition-colors ${activeTab === 'stream' ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
-        >
-          <ActivitySquare size={16} /> Event Stream
-        </button>
+        {contest?.type !== 'ASSIGNMENT' && (
+          <button 
+            onClick={() => setActiveTab('stream')}
+            className={`pb-3 font-label-caps flex items-center gap-2 border-b-2 transition-colors ${activeTab === 'stream' ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
+          >
+            <ActivitySquare size={16} /> Event Stream
+          </button>
+        )}
         <button 
           onClick={() => setActiveTab('leaderboard')}
           className={`pb-3 font-label-caps flex items-center gap-2 border-b-2 transition-colors ${activeTab === 'leaderboard' ? 'border-primary text-primary' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}

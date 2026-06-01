@@ -49,6 +49,28 @@ export class AdminContestController {
     }
   }
 
+  static async getContest(req: Request, res: Response) {
+    try {
+      const contest = await unscopedPrisma.contest.findUnique({
+        where: { id: req.params.id },
+        include: { classroom: { select: { name: true } } }
+      });
+      if (!contest) {
+        return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Contest not found' } });
+      }
+
+      if (req.user!.role !== 'SUPER_ADMIN') {
+        if (contest.collegeId !== req.collegeId && !contest.isGlobal) {
+          return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Access denied' } });
+        }
+      }
+
+      res.json(contest);
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
   static async createContest(req: Request, res: Response) {
     try {
       const schema = z.object({

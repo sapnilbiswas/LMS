@@ -553,8 +553,8 @@ export function PracticeSolve() {
                 {/* Header Tabs */}
                 <div className="flex items-center gap-1 px-4 pt-2 border-b border-[#333] bg-[#1e1e1e] text-sm">
                   <button 
-                    onClick={() => setActiveRunTab('testcase')}
-                    className={`px-4 py-2 flex items-center gap-2 border-b-2 transition-colors ${activeRunTab === 'testcase' ? 'border-primary-container text-white font-medium' : 'border-transparent text-gray-400 hover:text-gray-200'}`}
+                    onClick={() => setActiveRunTab('testcases')}
+                    className={`px-4 py-2 flex items-center gap-2 border-b-2 transition-colors ${activeRunTab === 'testcases' ? 'border-primary-container text-white font-medium' : 'border-transparent text-gray-400 hover:text-gray-200'}`}
                   >
                     <CheckCircle2 size={16} /> Testcase
                   </button>
@@ -577,7 +577,7 @@ export function PracticeSolve() {
                       <Loader2 className="animate-spin mb-2" size={24} />
                       <span className="text-sm">Judging on testcases...</span>
                     </div>
-                  ) : activeRunTab === 'testcase' ? (
+                  ) : activeRunTab === 'testcases' ? (
                     <div className="flex flex-col h-full text-sm">
                       {/* Case Selector Pills */}
                       <div className="flex gap-2 mb-4 overflow-x-auto pb-1 shrink-0">

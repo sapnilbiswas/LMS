@@ -11,6 +11,7 @@ router.use(requireRole(['ADMIN', 'SUPER_ADMIN']));
 router.use(withTenant);
 
 router.get('/', AdminContestController.listContests);
+router.get('/:id', AdminContestController.getContest);
 router.post('/', AdminContestController.createContest);
 router.patch('/:id', AdminContestController.updateContest);
 router.delete('/:id', AdminContestController.deleteContest);

@@ -122,8 +122,10 @@ export class ContestService {
       if (!member) throw new Error('User is not a member of the required classroom');
     }
 
-    return prisma.contestRegistration.create({
-      data: { contestId, userId }
+    return prisma.contestRegistration.upsert({
+      where: { contestId_userId: { contestId, userId } },
+      create: { contestId, userId },
+      update: {}
     });
   }
 }

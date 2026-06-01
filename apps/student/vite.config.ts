@@ -6,7 +6,10 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      "@mirai/shared": "/Users/sapnilbiswas/Sapnil/MIrai_LMS/packages/shared/src"
+      "@mirai/shared": "/Users/harsh/project/LMS_Mirai/packages/shared/src"
     }
+  },
+  server: {
+    allowedHosts: true
   }
 })
