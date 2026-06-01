@@ -40,63 +40,81 @@ export class ProblemController {
 
       // Caching logic
       const { redis } = require('../config/redis');
-      const cacheKey = `problems:list:${req.user!.id}:${page}:${limit}:${q || ''}:${difficulty || ''}:${tagsStr || ''}`;
-      const cached = await redis.get(cacheKey);
+      const globalCacheKey = `problems:global:${page}:${limit}:${q || ''}:${difficulty || ''}:${tagsStr || ''}`;
+      
+      let problemsData: any;
+      let totalCount = 0;
+      
+      const cached = await redis.get(globalCacheKey);
       if (cached) {
-        return res.json(JSON.parse(cached));
+        const parsed = JSON.parse(cached);
+        problemsData = parsed.problems;
+        totalCount = parsed.total;
+      } else {
+        const [fetchedProblems, total] = await Promise.all([
+          req.prisma.problem.findMany({
+            where,
+            select: {
+              id: true,
+              displayId: true,
+              title: true,
+              slug: true,
+              difficulty: true,
+              tags: true,
+              cpuTimeLimit: true,
+              memoryLimit: true,
+            },
+            orderBy: { displayId: 'asc' },
+            skip,
+            take: limit
+          }),
+          req.prisma.problem.count({ where })
+        ]);
+        problemsData = fetchedProblems;
+        totalCount = total;
+        // Cache global data for 60 seconds
+        await redis.setex(globalCacheKey, 60, JSON.stringify({ problems: problemsData, total: totalCount }));
       }
 
-      const [problems, total] = await Promise.all([
-        req.prisma.problem.findMany({
-          where,
-          select: {
-            id: true,
-            displayId: true,
-            title: true,
-            slug: true,
-            difficulty: true,
-            tags: true,
-            cpuTimeLimit: true,
-            memoryLimit: true,
-            submissions: {
-              where: { userId: req.user!.id },
-              select: { verdict: true }
-            }
-          },
-          orderBy: { displayId: 'asc' },
-          skip,
-          take: limit
-        }),
-        req.prisma.problem.count({ where })
-      ]);
+      // Fetch user-specific submissions for the current problem set
+      const problemIds = problemsData.map((p: any) => p.id);
+      const userSubmissions = await req.prisma.submission.findMany({
+        where: {
+          userId: req.user!.id,
+          problemId: { in: problemIds }
+        },
+        select: { problemId: true, verdict: true }
+      });
 
-      const enrichedProblems = problems.map((p: any) => {
+      const submissionMap = new Map();
+      userSubmissions.forEach(sub => {
+        if (!submissionMap.has(sub.problemId)) {
+          submissionMap.set(sub.problemId, []);
+        }
+        submissionMap.get(sub.problemId).push(sub);
+      });
+
+      const enrichedProblems = problemsData.map((p: any) => {
         let status = null;
-        if (p.submissions && p.submissions.length > 0) {
-          const hasAC = p.submissions.some((s: any) => s.verdict === 'AC');
+        const subs = submissionMap.get(p.id);
+        if (subs && subs.length > 0) {
+          const hasAC = subs.some((s: any) => s.verdict === 'AC');
           status = hasAC ? 'SOLVED' : 'ATTEMPTED';
         }
-        
-        // Remove the raw submissions array from the output to save bandwidth
-        const { submissions, ...rest } = p;
-        
-        return {
-          ...rest,
-          status
-        };
+        return { ...p, status };
       });
 
       const responseData = {
         data: enrichedProblems,
         meta: {
-          total,
+          total: totalCount,
           page,
           limit,
-          totalPages: Math.ceil(total / limit)
+          totalPages: Math.ceil(totalCount / limit)
         }
       };
 
-      await redis.setex(cacheKey, 60, JSON.stringify(responseData));
+      res.setHeader('Cache-Control', 'private, max-age=15');
       res.json(responseData);
 
     } catch (err: any) {

@@ -10,7 +10,7 @@ export function MySubmissions() {
   useEffect(() => {
     async function fetchSubmissions() {
       try {
-        const { data } = await api.get('/submissions?limit=50');
+        const { data } = await api.get('/submissions?limit=30');
         setSubmissions(data || []);
       } catch (err) {
         console.error('Failed to fetch submissions', err);

@@ -22,77 +22,92 @@ export class ContestController {
       const activeOnly = req.query.active === 'true';
       const now = new Date();
 
+      // Fetch user's classrooms to build a shared cache key
+      const userClassrooms = await req.prisma.classroomMember.findMany({
+        where: { userId: req.user!.id },
+        select: { classroomId: true },
+        orderBy: { classroomId: 'asc' }
+      });
+      const classroomIds = userClassrooms.map(c => c.classroomId).join(',');
+
       // Caching logic
       const { redis } = require('../config/redis');
-      // Create a unique cache key for this user's specific contest view
-      const cacheKey = `contests:${req.user!.id}:${req.user!.collegeId}:${activeOnly}:${page}:${limit}`;
+      const globalCacheKey = `contests:global:${req.user!.collegeId || 'none'}:${classroomIds}:${activeOnly}:${page}:${limit}`;
       
-      const cached = await redis.get(cacheKey);
+      let contestsData: any;
+      let totalCount = 0;
+
+      const cached = await redis.get(globalCacheKey);
       if (cached) {
-        return res.json(JSON.parse(cached));
-      }
-      
-      const orConditions: any[] = [
-        { isGlobal: true },
-        {
-          classroom: {
-            members: { some: { userId: req.user!.id } }
-          }
+        const parsed = JSON.parse(cached);
+        contestsData = parsed.contests;
+        totalCount = parsed.total;
+      } else {
+        const orConditions: any[] = [
+          { isGlobal: true },
+          { classroomId: { in: userClassrooms.map(c => c.classroomId) } }
+        ];
+
+        if (req.user!.collegeId) {
+          orConditions.push({
+            AND: [
+              { isPublic: true },
+              { collegeId: req.user!.collegeId }
+            ]
+          });
         }
-      ];
+        
+        const whereClause: any = { OR: orConditions };
 
-      if (req.user!.collegeId) {
-        orConditions.push({
-          AND: [
-            { isPublic: true },
-            { collegeId: req.user!.collegeId }
-          ]
-        });
+        if (activeOnly) {
+          whereClause.startTime = { lte: now };
+          whereClause.endTime = { gte: now };
+        }
+
+        const [fetchedContests, total] = await Promise.all([
+          req.prisma.contest.findMany({
+            where: whereClause,
+            orderBy: { startTime: 'desc' },
+            skip,
+            take: limit
+          }),
+          req.prisma.contest.count({ where: whereClause })
+        ]);
+        
+        contestsData = fetchedContests;
+        totalCount = total;
+        // Cache global data for 60 seconds
+        await redis.setex(globalCacheKey, 60, JSON.stringify({ contests: contestsData, total: totalCount }));
       }
-      
-      const whereClause: any = {
-        OR: orConditions
-      };
 
-      if (activeOnly) {
-        whereClause.startTime = { lte: now };
-        whereClause.endTime = { gte: now };
-      }
+      // Fetch user registrations for current contest set
+      const contestIds = contestsData.map((c: any) => c.id);
+      const userRegistrations = await req.prisma.contestRegistration.findMany({
+        where: {
+          userId: req.user!.id,
+          contestId: { in: contestIds }
+        },
+        select: { contestId: true }
+      });
+      const registeredContestIds = new Set(userRegistrations.map(r => r.contestId));
 
-      const [contests, total] = await Promise.all([
-        req.prisma.contest.findMany({
-          where: whereClause,
-          orderBy: { startTime: 'desc' },
-          skip,
-          take: limit,
-          include: {
-            registrations: {
-              where: { userId: req.user!.id }
-            }
-          }
-        }),
-        req.prisma.contest.count({ where: whereClause })
-      ]);
-
-      const formatted = contests.map((c: any) => {
+      const formatted = contestsData.map((c: any) => {
         let status = 'UPCOMING';
         if (new Date(c.startTime) <= now && new Date(c.endTime) > now) status = 'ACTIVE';
         else if (new Date(c.endTime) <= now) status = 'ENDED';
         return { 
           ...c, 
           status,
-          isRegistered: c.registrations && c.registrations.length > 0
+          isRegistered: registeredContestIds.has(c.id)
         };
       });
 
       const responseData = {
         data: formatted,
-        meta: { total, page, limit, totalPages: Math.ceil(total / limit) }
+        meta: { total: totalCount, page, limit, totalPages: Math.ceil(totalCount / limit) }
       };
 
-      // Cache for 60 seconds (1 minute) to keep it fresh but highly optimized
-      await redis.setex(cacheKey, 60, JSON.stringify(responseData));
-
+      res.setHeader('Cache-Control', 'private, max-age=15');
       res.json(responseData);
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });

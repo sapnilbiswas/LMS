@@ -12,13 +12,25 @@ export function LiveLeaderboard() {
       try {
         const { data } = await api.get(`/contests/${id}/leaderboard`);
         // Format the backend data to match the UI requirements
-        // Assuming backend returns { userId, score, penalty, username? }
-        const formatted = data.map((entry: any, index: number) => ({
-          rank: index + 1,
-          user: entry.userId, // We should ideally get name/email from backend
-          score: entry.score,
-          time: `${entry.penalty}s` // simple formatting
-        }));
+        const formatted = data.map((entry: any, index: number) => {
+          let displayScore = entry.score;
+          let displayTime = '--';
+          
+          // If score is very large, it's likely an ICPC encoded score (Solved Count * 100,000 - Penalty)
+          if (entry.score > 10000) {
+            const solved = Math.ceil(entry.score / 100000);
+            const penalty = (solved * 100000) - entry.score;
+            displayScore = solved; // Show number of solved problems
+            displayTime = `${penalty}m`; // Show penalty in minutes
+          }
+
+          return {
+            rank: index + 1,
+            user: entry.name || entry.userId, // Use name from backend
+            score: displayScore,
+            time: displayTime
+          };
+        });
         setLeaderboard(formatted);
       } catch (err) {
         console.error('Failed to load leaderboard', err);

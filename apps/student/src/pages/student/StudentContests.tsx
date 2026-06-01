@@ -76,12 +76,23 @@ export function StudentContests() {
               <div className="mt-auto pt-4 border-t border-outline-variant/50 flex gap-3">
                 {contest.status === 'ACTIVE' ? (
                   contest.isRegistered ? (
-                    <Link 
-                      to={`/app/contests/${contest.id}/arena`}
-                      className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors flex items-center justify-center gap-2"
-                    >
-                      <Play size={16} /> Enter Arena
-                    </Link>
+                    <>
+                      <Link 
+                        to={`/app/contests/${contest.id}/arena`}
+                        className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors flex items-center justify-center gap-2"
+                      >
+                        <Play size={16} /> {contest.type === 'ASSIGNMENT' ? 'Solve Assignment' : 'Enter Arena'}
+                      </Link>
+                      {contest.type === 'ASSIGNMENT' && (
+                        <Link 
+                          to={`/app/contests/${contest.id}/leaderboard`}
+                          className="px-4 text-center py-2 bg-surface-variant text-on-surface hover:bg-surface-container-high rounded-lg font-body-sm font-semibold transition-colors flex items-center justify-center"
+                          title="View Leaderboard"
+                        >
+                          <Trophy size={16} />
+                        </Link>
+                      )}
+                    </>
                   ) : (
                     <button 
                       onClick={() => handleRegister(contest.id)}
