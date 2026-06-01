@@ -137,14 +137,66 @@ export function ContestArena() {
       }
     };
 
-    let blurTimeout: ReturnType<typeof setTimeout>;
+    let blurTimeout: ReturnType<typeof setTimeout> | null = null;
+    let isBlurred = false;
+    
+    const handleBlur = () => {
+      if (!isBlurred && !blurTimeout) {
+        blurTimeout = setTimeout(() => {
+          isBlurred = true;
+          logViolation('TAB_BLUR');
+        }, 1000);
+      }
+    };
+
+    const handleFocus = () => {
+      if (blurTimeout) {
+        clearTimeout(blurTimeout);
+        blurTimeout = null;
+      }
+      isBlurred = false;
+    };
+
     const handleVisibilityChange = () => {
       if (document.hidden) {
-        blurTimeout = setTimeout(() => {
-          logViolation('TAB_BLUR');
-        }, 2000);
+        handleBlur();
       } else {
-        clearTimeout(blurTimeout);
+        handleFocus();
+      }
+    };
+
+    const focusCheckInterval = setInterval(() => {
+      if (!document.hasFocus()) {
+        handleBlur();
+      } else {
+        handleFocus();
+      }
+    }, 500);
+
+    const handleMouseOut = (e: MouseEvent) => {
+      // If relatedTarget is null, the mouse has completely left the browser window
+      if (!e.relatedTarget) {
+        handleBlur();
+      }
+    };
+
+    let lastRafTime = performance.now();
+    let rafId: number;
+    const checkRAF = (time: number) => {
+      const delta = time - lastRafTime;
+      lastRafTime = time;
+      
+      // If frame is delayed by > 500ms, the OS likely suspended the window (Mission Control/Background)
+      if (delta > 500) {
+        handleBlur();
+      }
+      rafId = requestAnimationFrame(checkRAF);
+    };
+    rafId = requestAnimationFrame(checkRAF);
+
+    const handleResize = () => {
+      if (document.fullscreenElement && window.innerHeight < window.screen.height) {
+        handleBlur(); // macOS menu bar dropped down (Mission Control activated)
       }
     };
 
@@ -154,12 +206,32 @@ export function ContestArena() {
 
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('blur', handleBlur);
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('mouseleave', handleBlur);
+    document.addEventListener('mouseenter', handleFocus);
+    document.documentElement.addEventListener('mouseleave', handleBlur);
+    document.documentElement.addEventListener('mouseenter', handleFocus);
+    window.addEventListener('mouseout', handleMouseOut);
+    window.addEventListener('mouseover', handleFocus);
+    window.addEventListener('resize', handleResize);
 
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('blur', handleBlur);
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('mouseleave', handleBlur);
+      document.removeEventListener('mouseenter', handleFocus);
+      document.documentElement.removeEventListener('mouseleave', handleBlur);
+      document.documentElement.removeEventListener('mouseenter', handleFocus);
+      window.removeEventListener('mouseout', handleMouseOut);
+      window.removeEventListener('mouseover', handleFocus);
+      window.removeEventListener('resize', handleResize);
       clearInterval(heartbeatInterval);
-      clearTimeout(blurTimeout);
+      clearInterval(focusCheckInterval);
+      cancelAnimationFrame(rafId);
+      if (blurTimeout) clearTimeout(blurTimeout);
     };
   }, [contest, isTerminated]);
 
@@ -470,9 +542,14 @@ export function ContestArena() {
           <div className="flex items-center gap-2 text-error font-code-md font-bold min-w-[100px]">
             <Clock size={18} /> {timeLeft || (contest.type === 'ASSIGNMENT' ? 'Assignment Active' : 'Active')}
           </div>
-          {contest.type !== 'ASSIGNMENT' && (
+          {contest.type !== 'ASSIGNMENT' && contest.isProctored && (
             <div className="flex items-center gap-2 text-tertiary text-sm px-3 py-1 bg-tertiary/10 border border-tertiary/20 rounded-full">
               <ShieldAlert size={14} /> Proctoring Active
+            </div>
+          )}
+          {contest.type !== 'ASSIGNMENT' && contest.isProctored && (
+            <div className="flex items-center gap-2 text-red-500 font-bold text-sm bg-red-500/10 px-3 py-1.5 rounded-lg border border-red-500/20" title="Proctor Violations">
+              Penalties: {contest.registration?.proctorViolations || 0}/3
             </div>
           )}
           <div className="flex items-center gap-3">
