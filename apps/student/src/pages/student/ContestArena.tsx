@@ -165,12 +165,15 @@ export function ContestArena() {
       }
     };
 
+    let wasFocused = document.hasFocus();
     const focusCheckInterval = setInterval(() => {
-      if (!document.hasFocus()) {
+      const isFocused = document.hasFocus();
+      if (!isFocused && wasFocused) {
         handleBlur();
-      } else {
+      } else if (isFocused && !wasFocused) {
         handleFocus();
       }
+      wasFocused = isFocused;
     }, 500);
 
     let lastRafTime = performance.now();
