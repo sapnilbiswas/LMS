@@ -13,6 +13,15 @@ router.get('/', async (req, res, next) => {
       return res.status(500).json({ error: { code: 'PRISMA_MISSING', message: 'Tenant database client not initialized' } });
     }
 
+    // Caching logic
+    const { redis } = require('../config/redis');
+    const cacheKey = `leaderboard:global:${req.collegeId || 'public'}`;
+    
+    const cached = await redis.get(cacheKey);
+    if (cached) {
+      return res.json(JSON.parse(cached));
+    }
+
     // Fetch all students (USER role) under the current college tenancy
     const activeUsers = await req.prisma.user.findMany({
       where: {
@@ -44,6 +53,9 @@ router.get('/', async (req, res, next) => {
         solvedCount: uniqueSolves,
       };
     }).sort((a: any, b: any) => b.solvedCount - a.solvedCount);
+
+    // Cache for 5 minutes (300 seconds)
+    await redis.setex(cacheKey, 300, JSON.stringify(leaderboard));
 
     res.json(leaderboard);
   } catch (err: any) {

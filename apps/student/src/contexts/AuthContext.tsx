@@ -38,11 +38,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (savedToken && savedUser) {
         try {
+          // Check if token is still valid (not expired within the next 60 seconds)
+          let isExpired = true;
+          try {
+            const payloadBase64 = savedToken.split('.')[1];
+            // Fix base64 encoding issues with atob
+            const base64 = payloadBase64.replace(/-/g, '+').replace(/_/g, '/');
+            const payload = JSON.parse(atob(base64));
+            isExpired = payload.exp * 1000 < Date.now() + 60000;
+          } catch (e) {
+            // If parsing fails, assume expired
+          }
+
           api.defaults.headers.common['Authorization'] = `Bearer ${savedToken}`;
           const parsed = JSON.parse(savedUser) as User;
           setUser(parsed);
           setIsLoading(false);
 
+          if (!isExpired) {
+            return; // Token is fully valid, skip the refresh network call completely!
+          }
+
+          // Silently refresh if expired or near expiry
           try {
             const { data } = await api.post('/auth/refresh');
             api.defaults.headers.common['Authorization'] = `Bearer ${data.accessToken}`;

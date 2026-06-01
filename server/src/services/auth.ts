@@ -158,11 +158,16 @@ export class AuthService {
       throw new Error('Invalid or expired refresh token');
     }
 
-    // Revoke old token
-    await redis.del(redisKey);
+    // Generate ONLY a new access token to speed up the process and avoid concurrency issues
+    const roleMapped = user.role === 'USER' ? 'STUDENT' : user.role;
+    const accessToken = jwt.sign(
+      { sub: user.id, role: roleMapped, collegeId: user.collegeId },
+      process.env.JWT_ACCESS_SECRET!,
+      { expiresIn: (process.env.ACCESS_TTL || '15m') as any }
+    );
 
-    // Generate new tokens
-    const tokens = await this.generateTokens(user);
+    // Return the new access token, but keep using the old refresh token
+    const tokens = { accessToken, refreshToken: oldRefreshToken };
     return { user, tokens };
   }
 

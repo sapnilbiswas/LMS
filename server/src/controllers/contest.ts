@@ -21,6 +21,16 @@ export class ContestController {
       
       const activeOnly = req.query.active === 'true';
       const now = new Date();
+
+      // Caching logic
+      const { redis } = require('../config/redis');
+      // Create a unique cache key for this user's specific contest view
+      const cacheKey = `contests:${req.user!.id}:${req.user!.collegeId}:${activeOnly}:${page}:${limit}`;
+      
+      const cached = await redis.get(cacheKey);
+      if (cached) {
+        return res.json(JSON.parse(cached));
+      }
       
       const orConditions: any[] = [
         { isGlobal: true },
@@ -74,10 +84,16 @@ export class ContestController {
           isRegistered: c.registrations && c.registrations.length > 0
         };
       });
-      res.json({
+
+      const responseData = {
         data: formatted,
         meta: { total, page, limit, totalPages: Math.ceil(total / limit) }
-      });
+      };
+
+      // Cache for 60 seconds (1 minute) to keep it fresh but highly optimized
+      await redis.setex(cacheKey, 60, JSON.stringify(responseData));
+
+      res.json(responseData);
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }

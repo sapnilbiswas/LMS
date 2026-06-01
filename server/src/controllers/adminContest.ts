@@ -239,8 +239,8 @@ export class AdminContestController {
         select: {
           id: true, name: true, email: true,
           submissions: {
-            where: { contestId, verdict: 'AC' },
-            select: { problemId: true }
+            where: { contestId },
+            select: { problemId: true, verdict: true, passedCount: true, totalCount: true }
           }
         }
       });
@@ -253,19 +253,35 @@ export class AdminContestController {
       contestProblems.forEach((cp: any) => pointsMap.set(cp.problemId, cp.points));
 
       const leaderboard = users.map((user: any) => {
-        const solvedSet = new Set<string>();
-        user.submissions.forEach((s: any) => solvedSet.add(s.problemId));
+        const bestScores = new Map<string, number>();
+        user.submissions.forEach((s: any) => {
+          const maxPoints = pointsMap.get(s.problemId) || 0;
+          let subScore = 0;
+          if (s.verdict === 'AC') {
+            subScore = maxPoints;
+          } else if (s.passedCount != null && s.totalCount != null && s.totalCount > 0) {
+            subScore = Math.ceil((s.passedCount / s.totalCount) * maxPoints);
+          }
+          const currentMax = bestScores.get(s.problemId) || 0;
+          if (subScore > currentMax) {
+            bestScores.set(s.problemId, subScore);
+          }
+        });
         
         let score = 0;
-        solvedSet.forEach(pid => {
-          score += (pointsMap.get(pid) || 0);
+        let solvedCount = 0;
+        bestScores.forEach((sScore, pid) => {
+          score += sScore;
+          if (sScore > 0 && sScore === (pointsMap.get(pid) || 0)) {
+            solvedCount++;
+          }
         });
 
         return {
           userId: user.id,
           name: user.name,
           email: user.email,
-          solvedCount: solvedSet.size,
+          solvedCount,
           score
         };
       }).sort((a: any, b: any) => b.score - a.score || b.solvedCount - a.solvedCount);

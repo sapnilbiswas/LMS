@@ -38,6 +38,14 @@ export class ProblemController {
         }
       }
 
+      // Caching logic
+      const { redis } = require('../config/redis');
+      const cacheKey = `problems:list:${req.user!.id}:${page}:${limit}:${q || ''}:${difficulty || ''}:${tagsStr || ''}`;
+      const cached = await redis.get(cacheKey);
+      if (cached) {
+        return res.json(JSON.parse(cached));
+      }
+
       const [problems, total] = await Promise.all([
         req.prisma.problem.findMany({
           where,
@@ -50,7 +58,10 @@ export class ProblemController {
             tags: true,
             cpuTimeLimit: true,
             memoryLimit: true,
-            // DO NOT select statementMd or editorialMd in the list view to save bandwidth
+            submissions: {
+              where: { userId: req.user!.id },
+              select: { verdict: true }
+            }
           },
           orderBy: { displayId: 'asc' },
           skip,
@@ -59,33 +70,23 @@ export class ProblemController {
         req.prisma.problem.count({ where })
       ]);
 
-      const problemIds = problems.map((p: any) => p.id);
-      const submissions = await req.prisma.submission.findMany({
-        where: {
-          problemId: { in: problemIds },
-          userId: req.user!.id
-        },
-        select: {
-          problemId: true,
-          verdict: true
+      const enrichedProblems = problems.map((p: any) => {
+        let status = null;
+        if (p.submissions && p.submissions.length > 0) {
+          const hasAC = p.submissions.some((s: any) => s.verdict === 'AC');
+          status = hasAC ? 'SOLVED' : 'ATTEMPTED';
         }
+        
+        // Remove the raw submissions array from the output to save bandwidth
+        const { submissions, ...rest } = p;
+        
+        return {
+          ...rest,
+          status
+        };
       });
 
-      const statusMap = new Map();
-      for (const sub of submissions) {
-        if (sub.verdict === 'AC') {
-          statusMap.set(sub.problemId, 'SOLVED');
-        } else if (statusMap.get(sub.problemId) !== 'SOLVED') {
-          statusMap.set(sub.problemId, 'ATTEMPTED');
-        }
-      }
-
-      const enrichedProblems = problems.map((p: any) => ({
-        ...p,
-        status: statusMap.get(p.id) || null
-      }));
-
-      res.json({
+      const responseData = {
         data: enrichedProblems,
         meta: {
           total,
@@ -93,7 +94,10 @@ export class ProblemController {
           limit,
           totalPages: Math.ceil(total / limit)
         }
-      });
+      };
+
+      await redis.setex(cacheKey, 60, JSON.stringify(responseData));
+      res.json(responseData);
 
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
@@ -103,6 +107,14 @@ export class ProblemController {
   static async getProblem(req: Request, res: Response) {
     try {
       const { slug } = req.params;
+
+      // Caching logic
+      const { redis } = require('../config/redis');
+      const cacheKey = `problem:detail:${slug}`;
+      const cached = await redis.get(cacheKey);
+      if (cached) {
+        return res.json(JSON.parse(cached));
+      }
       
       const problem = await req.prisma.problem.findFirst({
         where: {
@@ -178,7 +190,9 @@ export class ProblemController {
         )
       ).filter(Boolean);
 
-      res.json({ ...problem, testcases });
+      const responseData = { ...problem, testcases };
+      await redis.setex(cacheKey, 300, JSON.stringify(responseData)); // Cache for 5 minutes
+      res.json(responseData);
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }

@@ -115,6 +115,13 @@ export class SubmissionController {
         context
       });
 
+      // Invalidate submissions cache for this user
+      const { redis } = require('../config/redis');
+      const keys = await redis.keys(`submissions:list:${userId}:*`);
+      if (keys.length > 0) {
+        await redis.del(...keys);
+      }
+
       res.status(202).json(submission);
     } catch (err: any) {
       if (err instanceof z.ZodError) {
@@ -135,6 +142,14 @@ export class SubmissionController {
 
       const limit = parseInt(req.query.limit as string) || 1000;
 
+      // Caching logic
+      const { redis } = require('../config/redis');
+      const cacheKey = `submissions:list:${req.user!.id}:${contestId || ''}:${problemId || ''}:${limit}`;
+      const cached = await redis.get(cacheKey);
+      if (cached) {
+        return res.json(JSON.parse(cached));
+      }
+
       const submissions = await req.prisma.submission.findMany({
         where,
         orderBy: { createdAt: 'desc' },
@@ -143,6 +158,9 @@ export class SubmissionController {
           problem: { select: { title: true } }
         }
       });
+
+      // Cache for 30 seconds to balance speed and data freshness
+      await redis.setex(cacheKey, 30, JSON.stringify(submissions));
 
       res.json(submissions);
     } catch (err: any) {

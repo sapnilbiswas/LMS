@@ -185,6 +185,7 @@ model Submission {
   @@index([contestId, userId])
   @@index([problemId])
   @@index([userId, createdAt])
+  @@index([userId, problemId])
 }
 
 model LeaderboardSnapshot {

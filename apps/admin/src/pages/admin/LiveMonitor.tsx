@@ -188,7 +188,7 @@ export function LiveMonitor() {
                 <tr>
                   <th className="px-6 py-3 font-label-caps text-on-surface-variant w-16 text-center">Rank</th>
                   <th className="px-6 py-3 font-label-caps text-on-surface-variant">Participant</th>
-                  <th className="px-6 py-3 font-label-caps text-on-surface-variant text-right">Problems Solved</th>
+                  <th className="px-6 py-3 font-label-caps text-on-surface-variant text-right">Marks</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
@@ -200,7 +200,7 @@ export function LiveMonitor() {
                       <div className="text-xs text-on-surface-variant">{user.email}</div>
                     </td>
                     <td className="px-6 py-4 text-right font-code-sm font-bold text-primary">
-                      {user.solvedCount}
+                      {user.score}
                     </td>
                   </tr>
                 ))}

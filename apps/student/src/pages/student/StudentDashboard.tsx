@@ -32,7 +32,12 @@ export function StudentDashboard() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const probsRes = await api.get('/problems');
+        const [probsRes, subsRes, contestsRes] = await Promise.all([
+          api.get('/problems'),
+          api.get('/submissions'),
+          api.get('/contests')
+        ]);
+        
         const problemsArray = Array.isArray(probsRes.data) ? probsRes.data : (probsRes.data?.data || []);
         
         let e = 0, m = 0, h = 0;
@@ -48,11 +53,9 @@ export function StudentDashboard() {
         setTotalHardCount(h);
         setGrandTotalProblems(problemsArray.length);
 
-        const subsRes = await api.get('/submissions');
         const subsArray = Array.isArray(subsRes.data) ? subsRes.data : (subsRes.data?.data || []);
         setSubmissions(subsArray);
         
-        const contestsRes = await api.get('/contests');
         const contestsArray = Array.isArray(contestsRes.data) ? contestsRes.data : (contestsRes.data?.data || []);
         setContests(contestsArray);
       } catch (err) {
@@ -135,6 +138,7 @@ export function StudentDashboard() {
   const solvedPercent = grandTotalProblems > 0 ? (totalSolved / grandTotalProblems) * 100 : 0;
 
   // Active Contests
+  const joinedContestsCount = contests.filter(c => c.isRegistered).length;
   const now = new Date();
   const activeContests = contests.filter(c => new Date(c.endTime) > now);
 
@@ -256,7 +260,7 @@ export function StudentDashboard() {
                 </div>
                 <div className="mt-4 flex items-center gap-2 text-sm text-gray-300">
                   <Trophy className="text-yellow-500" size={16} />
-                  <span>Contests Joined: <strong className="text-white">{contests.length}</strong></span>
+                  <span>Contests Joined: <strong className="text-white">{joinedContestsCount}</strong></span>
                 </div>
                 <div className="mt-2 flex items-center gap-2 text-sm text-gray-300">
                   <TrendingUp className="text-green-400" size={16} />
