@@ -319,7 +319,7 @@ export function PracticeSolve() {
             </h2>
             <div className="flex items-center gap-4">
               <span className="text-xs font-semibold text-gray-400">
-                0/3949 Solved
+                {allProblems.filter(p => p.status === 'SOLVED').length}/{allProblems.length} Solved
               </span>
               <button onClick={() => setIsProblemListOpen(false)} className="text-gray-400 hover:text-white">
                 <X size={18} />
@@ -534,35 +534,42 @@ export function PracticeSolve() {
                 {recentSubmissions.length > 0 ? (
                   <div className="space-y-3">
                     {recentSubmissions.map((sub: any) => (
-                      <div key={sub.id} className="bg-[#111827] rounded-xl border border-[#2d3748] overflow-hidden">
+                      <div key={sub.id} className="bg-[#222222] rounded-xl border border-[#333] overflow-hidden shadow-sm">
                         <button 
                           onClick={() => handleToggleSubmission(sub.id)}
-                          className="w-full flex justify-between items-center p-4 hover:bg-[#1f2937] transition-colors text-left"
+                          className="w-full flex justify-between items-center p-4 hover:bg-[#2a2a2a] transition-colors text-left"
                         >
-                          <div className="flex items-center gap-3">
-                            <span className={`font-bold px-2 py-0.5 rounded text-xs ${
-                              sub.verdict === 'AC' ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'
+                          <div className="flex flex-col gap-1">
+                            <span className={`font-bold text-sm ${
+                              sub.verdict === 'AC' ? 'text-[#00b8a3]' : 'text-[#ff375f]'
                             }`}>
-                              {sub.verdict}
+                              {getVerdictLabel(sub.verdict)}
                             </span>
-                            <span className="text-gray-400 font-mono text-xs">{sub.language}</span>
+                            <span className="text-gray-400 text-xs">{new Date(sub.createdAt).toLocaleDateString()}</span>
                           </div>
-                          <div className="text-gray-500 flex items-center gap-4 text-xs">
-                            {sub.runtimeMs && <span>{sub.runtimeMs}ms</span>}
-                            <span>{new Date(sub.createdAt).toLocaleDateString()}</span>
-                            {expandedSubmission === sub.id ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                          <div className="flex items-center gap-6">
+                            <span className="bg-[#333] px-2.5 py-1 rounded-md text-gray-300 font-mono text-xs">{sub.language}</span>
+                            {sub.runtimeMs != null && (
+                              <div className="flex flex-col items-end text-xs font-mono">
+                                <span className="text-gray-400"><span className="text-gray-300 font-bold">{sub.runtimeMs}</span> ms</span>
+                                {sub.memoryKb != null && <span className="text-gray-400"><span className="text-gray-300 font-bold">{sub.memoryKb}</span> KB</span>}
+                              </div>
+                            )}
+                            <div className="text-gray-500 ml-2">
+                              {expandedSubmission === sub.id ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                            </div>
                           </div>
                         </button>
                         
                         {expandedSubmission === sub.id && (
-                          <div className="border-t border-[#2d3748] p-4 bg-[#0d1117]">
-                            <span className="text-xs text-gray-500 block mb-2 font-bold uppercase tracking-wider">Submitted Code</span>
+                          <div className="border-t border-[#333] p-4 bg-[#1a1a1a]">
+                            <span className="text-xs text-gray-500 block mb-2 font-bold uppercase tracking-wider flex items-center gap-2"><Code2 size={14} /> Submitted Code</span>
                             {loadingSubmissionCode === sub.id ? (
                               <div className="flex justify-center p-4">
                                 <Loader2 className="animate-spin text-gray-500" size={24} />
                               </div>
                             ) : (
-                              <pre className="text-gray-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap bg-[#161b22] p-4 rounded-lg border border-[#30363d]">
+                              <pre className="text-gray-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap bg-[#111111] p-4 rounded-lg border border-[#222]">
                                 {submissionCode[sub.id]}
                               </pre>
                             )}
