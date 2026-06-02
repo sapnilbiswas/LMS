@@ -277,9 +277,14 @@ export function StudentDashboard() {
 
             {/* LeetCode Solved Contribution Map */}
             <div className="bg-surface border border-outline-variant rounded-2xl p-6 shadow-sm overflow-hidden flex flex-col items-center sm:items-start">
-              <h3 className="font-bold text-lg flex items-center gap-2 mb-4 text-on-surface">
-                <Calendar className="text-tertiary" /> 365 Days Activity Map
-              </h3>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full mb-4 gap-2 pr-4">
+                <h3 className="font-bold text-lg flex items-center gap-2 text-on-surface">
+                  <Calendar className="text-tertiary" /> 365 Days Activity Map
+                </h3>
+                <span className="text-sm text-on-surface-variant font-medium">
+                  {Object.values(stats?.activityMap || {}).reduce((a: any, b: any) => a + b, 0)} submissions in the past year
+                </span>
+              </div>
               
               <div className="w-full overflow-x-auto pb-2 scrollbar-thin" ref={scrollRef}>
                 <div className="min-w-max pr-2">
@@ -325,10 +330,10 @@ export function StudentDashboard() {
                           
                           const val = getSubmissionsForDay(daysAgo);
                           let color = 'bg-surface-container-high';
-                          if (val === 1) color = 'bg-green-300 dark:bg-green-900';
-                          else if (val === 2) color = 'bg-green-400 dark:bg-green-700';
-                          else if (val >= 3 && val <= 4) color = 'bg-green-500 dark:bg-green-500';
-                          else if (val >= 5) color = 'bg-green-700 dark:bg-green-400';
+                          if (val >= 1 && val <= 2) color = 'bg-green-300 dark:bg-green-900';
+                          else if (val >= 3 && val <= 5) color = 'bg-green-400 dark:bg-green-700';
+                          else if (val >= 6 && val <= 9) color = 'bg-green-500 dark:bg-green-500';
+                          else if (val >= 10) color = 'bg-green-700 dark:bg-green-400';
                           
                           const d = new Date();
                           d.setDate(d.getDate() - daysAgo);
