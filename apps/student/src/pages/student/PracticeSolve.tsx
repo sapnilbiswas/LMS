@@ -395,9 +395,9 @@ export function PracticeSolve() {
                 
                 <div className="flex flex-wrap gap-2 items-center">
                   <span className={`inline-flex items-center px-3 py-1 rounded-full font-bold text-xs tracking-wider border ${
-                    problem.difficulty === 'EASY' ? 'bg-green-500/10 text-green-400 border-green-500/20' :
-                    problem.difficulty === 'MEDIUM' ? 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' :
-                    'bg-red-500/10 text-red-400 border-red-500/20'
+                    problem.difficulty === 'EASY' ? 'bg-[#00b8a3]/10 text-[#00b8a3] border-[#00b8a3]/20' :
+                    problem.difficulty === 'MEDIUM' ? 'bg-[#ffc01e]/10 text-[#ffc01e] border-[#ffc01e]/20' :
+                    'bg-[#ff375f]/10 text-[#ff375f] border-[#ff375f]/20'
                   }`}>
                     {problem.difficulty}
                   </span>
@@ -523,7 +523,7 @@ export function PracticeSolve() {
                         >
                           <div className="flex flex-col gap-1">
                             <span className={`font-bold text-sm ${
-                              sub.verdict === 'AC' ? 'text-[#00b8a3]' : 'text-[#ff375f]'
+                              sub.verdict === 'AC' ? 'text-emerald-600 dark:text-[#00b8a3]' : 'text-rose-600 dark:text-[#ff375f]'
                             }`}>
                               {getVerdictLabel(sub.verdict)}
                             </span>
