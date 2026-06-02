@@ -218,7 +218,7 @@ export function PracticeSolve() {
 
   if (loading) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-background text-white">
+      <div className="flex-1 flex flex-col items-center justify-center bg-background text-on-surface">
         <Loader fullScreen={false} message="Loading Problem Workspace..." />
       </div>
     );
@@ -226,10 +226,10 @@ export function PracticeSolve() {
 
   if (!problem) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-[#0a0f1d] text-white p-8">
+      <div className="flex-1 flex flex-col items-center justify-center bg-background text-on-surface p-8">
         <XCircle className="text-red-500 mb-4" size={48} />
         <h2 className="text-2xl font-bold mb-2">Problem Not Found</h2>
-        <Link to="/app/practice" className="text-primary-container hover:underline font-bold flex items-center gap-1">
+        <Link to="/app/practice" className="text-primary hover:underline font-bold flex items-center gap-1">
           <ArrowLeft size={16} /> Back to Practice Archive
         </Link>
       </div>
@@ -237,18 +237,18 @@ export function PracticeSolve() {
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#0a0f1d] text-white relative">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-background text-on-surface relative">
       {/* Workspace Header */}
-      <header className="shrink-0 p-4 border-b border-[#2d3748] bg-[#111827] flex flex-col sm:flex-row gap-4 justify-between items-center z-10 relative">
+      <header className="shrink-0 p-4 border-b border-outline-variant bg-surface flex flex-col sm:flex-row gap-4 justify-between items-center z-10 relative">
         <div className="flex items-center gap-4">
-          <Link to="/app/practice" className="p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-full transition-all">
+          <Link to="/app/practice" className="p-2 text-on-surface-variant hover:text-on-surface hover:bg-gray-800 rounded-full transition-all">
             <ArrowLeft size={20} />
           </Link>
           
           <div className="flex items-center gap-4">
             <button 
               onClick={() => setIsProblemListOpen(!isProblemListOpen)}
-              className="flex items-center gap-2 text-sm font-semibold text-gray-300 hover:text-white bg-[#1e293b] hover:bg-[#2d3748] px-3 py-1.5 rounded-lg transition-colors border border-[#334155]"
+              className="flex items-center gap-2 text-sm font-semibold text-on-surface hover:text-on-surface bg-surface-container hover:bg-surface-container px-3 py-1.5 rounded-lg transition-colors border border-outline-variant"
             >
               <List size={16} /> Problem List <ChevronDown size={14} className="ml-1" />
             </button>
@@ -257,7 +257,7 @@ export function PracticeSolve() {
 
           <div>
             <h1 className="text-xl font-bold flex items-center gap-2">
-              <Code2 className="text-primary-container" /> {problem.displayId ? `${problem.displayId}. ` : ''}{problem.title}
+              <Code2 className="text-primary" /> {problem.displayId ? `${problem.displayId}. ` : ''}{problem.title}
             </h1>
           </div>
         </div>
@@ -267,7 +267,7 @@ export function PracticeSolve() {
             value={selectedLang}
             onChange={(e) => setSelectedLang(e.target.value)}
             disabled={isRunning}
-            className="bg-[#1e293b] text-white border border-[#334155] rounded-xl px-4 py-2 text-sm font-semibold outline-none focus:border-primary-container disabled:opacity-50"
+            className="bg-surface-container text-on-surface border border-outline-variant rounded-xl px-4 py-2 text-sm font-semibold outline-none focus:border-primary-container disabled:opacity-50"
           >
             <option value="cpp">C++ (GCC 9.2.0)</option>
             <option value="python">Python (3.8.1)</option>
@@ -277,7 +277,7 @@ export function PracticeSolve() {
           <button 
             onClick={handleRun}
             disabled={isRunning || isCompiling}
-            className="px-5 py-2 bg-[#1e293b] border border-[#334155] rounded-xl font-bold flex items-center gap-2 hover:bg-[#2d3748] transition-all disabled:opacity-50"
+            className="px-5 py-2 bg-surface-container border border-outline-variant rounded-xl font-bold flex items-center gap-2 hover:bg-surface-container transition-all disabled:opacity-50"
           >
             {isCompiling ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />} Run Code
           </button>
@@ -285,7 +285,7 @@ export function PracticeSolve() {
           <button 
             onClick={handleSubmit}
             disabled={isRunning || isCompiling}
-            className="px-5 py-2 bg-primary hover:bg-primary-container text-white rounded-xl font-bold flex items-center gap-2 transition-all shadow-md shadow-primary/20 disabled:opacity-50"
+            className="px-5 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-xl font-bold flex items-center gap-2 transition-all shadow-md shadow-primary/20 disabled:opacity-50"
           >
             {isRunning ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Submit
           </button>
@@ -294,20 +294,20 @@ export function PracticeSolve() {
 
       {/* Problem List Dropdown */}
       {isProblemListOpen && (
-        <div className="absolute top-[65px] left-16 w-[450px] max-w-[90vw] bg-[#1e2432] z-50 rounded-xl shadow-2xl flex flex-col h-[70vh] border border-[#2d3748] overflow-hidden">
-          <div className="p-3 border-b border-[#2d3748] bg-[#1e2432]">
+        <div className="absolute top-[65px] left-16 w-[450px] max-w-[90vw] bg-surface z-50 rounded-xl shadow-2xl flex flex-col h-[70vh] border border-outline-variant overflow-hidden">
+          <div className="p-3 border-b border-outline-variant bg-surface">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" size={16} />
               <input 
                 type="text" 
                 placeholder="Search problems..." 
                 value={problemSearch}
                 onChange={(e) => setProblemSearch(e.target.value)}
-                className="w-full bg-[#111827] text-white border border-[#2d3748] rounded-md pl-9 pr-4 py-1.5 text-sm focus:border-primary-container outline-none placeholder:text-gray-500"
+                className="w-full bg-surface text-on-surface border border-outline-variant rounded-md pl-9 pr-4 py-1.5 text-sm focus:border-primary-container outline-none placeholder:text-on-surface-variant"
               />
             </div>
           </div>
-          <div className="flex-1 overflow-y-auto custom-scrollbar bg-[#1e2432]">
+          <div className="flex-1 overflow-y-auto custom-scrollbar bg-surface">
             {allProblems
               .filter(p => p.title.toLowerCase().includes(problemSearch.toLowerCase()) || p.displayId?.toString().includes(problemSearch))
               .map(p => {
@@ -319,7 +319,7 @@ export function PracticeSolve() {
                     key={p.id} 
                     to={`/app/practice/${p.id}`} 
                     onClick={() => setIsProblemListOpen(false)}
-                    className={`flex justify-between items-center px-4 py-3 hover:bg-[#2d3748]/50 transition-colors group`}
+                    className={`flex justify-between items-center px-4 py-3 hover:bg-surface-container/50 transition-colors group`}
                   >
                     <div className="flex items-center gap-2 flex-1 min-w-0 mr-4">
                       <div className="w-4 h-4 flex items-center justify-center shrink-0">
@@ -327,7 +327,7 @@ export function PracticeSolve() {
                           <CheckCircle2 size={14} className="text-green-500" />
                         ) : null}
                       </div>
-                      <span className={`text-sm font-semibold truncate transition-colors ${isActive ? 'text-primary-container' : 'text-gray-200 group-hover:text-white'}`}>
+                      <span className={`text-sm font-semibold truncate transition-colors ${isActive ? 'text-primary' : 'text-on-surface group-hover:text-on-surface'}`}>
                         {p.displayId ? `${p.displayId}. ` : ''}{p.title}
                       </span>
                     </div>
@@ -351,39 +351,39 @@ export function PracticeSolve() {
         
         {/* Left Side - Description / Submissions */}
         {!isFullScreen && (
-          <Panel defaultSize={50} minSize={20} className="flex flex-col bg-[#0b0f19] min-h-0">
-          <div className="flex bg-[#111827] border-b border-[#2d3748] px-2 pt-2 shrink-0">
+          <Panel defaultSize={50} minSize={20} className="flex flex-col bg-background min-h-0">
+          <div className="flex bg-surface border-b border-outline-variant px-2 pt-2 shrink-0">
             <button 
               onClick={() => setActiveLeftTab('description')}
-              className={`px-4 py-2 text-sm font-medium border-b-2 flex items-center gap-2 ${activeLeftTab === 'description' ? 'border-primary-container text-white' : 'border-transparent text-gray-400 hover:text-gray-200'}`}
+              className={`px-4 py-2 text-sm font-medium border-b-2 flex items-center gap-2 ${activeLeftTab === 'description' ? 'border-primary-container text-on-surface' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
             >
               <FileText size={16} /> Description
             </button>
             {verdict && (
               <button 
                 onClick={() => setActiveLeftTab('submission_detail')}
-                className={`px-4 py-2 text-sm font-medium border-b-2 flex items-center gap-2 ${activeLeftTab === 'submission_detail' ? 'border-primary-container text-white' : 'border-transparent text-gray-400 hover:text-gray-200'}`}
+                className={`px-4 py-2 text-sm font-medium border-b-2 flex items-center gap-2 ${activeLeftTab === 'submission_detail' ? 'border-primary-container text-on-surface' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
               >
                 <div className="flex items-center gap-1.5 font-bold">
                   <span className={verdict.verdict === 'AC' ? 'text-green-500' : 'text-red-500'}>
                     {getVerdictLabel(verdict.verdict)}
                   </span>
                   <div 
-                    className="ml-1 hover:bg-[#334155] rounded p-0.5" 
+                    className="ml-1 hover:bg-surface-container-high rounded p-0.5" 
                     onClick={(e) => {
                       e.stopPropagation();
                       setVerdict(null);
                       if (activeLeftTab === 'submission_detail') setActiveLeftTab('description');
                     }}
                   >
-                    <X size={14} className="text-gray-400 hover:text-white" />
+                    <X size={14} className="text-on-surface-variant hover:text-on-surface" />
                   </div>
                 </div>
               </button>
             )}
             <button 
               onClick={() => setActiveLeftTab('submissions')}
-              className={`px-4 py-2 text-sm font-medium border-b-2 flex items-center gap-2 ${activeLeftTab === 'submissions' ? 'border-primary-container text-white' : 'border-transparent text-gray-400 hover:text-gray-200'}`}
+              className={`px-4 py-2 text-sm font-medium border-b-2 flex items-center gap-2 ${activeLeftTab === 'submissions' ? 'border-primary-container text-on-surface' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
             >
               <Clock size={16} /> Submissions
             </button>
@@ -401,20 +401,20 @@ export function PracticeSolve() {
                   }`}>
                     {problem.difficulty}
                   </span>
-                  <span className="text-xs text-gray-500 font-mono">Time Limit: {problem.cpuTimeLimit || 2}s</span>
-                  <span className="text-xs text-gray-500 font-mono">Memory Limit: {problem.memoryLimit || 256000} KB</span>
+                  <span className="text-xs text-on-surface-variant font-mono">Time Limit: {problem.cpuTimeLimit || 2}s</span>
+                  <span className="text-xs text-on-surface-variant font-mono">Memory Limit: {problem.memoryLimit || 256000} KB</span>
                 </div>
 
-                <div className="border-b border-[#2d3748] pb-4">
+                <div className="border-b border-outline-variant pb-4">
                   <h2 className="text-2xl font-extrabold tracking-tight mb-4">{problem.displayId ? `${problem.displayId}. ` : ''}{problem.title}</h2>
-                  <div className="whitespace-pre-wrap text-gray-300 leading-relaxed text-sm mb-6">
+                  <div className="whitespace-pre-wrap text-on-surface leading-relaxed text-sm mb-6">
                     {problem.statementMd || problem.description}
                   </div>
 
                   {problem.inputFormat && (
                     <div className="mb-6">
-                      <h3 className="text-lg font-bold text-white mb-2">Input Format</h3>
-                      <div className="text-gray-300 leading-relaxed text-sm whitespace-pre-wrap">
+                      <h3 className="text-lg font-bold text-on-surface mb-2">Input Format</h3>
+                      <div className="text-on-surface leading-relaxed text-sm whitespace-pre-wrap">
                         {problem.inputFormat}
                       </div>
                     </div>
@@ -422,8 +422,8 @@ export function PracticeSolve() {
 
                   {problem.outputFormat && (
                     <div className="mb-6">
-                      <h3 className="text-lg font-bold text-white mb-2">Output Format</h3>
-                      <div className="text-gray-300 leading-relaxed text-sm whitespace-pre-wrap">
+                      <h3 className="text-lg font-bold text-on-surface mb-2">Output Format</h3>
+                      <div className="text-on-surface leading-relaxed text-sm whitespace-pre-wrap">
                         {problem.outputFormat}
                       </div>
                     </div>
@@ -431,8 +431,8 @@ export function PracticeSolve() {
 
                   {problem.constraints && (
                     <div className="mb-6">
-                      <h3 className="text-sm font-bold text-gray-400 mb-2">Constraints</h3>
-                      <div className="bg-[#1e293b] text-gray-300 p-4 rounded-xl border border-[#334155] font-mono text-sm whitespace-pre-wrap">
+                      <h3 className="text-sm font-bold text-on-surface-variant mb-2">Constraints</h3>
+                      <div className="bg-surface-container text-on-surface p-4 rounded-xl border border-outline-variant font-mono text-sm whitespace-pre-wrap">
                         {problem.constraints}
                       </div>
                     </div>
@@ -442,8 +442,8 @@ export function PracticeSolve() {
 
                   {problem.explanation && (
                     <div className="mb-6">
-                      <h3 className="text-sm font-bold text-gray-400 mb-2">Explanation</h3>
-                      <div className="bg-[#1e293b] text-gray-300 p-4 rounded-xl border border-[#334155] text-sm whitespace-pre-wrap leading-relaxed">
+                      <h3 className="text-sm font-bold text-on-surface-variant mb-2">Explanation</h3>
+                      <div className="bg-surface-container text-on-surface p-4 rounded-xl border border-outline-variant text-sm whitespace-pre-wrap leading-relaxed">
                         {problem.explanation}
                       </div>
                     </div>
@@ -452,11 +452,11 @@ export function PracticeSolve() {
 
                 {/* Topics / Tags */}
                 {problem.tags && problem.tags.length > 0 && (
-                  <div className="border-b border-[#2d3748] pb-4 space-y-3">
-                    <h3 className="text-sm font-bold text-gray-400">Topics</h3>
+                  <div className="border-b border-outline-variant pb-4 space-y-3">
+                    <h3 className="text-sm font-bold text-on-surface-variant">Topics</h3>
                     <div className="flex flex-wrap gap-2">
                       {problem.tags.map((tag: string) => (
-                        <span key={tag} className="px-3 py-1 rounded-full text-xs font-medium bg-[#1e293b] text-gray-300 border border-[#334155]">
+                        <span key={tag} className="px-3 py-1 rounded-full text-xs font-medium bg-surface-container text-on-surface border border-outline-variant">
                           {tag}
                         </span>
                       ))}
@@ -476,7 +476,7 @@ export function PracticeSolve() {
                     <h3 className="text-2xl font-extrabold text-green-400 mb-1 flex items-center gap-1.5 justify-center">
                       Accepted <Sparkles className="text-yellow-500" size={18} />
                     </h3>
-                    <p className="text-sm text-gray-400 mb-8">
+                    <p className="text-sm text-on-surface-variant mb-8">
                       Passed all {verdict.totalCount ?? ''} testcases.
                     </p>
                   </>
@@ -488,7 +488,7 @@ export function PracticeSolve() {
                     <h3 className="text-2xl font-extrabold text-red-400 mb-1">
                       {getVerdictLabel(verdict.verdict)}
                     </h3>
-                    <p className="text-sm text-gray-400 mb-8">
+                    <p className="text-sm text-on-surface-variant mb-8">
                       {verdict.passedCount != null && verdict.totalCount != null
                         ? `Passed ${verdict.passedCount} of ${verdict.totalCount} testcases.`
                         : 'Your solution did not pass all testcases.'}
@@ -496,17 +496,17 @@ export function PracticeSolve() {
                   </>
                 )}
 
-                <div className="grid grid-cols-2 gap-6 w-full max-w-sm p-5 bg-[#111827] rounded-2xl border border-[#2d3748] shadow-lg mb-6 text-sm font-mono mx-auto">
+                <div className="grid grid-cols-2 gap-6 w-full max-w-sm p-5 bg-surface rounded-2xl border border-outline-variant shadow-lg mb-6 text-sm font-mono mx-auto">
                   <div className="text-left">
-                    <span className="text-gray-400 text-xs block mb-1">RUNTIME</span>
-                    <span className="text-lg font-bold flex items-center gap-1.5 text-white">
-                      <Cpu size={16} className="text-primary-container" /> {verdict.runtimeMs ?? '—'} <span className="text-sm font-normal text-gray-500">ms</span>
+                    <span className="text-on-surface-variant text-xs block mb-1">RUNTIME</span>
+                    <span className="text-lg font-bold flex items-center gap-1.5 text-on-surface">
+                      <Cpu size={16} className="text-primary" /> {verdict.runtimeMs ?? '—'} <span className="text-sm font-normal text-on-surface-variant">ms</span>
                     </span>
                   </div>
                   <div className="text-left">
-                    <span className="text-gray-400 text-xs block mb-1">MEMORY</span>
-                    <span className="text-lg font-bold flex items-center gap-1.5 text-white">
-                      <Terminal size={16} className="text-tertiary" /> {verdict.memoryKb ?? '—'} <span className="text-sm font-normal text-gray-500">KB</span>
+                    <span className="text-on-surface-variant text-xs block mb-1">MEMORY</span>
+                    <span className="text-lg font-bold flex items-center gap-1.5 text-on-surface">
+                      <Terminal size={16} className="text-tertiary" /> {verdict.memoryKb ?? '—'} <span className="text-sm font-normal text-on-surface-variant">KB</span>
                     </span>
                   </div>
                 </div>
@@ -516,10 +516,10 @@ export function PracticeSolve() {
                 {recentSubmissions.length > 0 ? (
                   <div className="space-y-3">
                     {recentSubmissions.map((sub: any) => (
-                      <div key={sub.id} className="bg-[#222222] rounded-xl border border-[#333] overflow-hidden shadow-sm">
+                      <div key={sub.id} className="bg-surface rounded-xl border border-outline-variant overflow-hidden shadow-sm">
                         <button 
                           onClick={() => handleToggleSubmission(sub.id)}
-                          className="w-full flex justify-between items-center p-4 hover:bg-[#2a2a2a] transition-colors text-left"
+                          className="w-full flex justify-between items-center p-4 hover:bg-surface-container transition-colors text-left"
                         >
                           <div className="flex flex-col gap-1">
                             <span className={`font-bold text-sm ${
@@ -527,31 +527,31 @@ export function PracticeSolve() {
                             }`}>
                               {getVerdictLabel(sub.verdict)}
                             </span>
-                            <span className="text-gray-400 text-xs">{new Date(sub.createdAt).toLocaleDateString()}</span>
+                            <span className="text-on-surface-variant text-xs">{new Date(sub.createdAt).toLocaleDateString()}</span>
                           </div>
                           <div className="flex items-center gap-6">
-                            <span className="bg-[#333] px-2.5 py-1 rounded-md text-gray-300 font-mono text-xs">{sub.language}</span>
+                            <span className="bg-surface-container-high px-2.5 py-1 rounded-md text-on-surface font-mono text-xs">{sub.language}</span>
                             {sub.runtimeMs != null && (
                               <div className="flex flex-col items-end text-xs font-mono">
-                                <span className="text-gray-400"><span className="text-gray-300 font-bold">{sub.runtimeMs}</span> ms</span>
-                                {sub.memoryKb != null && <span className="text-gray-400"><span className="text-gray-300 font-bold">{sub.memoryKb}</span> KB</span>}
+                                <span className="text-on-surface-variant"><span className="text-on-surface font-bold">{sub.runtimeMs}</span> ms</span>
+                                {sub.memoryKb != null && <span className="text-on-surface-variant"><span className="text-on-surface font-bold">{sub.memoryKb}</span> KB</span>}
                               </div>
                             )}
-                            <div className="text-gray-500 ml-2">
+                            <div className="text-on-surface-variant ml-2">
                               {expandedSubmission === sub.id ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
                             </div>
                           </div>
                         </button>
                         
                         {expandedSubmission === sub.id && (
-                          <div className="border-t border-[#333] p-4 bg-[#1a1a1a]">
-                            <span className="text-xs text-gray-500 block mb-2 font-bold uppercase tracking-wider flex items-center gap-2"><Code2 size={14} /> Submitted Code</span>
+                          <div className="border-t border-outline-variant p-4 bg-surface">
+                            <span className="text-xs text-on-surface-variant block mb-2 font-bold uppercase tracking-wider flex items-center gap-2"><Code2 size={14} /> Submitted Code</span>
                             {loadingSubmissionCode === sub.id ? (
                               <div className="flex justify-center p-4">
-                                <Loader2 className="animate-spin text-gray-500" size={24} />
+                                <Loader2 className="animate-spin text-on-surface-variant" size={24} />
                               </div>
                             ) : (
-                              <pre className="text-gray-300 font-mono text-xs overflow-x-auto whitespace-pre-wrap bg-[#111111] p-4 rounded-lg border border-[#222]">
+                              <pre className="text-on-surface font-mono text-xs overflow-x-auto whitespace-pre-wrap bg-surface p-4 rounded-lg border border-outline-variant">
                                 {submissionCode[sub.id]}
                               </pre>
                             )}
@@ -561,7 +561,7 @@ export function PracticeSolve() {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-gray-500 text-center py-10">No submissions yet</div>
+                  <div className="text-on-surface-variant text-center py-10">No submissions yet</div>
                 )}
               </div>
             )}
@@ -570,43 +570,43 @@ export function PracticeSolve() {
         )}
 
         {!isFullScreen && (
-          <PanelResizeHandle className="w-2 bg-[#2d3748] hover:bg-primary-container transition-colors cursor-col-resize flex items-center justify-center relative z-20">
+          <PanelResizeHandle className="w-2 bg-surface-container hover:bg-primary-container transition-colors cursor-col-resize flex items-center justify-center relative z-20">
             <div className="w-0.5 h-8 bg-gray-500 rounded" />
           </PanelResizeHandle>
         )}
 
         {/* Right Side - Code Editor */}
-        <Panel defaultSize={isFullScreen ? 100 : 50} minSize={20} className="flex flex-col bg-[#0f1424] relative min-h-0 overflow-hidden">
+        <Panel defaultSize={isFullScreen ? 100 : 50} minSize={20} className="flex flex-col bg-background relative min-h-0 overflow-hidden">
           {/* Running Spinner Overlay */}
           {isRunning && (
-            <div className="absolute inset-0 bg-[#070b16]/70 z-20 flex flex-col items-center justify-center p-8 backdrop-blur-sm">
-              <div className="flex flex-col items-center gap-4 bg-[#111827] border border-[#2d3748] px-8 py-6 rounded-2xl shadow-xl">
-                <Loader2 className="animate-spin text-primary-container" size={36} />
+            <div className="absolute inset-0 bg-background/70 z-20 flex flex-col items-center justify-center p-8 backdrop-blur-sm">
+              <div className="flex flex-col items-center gap-4 bg-surface border border-outline-variant px-8 py-6 rounded-2xl shadow-xl">
+                <Loader2 className="animate-spin text-primary" size={36} />
                 <div>
                   <h4 className="font-bold text-center">Evaluating Solution</h4>
-                  <p className="text-xs text-gray-400 mt-1">Compiling and executing against testcases...</p>
+                  <p className="text-xs text-on-surface-variant mt-1">Compiling and executing against testcases...</p>
                 </div>
               </div>
             </div>
           )}
 
-          <div className="flex items-center justify-between p-3 bg-[#111827] border-b border-[#2d3748] text-xs font-semibold text-gray-400">
+          <div className="flex items-center justify-between p-3 bg-surface border-b border-outline-variant text-xs font-semibold text-on-surface-variant">
             <div className="flex items-center gap-2">
-              <span className="text-primary-container">Source Editor</span>
+              <span className="text-primary">Source Editor</span>
               <span>•</span>
               <span>UTF-8</span>
             </div>
             <div className="flex items-center gap-3">
               <button 
                 onClick={handleResetCode}
-                className="hover:text-white transition-colors flex items-center gap-1"
+                className="hover:text-on-surface transition-colors flex items-center gap-1"
                 title="Reset to default code"
               >
                 <RotateCcw size={14} />
               </button>
               <button 
                 onClick={() => setIsFullScreen(!isFullScreen)}
-                className="hover:text-white transition-colors flex items-center gap-1"
+                className="hover:text-on-surface transition-colors flex items-center gap-1"
                 title="Toggle Full Screen"
               >
                 {isFullScreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
@@ -614,7 +614,7 @@ export function PracticeSolve() {
             </div>
           </div>
 
-          <div className="flex-1 w-full bg-[#0d111d] relative flex flex-col min-h-0 overflow-hidden">
+          <div className="flex-1 w-full bg-background relative flex flex-col min-h-0 overflow-hidden">
             <PanelGroup orientation="vertical">
               <Panel defaultSize={isRunPanelOpen ? 60 : 100} minSize={10} className="flex flex-col min-h-0 relative">
                 <div ref={editorContainerRef} className="flex-1 min-h-0 relative">
@@ -641,7 +641,7 @@ export function PracticeSolve() {
                 }}
               />
               {isRunning && (
-                <div className="absolute inset-0 bg-[#070b16]/50 z-20" />
+                <div className="absolute inset-0 bg-background/50 z-20" />
               )}
                 </div>
               </Panel>
@@ -649,35 +649,35 @@ export function PracticeSolve() {
               {/* Run Panel - pinned to bottom of editor column */}
               {isRunPanelOpen && (
                 <>
-                  <PanelResizeHandle className="h-2 bg-[#1e1e1e] border-t border-[#333] hover:bg-primary-container transition-colors cursor-row-resize flex items-center justify-center relative z-20">
+                  <PanelResizeHandle className="h-2 bg-surface border-t border-outline-variant hover:bg-primary-container transition-colors cursor-row-resize flex items-center justify-center relative z-20">
                     <div className="h-0.5 w-8 bg-gray-500 rounded" />
                   </PanelResizeHandle>
-                  <Panel defaultSize={40} minSize={10} className="flex flex-col relative z-10 font-sans shadow-[0_-8px_30px_rgba(0,0,0,0.5)] bg-[#1e1e1e]">
+                  <Panel defaultSize={40} minSize={10} className="flex flex-col relative z-10 font-sans shadow-[0_-8px_30px_rgba(0,0,0,0.5)] bg-surface">
                 
                 {/* Header Tabs */}
-                <div className="flex items-center gap-1 px-4 pt-2 border-b border-[#333] bg-[#1e1e1e] text-sm">
+                <div className="flex items-center gap-1 px-4 pt-2 border-b border-outline-variant bg-surface text-sm">
                   <button 
                     onClick={() => setActiveRunTab('testcases')}
-                    className={`px-4 py-2 flex items-center gap-2 border-b-2 transition-colors ${activeRunTab === 'testcases' ? 'border-primary-container text-white font-medium' : 'border-transparent text-gray-400 hover:text-gray-200'}`}
+                    className={`px-4 py-2 flex items-center gap-2 border-b-2 transition-colors ${activeRunTab === 'testcases' ? 'border-primary-container text-on-surface font-medium' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
                   >
                     <CheckCircle2 size={16} /> Testcase
                   </button>
                   <button 
                     onClick={() => setActiveRunTab('result')}
-                    className={`px-4 py-2 flex items-center gap-2 border-b-2 transition-colors ${activeRunTab === 'result' ? 'border-primary-container text-white font-medium' : 'border-transparent text-gray-400 hover:text-gray-200'}`}
+                    className={`px-4 py-2 flex items-center gap-2 border-b-2 transition-colors ${activeRunTab === 'result' ? 'border-primary-container text-on-surface font-medium' : 'border-transparent text-on-surface-variant hover:text-on-surface'}`}
                   >
                     <Terminal size={16} /> Test Result
                   </button>
                   <div className="flex-1" />
-                  <button onClick={() => setIsRunPanelOpen(false)} className="text-gray-400 hover:text-white pb-2">
+                  <button onClick={() => setIsRunPanelOpen(false)} className="text-on-surface-variant hover:text-on-surface pb-2">
                     <XCircle size={18} />
                   </button>
                 </div>
 
                 {/* Content Area */}
-                <div className="flex-1 overflow-y-auto p-4 scrollbar-thin bg-[#1e1e1e]">
+                <div className="flex-1 overflow-y-auto p-4 scrollbar-thin bg-surface">
                   {isCompiling ? (
-                    <div className="h-full flex flex-col items-center justify-center text-gray-400">
+                    <div className="h-full flex flex-col items-center justify-center text-on-surface-variant">
                       <Loader2 className="animate-spin mb-2" size={24} />
                       <span className="text-sm">Judging on testcases...</span>
                     </div>
@@ -690,7 +690,7 @@ export function PracticeSolve() {
                             key={idx}
                             onClick={() => setActiveTestCaseIndex(idx)}
                             className={`px-4 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors ${
-                              activeTestCaseIndex === idx ? 'bg-[#333] text-white' : 'bg-[#1e1e1e] text-gray-400 hover:bg-[#2a2a2a]'
+                              activeTestCaseIndex === idx ? 'bg-surface-container-high text-on-surface' : 'bg-surface text-on-surface-variant hover:bg-surface-container'
                             }`}
                           >
                             Case {idx + 1}
@@ -702,20 +702,20 @@ export function PracticeSolve() {
                       {problem?.testcases && problem.testcases[activeTestCaseIndex] ? (
                         <div className="space-y-4">
                           <div>
-                            <span className="text-xs text-gray-500 mb-1 block">Input</span>
-                            <pre className="bg-[#2a2a2a] p-3 rounded-lg text-gray-200 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                            <span className="text-xs text-on-surface-variant mb-1 block">Input</span>
+                            <pre className="bg-surface-container p-3 rounded-lg text-on-surface text-sm font-mono overflow-x-auto whitespace-pre-wrap">
                               {problem.testcases[activeTestCaseIndex].input}
                             </pre>
                           </div>
                           <div>
-                            <span className="text-xs text-gray-500 mb-1 block">Expected Output</span>
-                            <pre className="bg-[#2a2a2a] p-3 rounded-lg text-gray-400 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                            <span className="text-xs text-on-surface-variant mb-1 block">Expected Output</span>
+                            <pre className="bg-surface-container p-3 rounded-lg text-on-surface-variant text-sm font-mono overflow-x-auto whitespace-pre-wrap">
                               {problem.testcases[activeTestCaseIndex].expectedOutput}
                             </pre>
                           </div>
                         </div>
                       ) : (
-                        <div className="text-gray-500">No sample testcases available.</div>
+                        <div className="text-on-surface-variant">No sample testcases available.</div>
                       )}
                     </div>
                   ) : activeRunTab === 'result' && runResults ? (
@@ -731,10 +731,10 @@ export function PracticeSolve() {
                         <h2 className={`text-2xl font-semibold ${summary.className}`}>
                           {summary.label}
                         </h2>
-                        <span className="text-gray-400 text-sm mt-1">
+                        <span className="text-on-surface-variant text-sm mt-1">
                           {runResults.filter(isCasePassed).length}/{runResults.length} testcases passed
                         </span>
-                        <span className="text-gray-400 text-sm mt-1">
+                        <span className="text-on-surface-variant text-sm mt-1">
                           Runtime: {runResults.length > 0 ? (Math.max(...runResults.map((r: any) => parseFloat(r.time || '0'))) * 1000).toFixed(0) : 0} ms
                         </span>
                       </div>
@@ -746,7 +746,7 @@ export function PracticeSolve() {
                             key={idx}
                             onClick={() => setActiveTestCaseIndex(idx)}
                             className={`px-4 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors ${
-                              activeTestCaseIndex === idx ? 'bg-[#333] text-white' : 'bg-[#1e1e1e] text-gray-400 hover:bg-[#2a2a2a]'
+                              activeTestCaseIndex === idx ? 'bg-surface-container-high text-on-surface' : 'bg-surface text-on-surface-variant hover:bg-surface-container'
                             }`}
                           >
                             {isCasePassed(res) ? (
@@ -771,22 +771,22 @@ export function PracticeSolve() {
 
                           {activeResult.compile_output && (
                             <div>
-                              <span className="text-xs text-gray-500 mb-1 block">Compiler Output</span>
-                              <pre className="bg-[#2a2a2a] p-3 rounded-lg text-red-400 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                              <span className="text-xs text-on-surface-variant mb-1 block">Compiler Output</span>
+                              <pre className="bg-surface-container p-3 rounded-lg text-red-400 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
                                 {activeResult.compile_output}
                               </pre>
                             </div>
                           )}
 
                           <div>
-                            <span className="text-xs text-gray-500 mb-1 block">Input</span>
-                            <pre className="bg-[#2a2a2a] p-3 rounded-lg text-gray-200 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                            <span className="text-xs text-on-surface-variant mb-1 block">Input</span>
+                            <pre className="bg-surface-container p-3 rounded-lg text-on-surface text-sm font-mono overflow-x-auto whitespace-pre-wrap">
                               {activeResult.input}
                             </pre>
                           </div>
                           <div>
-                            <span className="text-xs text-gray-500 mb-1 block">Output</span>
-                            <pre className={`bg-[#2a2a2a] p-3 rounded-lg text-sm font-mono overflow-x-auto whitespace-pre-wrap ${
+                            <span className="text-xs text-on-surface-variant mb-1 block">Output</span>
+                            <pre className={`bg-surface-container p-3 rounded-lg text-sm font-mono overflow-x-auto whitespace-pre-wrap ${
                               activePassed ? 'text-green-400' : 'text-red-400'
                             }`}>
                               {activeResult.stdout?.trim() || '(no output)'}
@@ -794,8 +794,8 @@ export function PracticeSolve() {
                           </div>
                           {!activeResult.isCustom && (
                             <div>
-                              <span className="text-xs text-gray-500 mb-1 block">Expected</span>
-                              <pre className="bg-[#2a2a2a] p-3 rounded-lg text-green-400 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                              <span className="text-xs text-on-surface-variant mb-1 block">Expected</span>
+                              <pre className="bg-surface-container p-3 rounded-lg text-green-400 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
                                 {activeResult.expectedOutput}
                               </pre>
                             </div>
@@ -807,7 +807,7 @@ export function PracticeSolve() {
                       })()}
                     </div>
                   ) : (
-                    <div className="h-full flex items-center justify-center text-gray-500 text-sm">
+                    <div className="h-full flex items-center justify-center text-on-surface-variant text-sm">
                       Run your code to see results here.
                     </div>
                   )}
