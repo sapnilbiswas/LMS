@@ -33,7 +33,10 @@ export function StudentContests() {
     setRegistering(contestId);
     try {
       await api.post(`/contests/${contestId}/register`);
-      fetchContests(page); // Refresh to update isRegistered
+      // Optimistic update
+      setContests(prev => prev.map(c => 
+        c.id === contestId ? { ...c, isRegistered: true } : c
+      ));
     } catch (err: any) {
       console.error(err);
       alert(err.response?.data?.error?.message || 'Failed to register');
@@ -58,13 +61,20 @@ export function StudentContests() {
           {contests.map((contest) => (
             <div key={contest.id} className="bg-surface border border-outline-variant rounded-xl p-6 flex flex-col hover:border-primary transition-colors">
               <div className="flex justify-between items-start mb-4">
-                <span className={`inline-flex items-center px-2 py-1 rounded font-label-caps text-[10px] ${
-                  contest.status === 'ACTIVE' ? 'bg-[green]/10 text-[green]' :
-                  contest.status === 'UPCOMING' ? 'bg-primary-container/30 text-primary' :
-                  'bg-surface-variant text-on-surface-variant'
-                }`}>
-                  {contest.status}
-                </span>
+                <div className="flex gap-2">
+                  <span className={`inline-flex items-center px-2 py-1 rounded font-label-caps text-[10px] ${
+                    contest.status === 'ACTIVE' ? 'bg-[green]/10 text-[green]' :
+                    contest.status === 'UPCOMING' ? 'bg-primary-container/30 text-primary' :
+                    'bg-surface-variant text-on-surface-variant'
+                  }`}>
+                    {contest.status}
+                  </span>
+                  <span className={`inline-flex items-center px-2 py-1 rounded font-label-caps text-[10px] ${
+                    contest.type === 'ASSIGNMENT' ? 'bg-purple-500/20 text-purple-400' : 'bg-orange-500/20 text-orange-400'
+                  }`}>
+                    {contest.type}
+                  </span>
+                </div>
               </div>
               
               <h3 className="font-headline-sm font-bold text-on-surface mb-2">{contest.title}</h3>
@@ -76,23 +86,38 @@ export function StudentContests() {
               <div className="mt-auto pt-4 border-t border-outline-variant/50 flex gap-3">
                 {contest.status === 'ACTIVE' ? (
                   contest.isRegistered ? (
-                    <>
-                      <Link 
-                        to={`/app/contests/${contest.id}/arena`}
-                        className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors flex items-center justify-center gap-2"
-                      >
-                        <Play size={16} /> {contest.type === 'ASSIGNMENT' ? 'Solve Assignment' : 'Enter Arena'}
-                      </Link>
-                      {contest.type === 'ASSIGNMENT' && (
+                    contest.isSubmitted || contest.isTerminated ? (
+                      <>
+                        <div className="flex-1 flex items-center justify-center py-2 bg-[green]/20 border border-[green]/50 text-[green] rounded-lg font-body-sm font-bold opacity-80 cursor-default">
+                          Submitted
+                        </div>
                         <Link 
                           to={`/app/contests/${contest.id}/leaderboard`}
                           className="px-4 text-center py-2 bg-surface-variant text-on-surface hover:bg-surface-container-high rounded-lg font-body-sm font-semibold transition-colors flex items-center justify-center"
-                          title="View Leaderboard"
+                          title="View Results"
                         >
                           <Trophy size={16} />
                         </Link>
-                      )}
-                    </>
+                      </>
+                    ) : (
+                      <>
+                        <Link 
+                          to={`/app/contests/${contest.id}/arena`}
+                          className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors flex items-center justify-center gap-2"
+                        >
+                          <Play size={16} /> {contest.type === 'ASSIGNMENT' ? 'Solve Assignment' : 'Enter Arena'}
+                        </Link>
+                        {contest.type === 'ASSIGNMENT' && (
+                          <Link 
+                            to={`/app/contests/${contest.id}/leaderboard`}
+                            className="px-4 text-center py-2 bg-surface-variant text-on-surface hover:bg-surface-container-high rounded-lg font-body-sm font-semibold transition-colors flex items-center justify-center"
+                            title="View Leaderboard"
+                          >
+                            <Trophy size={16} />
+                          </Link>
+                        )}
+                      </>
+                    )
                   ) : (
                     <button 
                       onClick={() => handleRegister(contest.id)}

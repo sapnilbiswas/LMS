@@ -87,18 +87,24 @@ export class ContestController {
           userId: req.user!.id,
           contestId: { in: contestIds }
         },
-        select: { contestId: true }
+        select: { contestId: true, isSubmitted: true, isTerminated: true }
       });
-      const registeredContestIds = new Set(userRegistrations.map(r => r.contestId));
+      const registrationMap = new Map();
+      userRegistrations.forEach(r => registrationMap.set(r.contestId, r));
 
       const formatted = contestsData.map((c: any) => {
         let status = 'UPCOMING';
         if (new Date(c.startTime) <= now && new Date(c.endTime) > now) status = 'ACTIVE';
         else if (new Date(c.endTime) <= now) status = 'ENDED';
+        
+        const reg = registrationMap.get(c.id);
+        
         return { 
           ...c, 
           status,
-          isRegistered: registeredContestIds.has(c.id)
+          isRegistered: !!reg,
+          isSubmitted: reg?.isSubmitted || false,
+          isTerminated: reg?.isTerminated || false
         };
       });
 
@@ -188,7 +194,7 @@ export class ContestController {
         return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Your contest session has been terminated due to proctoring violations.' } });
       }
       
-      if (registration && registration.isSubmitted && req.user!.role !== 'ADMIN' && req.user!.role !== 'SUPER_ADMIN') {
+      if (req.query.arena === 'true' && registration && registration.isSubmitted && req.user!.role !== 'ADMIN' && req.user!.role !== 'SUPER_ADMIN') {
         return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'You have already submitted this contest.' } });
       }
 

@@ -33,8 +33,8 @@ export function StudentDashboard() {
     async function fetchData() {
       try {
         const [probsRes, subsRes, contestsRes] = await Promise.all([
-          api.get('/problems'),
-          api.get('/submissions'),
+          api.get('/problems?limit=5000'),
+          api.get('/submissions?limit=5000'),
           api.get('/contests')
         ]);
         
@@ -351,12 +351,21 @@ export function StudentDashboard() {
                           {isLive ? 'LIVE NOW' : 'UPCOMING'}
                         </span>
                       </div>
-                      <Link 
-                        to={`/app/contests/${contest.id}/arena`}
-                        className="flex items-center gap-2 text-xs bg-primary hover:bg-primary-container text-white font-bold px-4 py-2 rounded-xl transition-all shadow-md"
-                      >
-                        Enter <ArrowRight size={14} />
-                      </Link>
+                      {contest.isSubmitted || contest.isTerminated ? (
+                        <Link 
+                          to={`/app/contests/${contest.id}/leaderboard`}
+                          className="flex items-center gap-2 text-xs bg-surface-variant hover:bg-surface-container-high text-on-surface font-bold px-4 py-2 rounded-xl transition-all shadow-md"
+                        >
+                          Results <Trophy size={14} />
+                        </Link>
+                      ) : (
+                        <Link 
+                          to={`/app/contests/${contest.id}/arena`}
+                          className="flex items-center gap-2 text-xs bg-primary hover:bg-primary-container text-white font-bold px-4 py-2 rounded-xl transition-all shadow-md"
+                        >
+                          Enter <ArrowRight size={14} />
+                        </Link>
+                      )}
                     </div>
                   );
                 })}

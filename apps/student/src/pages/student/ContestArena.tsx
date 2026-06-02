@@ -254,13 +254,15 @@ export function ContestArena() {
   useEffect(() => {
     if (contest && contest.contestProblems.length > 0) {
       fetchSubmissions(contest.contestProblems[selectedProblemIndex].problem.id);
+      setRunResults(null);
+      setVerdict(null);
     }
   }, [selectedProblemIndex, contest]);
 
   const fetchContest = async () => {
     setLoading(true);
     try {
-      const { data } = await api.get(`/contests/${id}`);
+      const { data } = await api.get(`/contests/${id}?arena=true`);
       setContest(data);
       if (data.registration?.isTerminated) {
         setIsTerminated(true);
@@ -518,9 +520,6 @@ export function ContestArena() {
 
       <header className="shrink-0 p-4 border-b border-outline-variant bg-[#111827] flex justify-between items-center text-white">
         <div className="flex items-center gap-4">
-          <Link to="/app/contests" className="p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-full transition-colors">
-            <ArrowLeft size={20} />
-          </Link>
           <h1 className="font-headline-sm font-bold text-white">{contest.title}</h1>
         </div>
         <div className="flex items-center gap-6">
@@ -537,7 +536,7 @@ export function ContestArena() {
           )}
           {contest.type !== 'ASSIGNMENT' && contest.isProctored && (
             <div className="flex items-center gap-2 text-red-500 font-bold text-sm bg-red-500/10 px-3 py-1.5 rounded-lg border border-red-500/20" title="Proctor Violations">
-              Penalties: {contest.registration?.proctorViolations || 0}/3
+              Penalties: {contest.registration?.proctorViolations || 0}
             </div>
           )}
           <div className="flex items-center gap-3">

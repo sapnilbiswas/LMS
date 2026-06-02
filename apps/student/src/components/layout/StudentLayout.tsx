@@ -1,4 +1,4 @@
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { 
   LogOut, 
@@ -13,6 +13,8 @@ import {
 export function StudentLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isArena = location.pathname.includes('/arena');
 
   const handleLogout = async () => {
     await logout();
@@ -22,7 +24,8 @@ export function StudentLayout() {
   return (
     <div className="min-h-screen flex bg-[#0a0f1d] text-white overflow-hidden">
       {/* Sleek Dark Left Sidebar */}
-      <aside className="w-68 shrink-0 bg-[#0f172a] border-r border-[#1e293b] flex flex-col justify-between h-screen sticky top-0 z-50">
+      {!isArena && (
+        <aside className="w-68 shrink-0 bg-[#0f172a] border-r border-[#1e293b] flex flex-col justify-between h-screen sticky top-0 z-50">
         
         {/* Branding & Logo */}
         <div className="p-6 border-b border-[#1e293b] flex items-center gap-3">
@@ -146,6 +149,7 @@ export function StudentLayout() {
           </button>
         </div>
       </aside>
+      )}
 
       {/* Main Content Area */}
       <main className="flex-1 h-screen overflow-hidden flex flex-col min-h-0">

@@ -10,7 +10,7 @@ export class ProblemController {
       const tagsStr = req.query.tags as string;
       
       const page = Math.max(1, parseInt((req.query.page as string) || '1', 10));
-      const limit = Math.max(1, Math.min(100, parseInt((req.query.limit as string) || '20', 10)));
+      const limit = Math.max(1, Math.min(5000, parseInt((req.query.limit as string) || '20', 10)));
       const skip = (page - 1) * limit;
 
       const where: any = {

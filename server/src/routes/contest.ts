@@ -86,6 +86,18 @@ router.get('/', ContestController.listContests);
 router.get('/:id', ContestController.getContest);
 router.post('/:id/register', ContestController.register);
 
+router.get('/:id/metadata', async (req, res) => {
+  try {
+    const contest = await prisma.contest.findUnique({
+      where: { id: req.params.id },
+      select: { title: true }
+    });
+    res.json(contest || {});
+  } catch (err: any) {
+    res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+  }
+});
+
 router.get('/:id/leaderboard', async (req, res) => {
   try {
     const leaderboard = await LeaderboardService.getLeaderboard(req.params.id);

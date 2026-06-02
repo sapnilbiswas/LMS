@@ -147,6 +147,15 @@ export function PracticeArchive() {
                     </div>
                   </div>
                 </div>
+                
+                <div className="p-4 border-t border-outline-variant bg-surface-container-low flex justify-end">
+                  <button
+                    onClick={() => setIsFilterOpen(false)}
+                    className="bg-primary text-on-primary font-bold py-2 px-6 rounded-lg text-sm hover:bg-primary/90 transition-colors"
+                  >
+                    Apply Filters
+                  </button>
+                </div>
               </div>
             )}
           </div>

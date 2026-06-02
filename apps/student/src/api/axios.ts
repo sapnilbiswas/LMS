@@ -53,6 +53,9 @@ api.interceptors.response.use(
         // Also update the default instance header
         api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
         
+        // Save the new token to localStorage so subsequent navigations don't use the expired one
+        localStorage.setItem('mirai_student_token', newToken);
+        
         return api(originalRequest);
       } catch (refreshError) {
         localStorage.removeItem('mirai_student_token');

@@ -6,11 +6,24 @@ import { api } from '../../api/axios';
 export function LiveLeaderboard() {
   const { id } = useParams();
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
+  const [contestTitle, setContestTitle] = useState<string>('');
 
   useEffect(() => {
     async function loadLeaderboard() {
       try {
-        const { data } = await api.get(`/contests/${id}/leaderboard`);
+        let title = '';
+        try {
+          const contestRes = await api.get(`/contests/${id}/metadata`);
+          if (contestRes.data && contestRes.data.title) {
+            title = contestRes.data.title;
+            setContestTitle(title);
+          }
+        } catch (e) {
+          // Ignore error (user might be terminated, but can still see leaderboard)
+        }
+
+        const lbRes = await api.get(`/contests/${id}/leaderboard`);
+        const data = lbRes.data;
         // Format the backend data to match the UI requirements
         const formatted = data.map((entry: any, index: number) => {
           let displayScore = entry.score;
@@ -50,7 +63,7 @@ export function LiveLeaderboard() {
             <h1 className="font-headline-lg font-bold text-on-background mb-2 flex items-center gap-3">
               <Trophy className="text-[#ff9900]" /> Live Leaderboard
             </h1>
-            <p className="text-on-surface-variant font-body-md">Contest #{id} - Live Rankings</p>
+            <p className="text-on-surface-variant font-body-md">{contestTitle ? `Contest: ${contestTitle}` : `Contest #${id}`} - Live Rankings</p>
           </div>
         </header>
 
