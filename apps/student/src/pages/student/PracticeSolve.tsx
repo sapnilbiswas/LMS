@@ -20,7 +20,9 @@ import {
   X,
   RotateCcw,
   Maximize2,
-  Minimize2
+  Minimize2,
+  List,
+  Search
 } from 'lucide-react';
 import Editor from '@monaco-editor/react';
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels';
@@ -72,6 +74,18 @@ export function PracticeSolve() {
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [activeTestCaseIndex, setActiveTestCaseIndex] = useState(0);
   const editorContainerRef = useRef<HTMLDivElement>(null);
+
+  const [isProblemListOpen, setIsProblemListOpen] = useState(false);
+  const [allProblems, setAllProblems] = useState<any[]>([]);
+  const [problemSearch, setProblemSearch] = useState('');
+
+  useEffect(() => {
+    if (isProblemListOpen && allProblems.length === 0) {
+      api.get('/problems?limit=1000').then((res) => {
+        setAllProblems(res.data?.data || []);
+      });
+    }
+  }, [isProblemListOpen]);
 
 
   const [activeLeftTab, setActiveLeftTab] = useState<'description' | 'submissions' | 'submission_detail'>('description');
@@ -211,13 +225,19 @@ export function PracticeSolve() {
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#0a0f1d] text-white">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#0a0f1d] text-white relative">
       {/* Workspace Header */}
       <header className="shrink-0 p-4 border-b border-[#2d3748] bg-[#111827] flex flex-col sm:flex-row gap-4 justify-between items-center z-10">
         <div className="flex items-center gap-4">
           <Link to="/app/practice" className="p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-full transition-all">
             <ArrowLeft size={20} />
           </Link>
+          <button 
+            onClick={() => setIsProblemListOpen(true)}
+            className="flex items-center gap-2 text-sm font-semibold text-gray-300 hover:text-white bg-[#1e293b] hover:bg-[#2d3748] px-3 py-1.5 rounded-lg transition-colors border border-[#334155]"
+          >
+            <List size={16} /> Problem List
+          </button>
           <div>
             <h1 className="text-xl font-bold flex items-center gap-2">
               <Code2 className="text-primary-container" /> {problem.displayId ? `${problem.displayId}. ` : ''}{problem.title}
@@ -254,6 +274,55 @@ export function PracticeSolve() {
           </button>
         </div>
       </header>
+
+      {/* Problem List Drawer */}
+      {isProblemListOpen && (
+        <div className="absolute top-[73px] bottom-0 left-0 w-[400px] max-w-full bg-[#1a1a1a] z-50 border-r border-[#333] shadow-2xl flex flex-col flex-1 h-[calc(100%-73px)]">
+          <div className="flex justify-between items-center p-4 border-b border-[#333]">
+            <h2 className="font-bold text-lg text-white flex items-center gap-2">
+              <List size={18} /> Problem List
+            </h2>
+            <button onClick={() => setIsProblemListOpen(false)} className="text-gray-400 hover:text-white">
+              <X size={20} />
+            </button>
+          </div>
+          <div className="p-3 border-b border-[#333] bg-[#222]">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+              <input 
+                type="text" 
+                placeholder="Search questions" 
+                value={problemSearch}
+                onChange={(e) => setProblemSearch(e.target.value)}
+                className="w-full bg-[#111] text-white border border-[#333] rounded-md pl-9 pr-4 py-1.5 text-sm focus:border-primary-container outline-none placeholder:text-gray-500"
+              />
+            </div>
+          </div>
+          <div className="flex-1 overflow-y-auto">
+            {allProblems
+              .filter(p => p.title.toLowerCase().includes(problemSearch.toLowerCase()) || p.displayId?.toString().includes(problemSearch))
+              .map(p => (
+              <Link 
+                key={p.id} 
+                to={`/app/practice/${p.id}`} 
+                onClick={() => setIsProblemListOpen(false)}
+                className={`flex justify-between items-center px-4 py-3 border-b border-[#222] hover:bg-[#2a2a2a] transition-colors ${p.id === problem?.id ? 'bg-[#222] border-l-2 border-l-primary-container' : ''}`}
+              >
+                <span className="text-sm font-semibold text-gray-200">
+                  {p.displayId ? `${p.displayId}. ` : ''}{p.title}
+                </span>
+                <span className={`text-[12px] font-bold px-2 py-0.5 rounded ${
+                  p.difficulty === 'EASY' ? 'text-green-500' :
+                  p.difficulty === 'MEDIUM' ? 'text-yellow-500' :
+                  'text-red-500'
+                }`}>
+                  {p.difficulty === 'MEDIUM' ? 'Med.' : p.difficulty === 'EASY' ? 'Easy' : 'Hard'}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Main split view */}
       <PanelGroup orientation="horizontal" className="flex-1 overflow-hidden relative min-h-0">
