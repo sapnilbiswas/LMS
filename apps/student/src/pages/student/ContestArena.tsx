@@ -289,7 +289,7 @@ export function ContestArena() {
   const fetchSubmissions = async (problemId: string) => {
     try {
       const { data } = await api.get(`/submissions?contestId=${id}&problemId=${problemId}`);
-      setRecentSubmissions(data || []);
+      setRecentSubmissions(data.data || []);
     } catch (err) {
       console.error(err);
     }

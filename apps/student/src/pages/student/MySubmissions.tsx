@@ -11,7 +11,7 @@ export function MySubmissions() {
     async function fetchSubmissions() {
       try {
         const { data } = await api.get('/submissions?limit=30');
-        setSubmissions(data || []);
+        setSubmissions(data.data || []);
       } catch (err) {
         console.error('Failed to fetch submissions', err);
       } finally {
