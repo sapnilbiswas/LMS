@@ -25,6 +25,7 @@ import {
 import Editor from '@monaco-editor/react';
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels';
 import { pollSubmissionUntilDone, getVerdictLabel } from '../../hooks/useSubmission';
+import { Loader } from '../../components/ui/Loader';
 
 const LANGUAGE_TEMPLATES: Record<string, { id: number; template: string }> = {
   'cpp': {
@@ -191,9 +192,8 @@ export function PracticeSolve() {
 
   if (loading) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-[#0a0f1d] text-white">
-        <Loader2 className="animate-spin text-primary-container mb-4" size={40} />
-        <p className="font-semibold text-gray-400">Loading Problem Workspace...</p>
+      <div className="flex-1 flex flex-col items-center justify-center bg-background text-white">
+        <Loader fullScreen={false} message="Loading Problem Workspace..." />
       </div>
     );
   }
