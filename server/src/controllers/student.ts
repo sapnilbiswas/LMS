@@ -4,6 +4,14 @@ export class StudentController {
   static async getDashboardStats(req: Request, res: Response) {
     try {
       const userId = req.user!.id;
+      
+      const { redis } = require('../config/redis');
+      const cacheKey = `dashboard:stats:${userId}`;
+      const cached = await redis.get(cacheKey);
+      if (cached) {
+        return res.json(JSON.parse(cached));
+      }
+
       const prisma = req.prisma;
 
       // 1. Total available problems (considering PUBLIC or CONTEST_ONLY active)
@@ -98,7 +106,7 @@ export class StudentController {
         checkDate.setDate(checkDate.getDate() - 1);
       }
 
-      res.json({
+      const responseData = {
         totalSolved,
         grandTotalProblems,
         easySolved,
@@ -111,7 +119,10 @@ export class StudentController {
         contestsJoined,
         activityMap,
         currentStreak
-      });
+      };
+
+      await redis.setex(cacheKey, 60, JSON.stringify(responseData));
+      res.json(responseData);
     } catch (err: any) {
       console.error('Dashboard Stats Error:', err);
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
