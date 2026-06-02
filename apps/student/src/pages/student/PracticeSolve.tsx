@@ -235,43 +235,15 @@ export function PracticeSolve() {
             <ArrowLeft size={20} />
           </Link>
           
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4">
             <button 
               onClick={() => setIsProblemListOpen(!isProblemListOpen)}
-              className="flex items-center gap-2 text-sm font-semibold text-gray-300 hover:text-white hover:bg-gray-800 px-3 py-1.5 rounded-lg transition-colors"
+              className="flex items-center gap-2 text-sm font-semibold text-gray-300 hover:text-white bg-[#1e293b] hover:bg-[#2d3748] px-3 py-1.5 rounded-lg transition-colors border border-[#334155]"
             >
-              <List size={18} /> Problem List
+              <List size={16} /> Problem List <ChevronDown size={14} className="ml-1" />
             </button>
             
-            <div className="flex items-center gap-1 text-gray-400">
-              <button 
-                className="p-1 hover:text-white hover:bg-gray-800 rounded transition-colors"
-                title="Previous Problem"
-                onClick={() => {
-                  const currIdx = allProblems.findIndex(p => p.id === problem?.id);
-                  if (currIdx > 0) {
-                    window.location.href = `/app/practice/${allProblems[currIdx - 1].id}`;
-                  }
-                }}
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <button 
-                className="p-1 hover:text-white hover:bg-gray-800 rounded transition-colors"
-                title="Next Problem"
-                onClick={() => {
-                  const currIdx = allProblems.findIndex(p => p.id === problem?.id);
-                  if (currIdx >= 0 && currIdx < allProblems.length - 1) {
-                    window.location.href = `/app/practice/${allProblems[currIdx + 1].id}`;
-                  }
-                }}
-              >
-                <ChevronRight size={20} />
-              </button>
-            </div>
           </div>
-
-          <div className="h-6 w-[1px] bg-gray-700 mx-2 hidden sm:block" />
 
           <div>
             <h1 className="text-xl font-bold flex items-center gap-2">
@@ -312,54 +284,54 @@ export function PracticeSolve() {
 
       {/* Problem List Dropdown */}
       {isProblemListOpen && (
-        <div className="absolute top-[65px] left-16 w-[450px] max-w-[90vw] bg-[#222222] z-50 rounded-xl shadow-2xl flex flex-col h-[70vh] border border-[#444] overflow-hidden">
-          <div className="flex justify-between items-center p-3 border-b border-[#444] bg-[#222222]">
-            <h2 className="font-bold text-base text-white flex items-center gap-2">
-              Problem List
-            </h2>
-            <div className="flex items-center gap-4">
-              <span className="text-xs font-semibold text-gray-400">
-                {allProblems.filter(p => p.status === 'SOLVED').length}/{allProblems.length} Solved
-              </span>
-              <button onClick={() => setIsProblemListOpen(false)} className="text-gray-400 hover:text-white">
-                <X size={18} />
-              </button>
-            </div>
-          </div>
-          <div className="p-3 border-b border-[#333] bg-[#222]">
+        <div className="absolute top-[65px] left-16 w-[450px] max-w-[90vw] bg-[#1e2432] z-50 rounded-xl shadow-2xl flex flex-col h-[70vh] border border-[#2d3748] overflow-hidden">
+          <div className="p-3 border-b border-[#2d3748] bg-[#1e2432]">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
               <input 
                 type="text" 
-                placeholder="Search questions" 
+                placeholder="Search problems..." 
                 value={problemSearch}
                 onChange={(e) => setProblemSearch(e.target.value)}
-                className="w-full bg-[#111] text-white border border-[#333] rounded-md pl-9 pr-4 py-1.5 text-sm focus:border-primary-container outline-none placeholder:text-gray-500"
+                className="w-full bg-[#111827] text-white border border-[#2d3748] rounded-md pl-9 pr-4 py-1.5 text-sm focus:border-primary-container outline-none placeholder:text-gray-500"
               />
             </div>
           </div>
-          <div className="flex-1 overflow-y-auto custom-scrollbar bg-[#111111]">
+          <div className="flex-1 overflow-y-auto custom-scrollbar bg-[#1e2432]">
             {allProblems
               .filter(p => p.title.toLowerCase().includes(problemSearch.toLowerCase()) || p.displayId?.toString().includes(problemSearch))
-              .map(p => (
-              <Link 
-                key={p.id} 
-                to={`/app/practice/${p.id}`} 
-                onClick={() => setIsProblemListOpen(false)}
-                className={`flex justify-between items-center px-4 py-3 border-b border-[#333] hover:bg-[#2a2a2a] transition-colors group ${p.id === problem?.id ? 'bg-[#333] border-l-4 border-l-primary-container' : 'border-l-4 border-l-transparent'}`}
-              >
-                <span className="text-sm font-semibold text-gray-200 group-hover:text-white transition-colors">
-                  {p.displayId ? `${p.displayId}. ` : ''}{p.title}
-                </span>
-                <span className={`text-[12px] font-bold ${
-                  p.difficulty === 'EASY' ? 'text-[#00b8a3]' :
-                  p.difficulty === 'MEDIUM' ? 'text-[#ffc01e]' :
-                  'text-[#ff375f]'
-                }`}>
-                  {p.difficulty === 'MEDIUM' ? 'Med.' : p.difficulty === 'EASY' ? 'Easy' : 'Hard'}
-                </span>
-              </Link>
-            ))}
+              .map(p => {
+                const isActive = p.id === problem?.id;
+                const isSolved = p.status === 'SOLVED';
+                
+                return (
+                  <Link 
+                    key={p.id} 
+                    to={`/app/practice/${p.id}`} 
+                    onClick={() => setIsProblemListOpen(false)}
+                    className={`flex justify-between items-center px-4 py-3 hover:bg-[#2d3748]/50 transition-colors group`}
+                  >
+                    <div className="flex items-center gap-2 flex-1 min-w-0 mr-4">
+                      <div className="w-4 h-4 flex items-center justify-center shrink-0">
+                        {isSolved ? (
+                          <CheckCircle2 size={14} className="text-green-500" />
+                        ) : null}
+                      </div>
+                      <span className={`text-sm font-semibold truncate transition-colors ${isActive ? 'text-primary-container' : 'text-gray-200 group-hover:text-white'}`}>
+                        {p.displayId ? `${p.displayId}. ` : ''}{p.title}
+                      </span>
+                    </div>
+                    
+                    <span className={`text-[12px] font-bold shrink-0 ${
+                      p.difficulty === 'EASY' ? 'text-[#00b8a3]' :
+                      p.difficulty === 'MEDIUM' ? 'text-[#ffc01e]' :
+                      'text-[#ff375f]'
+                    }`}>
+                      {p.difficulty === 'MEDIUM' ? 'Med.' : p.difficulty === 'EASY' ? 'Easy' : 'Hard'}
+                    </span>
+                  </Link>
+                );
+              })}
           </div>
         </div>
       )}
