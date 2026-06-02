@@ -21,7 +21,10 @@ import {
   List,
   Search,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  X,
+  RotateCcw,
+  Maximize2
 } from 'lucide-react';
 import Editor from '@monaco-editor/react';
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels';
