@@ -361,6 +361,46 @@ export function StudentDashboard() {
                 <span>More</span>
               </div>
             </div>
+
+            {/* Recent AC List (LeetCode Style) */}
+            <div className="bg-surface border border-outline-variant rounded-2xl p-6 shadow-sm">
+              <h3 className="font-bold text-lg mb-4 text-on-surface">Recent AC</h3>
+              {stats?.recentACs && stats.recentACs.length > 0 ? (
+                <div className="flex flex-col">
+                  {stats.recentACs.map((sub: any, idx: number) => {
+                    const diff = Date.now() - new Date(sub.createdAt).getTime();
+                    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor(diff / (1000 * 60 * 60));
+                    const minutes = Math.floor(diff / (1000 * 60));
+                    
+                    let timeAgoStr = 'Just now';
+                    if (days > 0) timeAgoStr = `${days} day${days > 1 ? 's' : ''} ago`;
+                    else if (hours > 0) timeAgoStr = `${hours} hour${hours > 1 ? 's' : ''} ago`;
+                    else if (minutes > 0) timeAgoStr = `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+
+                    return (
+                      <Link
+                        key={sub.id}
+                        to={`/app/practice/${sub.problem.id}`}
+                        className={`flex items-center justify-between py-3 px-2 hover:bg-surface-container-low transition-colors ${idx !== stats.recentACs.length - 1 ? 'border-b border-outline-variant/50' : ''}`}
+                      >
+                        <span className="font-semibold text-sm text-on-surface hover:text-primary transition-colors">
+                          {sub.problem.title}
+                        </span>
+                        <span className="text-xs text-on-surface-variant">
+                          {timeAgoStr}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-6 text-sm text-on-surface-variant">
+                  No recent successful submissions.
+                </div>
+              )}
+            </div>
+
           </div>
         </div>
 

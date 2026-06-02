@@ -104,6 +104,20 @@ export class StudentController {
         checkDate.setDate(checkDate.getDate() - 1);
       }
 
+      // 7. Recent ACs (for LeetCode-like problem list)
+      const recentACs = await prisma.submission.findMany({
+        where: { userId, verdict: 'AC' },
+        orderBy: { createdAt: 'desc' },
+        take: 15,
+        select: {
+          id: true,
+          createdAt: true,
+          problem: {
+            select: { id: true, title: true }
+          }
+        }
+      });
+
       const responseData = {
         totalSolved,
         grandTotalProblems,
@@ -116,7 +130,8 @@ export class StudentController {
         totalSubmissions,
         contestsJoined,
         activityMap,
-        currentStreak
+        currentStreak,
+        recentACs
       };
 
       await redis.setex(cacheKey, 60, JSON.stringify(responseData));
