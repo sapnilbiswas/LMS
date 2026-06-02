@@ -122,10 +122,16 @@ export function PracticeSolve() {
   }, [id]);
 
   useEffect(() => {
-    if (problem) {
-      setCode(LANGUAGE_TEMPLATES[selectedLang].template);
+    if (problem && id) {
+      const storageKey = `code_${id}_${selectedLang}`;
+      const savedCode = localStorage.getItem(storageKey);
+      if (savedCode) {
+        setCode(savedCode);
+      } else {
+        setCode(LANGUAGE_TEMPLATES[selectedLang]?.template || '');
+      }
     }
-  }, [selectedLang, problem]);
+  }, [selectedLang, problem, id]);
 
   const fetchProblem = async () => {
     setLoading(true);
@@ -150,7 +156,11 @@ export function PracticeSolve() {
 
   const handleResetCode = () => {
     if (window.confirm('Are you sure you want to reset your code? This will erase your current work.')) {
-      setCode(LANGUAGE_TEMPLATES[selectedLang]?.template || '');
+      const defaultCode = LANGUAGE_TEMPLATES[selectedLang]?.template || '';
+      setCode(defaultCode);
+      if (problem && id) {
+        localStorage.removeItem(`code_${id}_${selectedLang}`);
+      }
     }
   };
 
@@ -613,7 +623,13 @@ export function PracticeSolve() {
                 theme="vs-dark"
                 language={selectedLang === 'cpp' ? 'cpp' : selectedLang}
                 value={code}
-                onChange={(val) => setCode(val || '')}
+                onChange={(val) => {
+                  const newCode = val || '';
+                  setCode(newCode);
+                  if (problem && id) {
+                    localStorage.setItem(`code_${id}_${selectedLang}`, newCode);
+                  }
+                }}
                 options={{
                   minimap: { enabled: false },
                   fontSize: 14,
