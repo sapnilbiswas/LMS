@@ -79,7 +79,7 @@ export function StudentDashboard() {
   const now = new Date();
   const activeContests = contests.filter(c => new Date(c.endTime) > now);
 
-  if (!stats && loading) {
+  if (loading) {
     // Premium Skeleton Loading Shell
     return (
       <div className="flex-1 flex flex-col h-full overflow-y-auto bg-background w-full">
@@ -111,6 +111,17 @@ export function StudentDashboard() {
             <div className="lg:col-span-2 h-[300px] bg-surface-container-low rounded-2xl border border-outline-variant animate-pulse"></div>
             <div className="h-[300px] bg-surface-container-low rounded-2xl border border-outline-variant animate-pulse"></div>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!stats) {
+    return (
+      <div className="flex-1 flex items-center justify-center bg-background w-full h-full p-8">
+        <div className="bg-error/10 border border-error p-8 rounded-2xl text-center max-w-md">
+          <h2 className="text-xl font-bold text-error mb-2">Could not load dashboard</h2>
+          <p className="text-on-surface-variant text-sm">There was a problem communicating with the server. Please check your connection and try again.</p>
         </div>
       </div>
     );

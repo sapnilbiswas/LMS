@@ -13,8 +13,5 @@ export default defineConfig({
     alias: {
       "@mirai/shared": "/Users/harsh/project/LMS_Mirai/packages/shared/src"
     }
-  },
-  server: {
-    allowedHosts: true
   }
 })
