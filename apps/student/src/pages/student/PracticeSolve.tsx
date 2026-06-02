@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../../api/axios';
+import ReactMarkdown from 'react-markdown';
 import { 
   ArrowLeft, 
   Play, 
@@ -407,8 +408,8 @@ export function PracticeSolve() {
 
                 <div className="border-b border-outline-variant pb-4">
                   <h2 className="text-2xl font-extrabold tracking-tight mb-4">{problem.displayId ? `${problem.displayId}. ` : ''}{problem.title}</h2>
-                  <div className="whitespace-pre-wrap text-on-surface leading-relaxed text-sm mb-6">
-                    {problem.statementMd || problem.description}
+                  <div className="prose prose-slate dark:prose-invert max-w-none prose-headings:text-on-surface prose-p:text-on-surface-variant prose-a:text-primary prose-strong:text-on-surface prose-code:text-primary prose-pre:bg-surface-container prose-pre:text-on-surface mb-6">
+                    <ReactMarkdown>{problem.statementMd || problem.description || ''}</ReactMarkdown>
                   </div>
 
                   {problem.inputFormat && (
