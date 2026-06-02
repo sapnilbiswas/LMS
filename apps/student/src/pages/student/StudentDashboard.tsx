@@ -325,10 +325,10 @@ export function StudentDashboard() {
                           
                           const val = getSubmissionsForDay(daysAgo);
                           let color = 'bg-surface-container-high';
-                          if (val >= 1 && val <= 2) color = 'bg-green-300 dark:bg-green-900';
-                          else if (val >= 3 && val <= 4) color = 'bg-green-400 dark:bg-green-700';
-                          else if (val >= 5 && val <= 6) color = 'bg-green-500 dark:bg-green-500';
-                          else if (val >= 7) color = 'bg-green-700 dark:bg-green-400';
+                          if (val === 1) color = 'bg-green-300 dark:bg-green-900';
+                          else if (val === 2) color = 'bg-green-400 dark:bg-green-700';
+                          else if (val >= 3 && val <= 4) color = 'bg-green-500 dark:bg-green-500';
+                          else if (val >= 5) color = 'bg-green-700 dark:bg-green-400';
                           
                           const d = new Date();
                           d.setDate(d.getDate() - daysAgo);
