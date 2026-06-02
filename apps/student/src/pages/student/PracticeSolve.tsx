@@ -23,6 +23,7 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
+  Tag,
   X,
   RotateCcw,
   Maximize2
@@ -70,6 +71,9 @@ export function PracticeSolve() {
   const [recentSubmissions, setRecentSubmissions] = useState<any[]>([]);
 
   const [isCompiling, setIsCompiling] = useState(false);
+  
+  const hasMarkdownSections = problem?.description?.includes('## ') || problem?.statementMd?.includes('## ');
+
   const [runResults, setRunResults] = useState<any[] | null>(null);
   const [isRunPanelOpen, setIsRunPanelOpen] = useState(true);
   
@@ -394,46 +398,54 @@ export function PracticeSolve() {
             {activeLeftTab === 'description' ? (
               <div className="max-w-none flex flex-col gap-6">
                 
-                <div className="flex flex-wrap gap-2 items-center">
-                  <span className={`inline-flex items-center px-3 py-1 rounded-full font-bold text-xs tracking-wider border ${
-                    problem.difficulty === 'EASY' ? 'bg-[#00b8a3]/10 text-[#00b8a3] border-[#00b8a3]/20' :
-                    problem.difficulty === 'MEDIUM' ? 'bg-[#ffc01e]/10 text-[#ffc01e] border-[#ffc01e]/20' :
-                    'bg-[#ff375f]/10 text-[#ff375f] border-[#ff375f]/20'
+                <div className="flex flex-wrap gap-3 items-center">
+                  <span className={`inline-flex items-center px-2.5 py-1 rounded-md font-bold text-[11px] uppercase tracking-wider border shadow-sm ${
+                    problem.difficulty === 'EASY' ? 'bg-[#00b8a3]/10 text-[#00b8a3] border-[#00b8a3]/30 dark:bg-[#00b8a3]/20 dark:border-[#00b8a3]/40' :
+                    problem.difficulty === 'MEDIUM' ? 'bg-[#ffc01e]/10 text-[#ffc01e] border-[#ffc01e]/30 dark:bg-[#ffc01e]/20 dark:border-[#ffc01e]/40' :
+                    'bg-[#ff375f]/10 text-[#ff375f] border-[#ff375f]/30 dark:bg-[#ff375f]/20 dark:border-[#ff375f]/40'
                   }`}>
                     {problem.difficulty}
                   </span>
-                  <span className="text-xs text-on-surface-variant font-mono">Time Limit: {problem.cpuTimeLimit || 2}s</span>
-                  <span className="text-xs text-on-surface-variant font-mono">Memory Limit: {problem.memoryLimit || 256000} KB</span>
+                  
+                  <div className="flex items-center gap-3 text-xs text-on-surface-variant font-medium bg-surface-container-low px-3 py-1.5 rounded-md">
+                    <span className="flex items-center gap-1.5"><Clock size={13} className="text-primary" /> {problem.cpuTimeLimit || 2}s</span>
+                    <div className="w-[1px] h-3 bg-outline-variant" />
+                    <span className="flex items-center gap-1.5"><Terminal size={13} className="text-primary" /> {problem.memoryLimit || 256000} KB</span>
+                  </div>
                 </div>
 
-                <div className="border-b border-outline-variant pb-4">
-                  <h2 className="text-2xl font-extrabold tracking-tight mb-4">{problem.displayId ? `${problem.displayId}. ` : ''}{problem.title}</h2>
-                  <div className="prose prose-slate dark:prose-invert max-w-none prose-headings:text-on-surface prose-p:text-on-surface-variant prose-a:text-primary prose-strong:text-on-surface prose-code:text-primary prose-pre:bg-surface-container prose-pre:text-on-surface mb-6">
+                <div>
+                  <h2 className="text-[22px] font-bold tracking-tight mb-5 text-on-surface">
+                    {problem.displayId ? `${problem.displayId}. ` : ''}{problem.title}
+                  </h2>
+                  <div className="prose prose-sm dark:prose-invert max-w-none prose-headings:text-on-surface/90 prose-headings:font-semibold prose-p:text-on-surface/80 prose-p:leading-relaxed prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-strong:text-on-surface prose-strong:font-semibold prose-code:text-on-surface prose-code:bg-surface-container prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:text-[13px] prose-code:font-mono prose-code:before:content-none prose-code:after:content-none prose-pre:bg-surface-container-low prose-pre:text-on-surface mb-2 [&>h1]:hidden [&>*:first-child]:mt-0 [&>h2]:mt-8 [&>h2]:mb-3 [&>h2]:text-[17px] [&>h3]:mt-6 [&>h3]:mb-2 [&>h3]:text-[15px] [&>ul]:mt-2 [&>ul]:mb-4 [&>ul>li]:my-0.5 [&>p]:mb-4">
                     <ReactMarkdown>{problem.statementMd || problem.description || ''}</ReactMarkdown>
                   </div>
 
-                  {problem.inputFormat && (
-                    <div className="mb-6">
-                      <h3 className="text-lg font-bold text-on-surface mb-2">Input Format</h3>
-                      <div className="text-on-surface leading-relaxed text-sm whitespace-pre-wrap">
+                  {!hasMarkdownSections && (
+                    <>
+                      {problem.inputFormat && (
+                        <div className="mb-4">
+                      <h3 className="font-bold text-on-surface mb-1">Input Format</h3>
+                      <div className="text-on-surface leading-relaxed text-sm whitespace-pre-wrap bg-surface-container/50 p-3 rounded-lg">
                         {problem.inputFormat}
                       </div>
                     </div>
                   )}
 
                   {problem.outputFormat && (
-                    <div className="mb-6">
-                      <h3 className="text-lg font-bold text-on-surface mb-2">Output Format</h3>
-                      <div className="text-on-surface leading-relaxed text-sm whitespace-pre-wrap">
+                    <div className="mb-4">
+                      <h3 className="font-bold text-on-surface mb-1">Output Format</h3>
+                      <div className="text-on-surface leading-relaxed text-sm whitespace-pre-wrap bg-surface-container/50 p-3 rounded-lg">
                         {problem.outputFormat}
                       </div>
                     </div>
                   )}
 
                   {problem.constraints && (
-                    <div className="mb-6">
-                      <h3 className="text-sm font-bold text-on-surface-variant mb-2">Constraints</h3>
-                      <div className="bg-surface-container text-on-surface p-4 rounded-xl border border-outline-variant font-mono text-sm whitespace-pre-wrap">
+                    <div className="mb-4">
+                      <h3 className="font-bold text-on-surface-variant mb-1">Constraints</h3>
+                      <div className="bg-surface-container/50 text-on-surface p-3 rounded-lg border border-outline-variant font-mono text-sm whitespace-pre-wrap">
                         {problem.constraints}
                       </div>
                     </div>
@@ -442,22 +454,25 @@ export function PracticeSolve() {
 
 
                   {problem.explanation && (
-                    <div className="mb-6">
-                      <h3 className="text-sm font-bold text-on-surface-variant mb-2">Explanation</h3>
-                      <div className="bg-surface-container text-on-surface p-4 rounded-xl border border-outline-variant text-sm whitespace-pre-wrap leading-relaxed">
+                    <div className="mb-4">
+                      <h3 className="font-bold text-on-surface-variant mb-1">Explanation</h3>
+                      <div className="bg-surface-container/50 text-on-surface p-3 rounded-lg border border-outline-variant text-sm whitespace-pre-wrap leading-relaxed">
                         {problem.explanation}
                       </div>
                     </div>
                   )}
+                  </>
+                 )}
                 </div>
 
-                {/* Topics / Tags */}
                 {problem.tags && problem.tags.length > 0 && (
-                  <div className="border-b border-outline-variant pb-4 space-y-3">
-                    <h3 className="text-sm font-bold text-on-surface-variant">Topics</h3>
+                  <div className="space-y-3">
+                    <h3 className="text-[13px] font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-2">
+                      <Tag size={14} /> Topics
+                    </h3>
                     <div className="flex flex-wrap gap-2">
                       {problem.tags.map((tag: string) => (
-                        <span key={tag} className="px-3 py-1 rounded-full text-xs font-medium bg-surface-container text-on-surface border border-outline-variant">
+                        <span key={tag} className="px-3 py-1 rounded-md text-[13px] font-medium bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-default border border-transparent hover:border-outline-variant">
                           {tag}
                         </span>
                       ))}
