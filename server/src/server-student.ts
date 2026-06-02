@@ -9,7 +9,9 @@ import Redis from 'ioredis';
 const PORT = process.env.PORT || 4000;
 const server = http.createServer(app);
 
-const pubClient = new Redis(process.env.REDIS_URL || 'redis://localhost:6379');
+const pubClient = new Redis(process.env.REDIS_URL || 'redis://localhost:6379', {
+  maxRetriesPerRequest: null,
+});
 const subClient = pubClient.duplicate();
 
 export const io = new Server(server, {

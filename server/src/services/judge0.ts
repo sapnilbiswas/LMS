@@ -1,10 +1,13 @@
 import axios from 'axios';
-import { execSync } from 'child_process';
+import { execSync, exec } from 'child_process';
+import util from 'util';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import os from 'os';
 import { normalizeOutput } from '../utils/judgeEvaluation';
+
+const execAsync = util.promisify(exec);
 
 const JUDGE0_URL = process.env.JUDGE0_URL || 'http://localhost:2358';
 const JUDGE0_TOKEN = process.env.JUDGE0_TOKEN || '';
@@ -111,7 +114,7 @@ export class Judge0Service {
     }
 
     const maxWaitMs = 15000;
-    const intervalMs = 1000;
+    const intervalMs = 250;
     let elapsed = 0;
 
     while (elapsed < maxWaitMs) {
@@ -130,84 +133,115 @@ export class Judge0Service {
   }
 
   static async runLocalFallbackBatch(submissions: any[], tokens: string[]) {
-    const results = [];
-    for (let i = 0; i < submissions.length; i++) {
-      const sub = submissions[i];
+    if (submissions.length === 0) return [];
+
+    const firstSub = submissions[0];
+    const languageId = firstSub.language_id;
+    const sourceCode = firstSub.source_code;
+    
+    // Preparation/Compilation Phase (Run Once per batch)
+    let precompiled = false;
+    let precompileError = null;
+    let outPath = '';
+    let dirPath = '';
+    let javaCmd = 'java';
+    const tmpDir = os.tmpdir();
+    const fileId = crypto.randomBytes(4).toString('hex');
+
+    try {
+      if (languageId === 54 || languageId === 50 || languageId === 73 || languageId === 52 || languageId === 53) {
+        // C++ Preparation
+        const srcPath = path.join(tmpDir, `src_${fileId}.cpp`);
+        outPath = path.join(tmpDir, `out_${fileId}`);
+        fs.writeFileSync(srcPath, sourceCode);
+        execSync(`g++ -O2 ${srcPath} -o ${outPath}`, { stdio: 'pipe' });
+        if (fs.existsSync(srcPath)) fs.unlinkSync(srcPath);
+        precompiled = true;
+      } else if (languageId === 62) {
+        // Java Preparation
+        javaCmd = fs.existsSync('/opt/homebrew/opt/openjdk/bin/java') ? '/opt/homebrew/opt/openjdk/bin/java' : (fs.existsSync('/usr/local/opt/openjdk/bin/java') ? '/usr/local/opt/openjdk/bin/java' : 'java');
+        const javacCmd = fs.existsSync('/opt/homebrew/opt/openjdk/bin/javac') ? '/opt/homebrew/opt/openjdk/bin/javac' : (fs.existsSync('/usr/local/opt/openjdk/bin/javac') ? '/usr/local/opt/openjdk/bin/javac' : 'javac');
+        dirPath = path.join(tmpDir, `java_${fileId}`);
+        fs.mkdirSync(dirPath);
+        const srcPath = path.join(dirPath, `Main.java`);
+        fs.writeFileSync(srcPath, sourceCode);
+        execSync(`${javacCmd} ${srcPath}`, { stdio: 'pipe' });
+        precompiled = true;
+      } else if (languageId === 71 || languageId === 70) {
+        // Python Preparation (Write to file once)
+        outPath = path.join(tmpDir, `src_${fileId}.py`);
+        fs.writeFileSync(outPath, sourceCode);
+        precompiled = true;
+      }
+    } catch (err: any) {
+      precompileError = err.stderr ? err.stderr.toString() : err.message;
+    }
+
+    // Execution Phase (Run per test case concurrently)
+    const executionPromises = submissions.map(async (sub, i) => {
       const token = tokens[i];
       let stdout = '';
       let status = { id: 3, description: 'Accepted' };
       let time = '0.001';
 
-      try {
-        if (sub.language_id === 54 || sub.language_id === 50 || sub.language_id === 73 || sub.language_id === 52 || sub.language_id === 53) {
-          // C++ Fallback
-          const tmpDir = os.tmpdir();
-          const fileId = crypto.randomBytes(4).toString('hex');
-          const srcPath = path.join(tmpDir, `src_${fileId}.cpp`);
-          const outPath = path.join(tmpDir, `out_${fileId}`);
-          
-          fs.writeFileSync(srcPath, sub.source_code);
-          
-          try {
-            execSync(`g++ -O2 ${srcPath} -o ${outPath}`, { stdio: 'pipe' });
-            const start = performance.now();
-            stdout = execSync(`${outPath}`, { input: sub.stdin || '', stdio: 'pipe', timeout: 2000 }).toString();
-            time = ((performance.now() - start) / 1000).toFixed(3);
-          } catch(err: any) {
-            status = { id: 11, description: 'Compilation Error / Runtime Error' };
-            stdout = err.stderr ? err.stderr.toString() : err.message;
+      if (precompileError) {
+        status = { id: 11, description: 'Compilation Error' };
+        stdout = precompileError;
+      } else {
+        try {
+          const executeCommandAsync = (cmd: string, input: string, timeoutMs: number): Promise<{ stdout: string, time: string }> => {
+            return new Promise((resolve, reject) => {
+              const start = performance.now();
+              const child = exec(cmd, { timeout: timeoutMs }, (error, childStdout, stderr) => {
+                const elapsedSecs = ((performance.now() - start) / 1000).toFixed(3);
+                if (error && error.killed) {
+                  return reject(new Error('Time Limit Exceeded'));
+                }
+                if (error) {
+                  return reject(error); // will contain stderr
+                }
+                resolve({ stdout: childStdout.toString(), time: elapsedSecs });
+              });
+              if (input) {
+                child.stdin!.write(input);
+              }
+              child.stdin!.end();
+            });
+          };
+
+          if (languageId === 54 || languageId === 50 || languageId === 73 || languageId === 52 || languageId === 53) {
+            // C++ Execution
+            const res = await executeCommandAsync(`${outPath}`, sub.stdin || '', 2000);
+            stdout = res.stdout;
+            time = res.time;
+          } else if (languageId === 63) {
+            // Node JS Execution (Inline)
+            const res = await executeCommandAsync(`node -e ${JSON.stringify(sub.source_code)}`, sub.stdin || '', 2000);
+            stdout = res.stdout;
+            time = res.time;
+          } else if (languageId === 71 || languageId === 70) {
+            // Python Execution
+            const res = await executeCommandAsync(`python3 ${outPath}`, sub.stdin || '', 2000);
+            stdout = res.stdout;
+            time = res.time;
+          } else if (languageId === 62) {
+            // Java Execution
+            const res = await executeCommandAsync(`${javaCmd} -cp ${dirPath} Main`, sub.stdin || '', 2000);
+            stdout = res.stdout;
+            time = res.time;
+          } else {
+            // Generic mock
+            stdout = sub.expected_output || 'Mock output';
           }
-          
-          if (fs.existsSync(srcPath)) fs.unlinkSync(srcPath);
-          if (fs.existsSync(outPath)) fs.unlinkSync(outPath);
-        } else if (sub.language_id === 63) {
-          // Node JS Fallback
-          const start = performance.now();
-          stdout = execSync(`node -e ${JSON.stringify(sub.source_code)}`, { input: sub.stdin || '', stdio: 'pipe', timeout: 2000 }).toString();
-          time = ((performance.now() - start) / 1000).toFixed(3);
-        } else if (sub.language_id === 71 || sub.language_id === 70) {
-          // Python Fallback
-          const tmpDir = os.tmpdir();
-          const fileId = crypto.randomBytes(4).toString('hex');
-          const srcPath = path.join(tmpDir, `src_${fileId}.py`);
-          fs.writeFileSync(srcPath, sub.source_code);
-          try {
-            const start = performance.now();
-            stdout = execSync(`python3 ${srcPath}`, { input: sub.stdin || '', stdio: 'pipe', timeout: 2000 }).toString();
-            time = ((performance.now() - start) / 1000).toFixed(3);
-          } catch(err: any) {
+        } catch(err: any) {
+          if (err.message === 'Time Limit Exceeded') {
+            status = { id: 5, description: 'Time Limit Exceeded' };
+            stdout = 'Time Limit Exceeded';
+          } else {
             status = { id: 11, description: 'Runtime Error' };
             stdout = err.stderr ? err.stderr.toString() : err.message;
           }
-          if (fs.existsSync(srcPath)) fs.unlinkSync(srcPath);
-        } else if (sub.language_id === 62) {
-          // Java Fallback
-          const javaCmd = fs.existsSync('/opt/homebrew/opt/openjdk/bin/java') ? '/opt/homebrew/opt/openjdk/bin/java' : (fs.existsSync('/usr/local/opt/openjdk/bin/java') ? '/usr/local/opt/openjdk/bin/java' : 'java');
-          const javacCmd = fs.existsSync('/opt/homebrew/opt/openjdk/bin/javac') ? '/opt/homebrew/opt/openjdk/bin/javac' : (fs.existsSync('/usr/local/opt/openjdk/bin/javac') ? '/usr/local/opt/openjdk/bin/javac' : 'javac');
-
-          const tmpDir = os.tmpdir();
-          const fileId = crypto.randomBytes(4).toString('hex');
-          const dirPath = path.join(tmpDir, `java_${fileId}`);
-          fs.mkdirSync(dirPath);
-          const srcPath = path.join(dirPath, `Main.java`);
-          fs.writeFileSync(srcPath, sub.source_code);
-          try {
-            execSync(`${javacCmd} ${srcPath}`, { stdio: 'pipe' });
-            const start = performance.now();
-            stdout = execSync(`${javaCmd} -cp ${dirPath} Main`, { input: sub.stdin || '', stdio: 'pipe', timeout: 2000 }).toString();
-            time = ((performance.now() - start) / 1000).toFixed(3);
-          } catch(err: any) {
-            status = { id: 11, description: 'Compilation/Runtime Error' };
-            stdout = err.stderr ? err.stderr.toString() : err.message;
-          }
-          if (fs.existsSync(dirPath)) fs.rmSync(dirPath, { recursive: true, force: true });
-        } else {
-          // Generic mock
-          stdout = sub.expected_output || 'Mock output';
         }
-      } catch(err: any) {
-        status = { id: 11, description: 'Runtime Error' };
-        stdout = err.stderr ? err.stderr.toString() : err.message;
       }
 
       if (status.id === 3 && sub.expected_output != null) {
@@ -216,15 +250,29 @@ export class Judge0Service {
         }
       }
 
-      results.push({
+      return {
         token,
         status,
         time,
         memory: 1024,
         stdout,
         expected_output: sub.expected_output
-      });
+      };
+    });
+
+    const results = await Promise.all(executionPromises);
+
+    // Cleanup Phase
+    if (precompiled) {
+      if ((languageId === 54 || languageId === 50 || languageId === 73 || languageId === 52 || languageId === 53) && fs.existsSync(outPath)) {
+        fs.unlinkSync(outPath);
+      } else if (languageId === 62 && fs.existsSync(dirPath)) {
+        fs.rmSync(dirPath, { recursive: true, force: true });
+      } else if ((languageId === 71 || languageId === 70) && fs.existsSync(outPath)) {
+        fs.unlinkSync(outPath);
+      }
     }
+
     return results;
   }
 }

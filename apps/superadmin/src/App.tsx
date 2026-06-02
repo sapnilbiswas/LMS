@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthLayout } from './components/layout/AuthLayout';
 import { SuperLayout } from './components/layout/SuperLayout';
 import { SuperLogin } from './pages/auth/SuperLogin';
@@ -12,12 +13,13 @@ import { StudentsList } from './pages/super/StudentsList';
 import { StudentProfile } from './pages/super/StudentProfile';
 import { AdminsList } from './pages/super/AdminsList';
 import { GlobalContests } from './pages/super/GlobalContests';
+import { Loader } from './components/ui/Loader';
 
 const NotFound = () => <div className="p-8 text-center"><h1 className="text-4xl font-bold">404</h1><p>Not Found</p></div>;
 
 function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode, allowedRoles?: string[] }) {
   const { user, isLoading } = useAuth();
-  if (isLoading) return <div className="h-screen w-screen flex items-center justify-center">Loading...</div>;
+  if (isLoading) return <Loader fullScreen message="Loading..." />;
   if (!user) return <Navigate to="/auth/super-login" replace />;
   if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to="/auth/super-login" replace />;
   return <>{children}</>;
@@ -26,6 +28,7 @@ function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode,
 function App() {
   return (
     <AuthProvider>
+      <ThemeProvider>
       <Router>
         <Routes>
           <Route path="/" element={<Navigate to="/super" replace />} />
@@ -50,6 +53,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Router>
+      </ThemeProvider>
     </AuthProvider>
   );
 }

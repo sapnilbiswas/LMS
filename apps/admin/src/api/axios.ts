@@ -1,15 +1,25 @@
+import NProgress from 'nprogress';
+import 'nprogress/nprogress.css';
 import axios from 'axios';
 
 export const STUDENT_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 export const ADMIN_API_URL = import.meta.env.VITE_ADMIN_API_URL || 'http://localhost:3001';
 export const SUPER_API_URL = import.meta.env.VITE_SUPER_API_URL || 'http://localhost:3002';
 
+
+NProgress.configure({ showSpinner: false, speed: 400, minimum: 0.1 });
+
 export const api = axios.create({
   baseURL: STUDENT_API_URL,
   withCredentials: true,
 });
 
+let activeRequests = 0;
+
 api.interceptors.request.use((config) => {
+  if (activeRequests === 0) NProgress.start();
+  activeRequests++;
+
   if (config.url?.startsWith('/admin')) {
     config.baseURL = ADMIN_API_URL;
   } else if (config.url?.startsWith('/super')) {
@@ -25,8 +35,15 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    activeRequests--;
+    if (activeRequests === 0) NProgress.done();
+    return response;
+  },
   async (error) => {
+    activeRequests--;
+    if (activeRequests === 0) NProgress.done();
+
     const originalRequest = error.config;
 
     // Do not attempt silent refresh for core auth endpoints to prevent infinite retry/reload loops

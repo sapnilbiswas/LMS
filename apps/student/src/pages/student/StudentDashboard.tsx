@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { api } from '../../api/axios';
 import { 
@@ -16,46 +16,25 @@ import {
   GraduationCap
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Loader } from '../../components/ui/Loader';
 
 export function StudentDashboard() {
   const { user } = useAuth();
   const [joinCode, setJoinCode] = useState('');
-  const [problems, setProblems] = useState<any[]>([]);
-  const [submissions, setSubmissions] = useState<any[]>([]);
+  const [stats, setStats] = useState<any>(null);
   const [contests, setContests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [totalEasyCount, setTotalEasyCount] = useState(0);
-  const [totalMediumCount, setTotalMediumCount] = useState(0);
-  const [totalHardCount, setTotalHardCount] = useState(0);
-  const [grandTotalProblems, setGrandTotalProblems] = useState(0);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const [probsRes, subsRes, contestsRes] = await Promise.all([
-          api.get('/problems?limit=5000'),
-          api.get('/submissions?limit=5000'),
+        const [statsRes, contestsRes] = await Promise.all([
+          api.get('/student/dashboard'),
           api.get('/contests')
         ]);
         
-        const problemsArray = Array.isArray(probsRes.data) ? probsRes.data : (probsRes.data?.data || []);
-        
-        let e = 0, m = 0, h = 0;
-        problemsArray.forEach((p: any) => {
-          if (p.difficulty === 'EASY') e++;
-          else if (p.difficulty === 'MEDIUM') m++;
-          else h++;
-        });
-
-        setProblems(problemsArray);
-        setTotalEasyCount(e);
-        setTotalMediumCount(m);
-        setTotalHardCount(h);
-        setGrandTotalProblems(problemsArray.length);
-
-        const subsArray = Array.isArray(subsRes.data) ? subsRes.data : (subsRes.data?.data || []);
-        setSubmissions(subsArray);
-        
+        setStats(statsRes.data);
         const contestsArray = Array.isArray(contestsRes.data) ? contestsRes.data : (contestsRes.data?.data || []);
         setContests(contestsArray);
       } catch (err) {
@@ -67,101 +46,96 @@ export function StudentDashboard() {
     fetchData();
   }, []);
 
-  const handleJoinClassroom = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollLeft = scrollRef.current.scrollWidth;
+    }
+  }, [stats]);
+
+  const handleJoinClassroom = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!joinCode) return;
-    alert(`Successfully requested access to classroom: ${joinCode}`);
-    setJoinCode('');
-  };
-
-  // Calculate stats dynamically
-  const solvedSubmissions = submissions.filter(sub => sub.verdict === 'AC');
-  const uniqueSolvedProblemIds = Array.from(new Set(solvedSubmissions.map(s => s.problemId)));
-  const totalSolved = uniqueSolvedProblemIds.length;
-
-  // Let's count difficulty breakdown using problems from the list
-  let easySolved = 0;
-  let mediumSolved = 0;
-  let hardSolved = 0;
-
-  uniqueSolvedProblemIds.forEach(pId => {
-    const prob = problems.find(p => p.id === pId);
-    if (prob) {
-      if (prob.difficulty === 'EASY') easySolved++;
-      else if (prob.difficulty === 'MEDIUM') mediumSolved++;
-      else if (prob.difficulty === 'HARD') hardSolved++;
-    } else {
-      // Realistic fallback for demo/seed data
-      const random = Math.abs(pId.hashCode ? pId.hashCode() : pId.length) % 3;
-      if (random === 0) easySolved++;
-      else if (random === 1) mediumSolved++;
-      else hardSolved++;
+    try {
+      await api.post('/classrooms/join', { inviteCode: joinCode });
+      alert(`Successfully enrolled in classroom!`);
+      setJoinCode('');
+    } catch (err: any) {
+      alert(err.response?.data?.error?.message || 'Failed to join classroom');
     }
-  });
+  };
 
   // Dynamic XP Calculation
-  const xp = (easySolved * 10) + (mediumSolved * 20) + (hardSolved * 30);
-
-  // Dynamic Streak Calculation
-  let currentStreak = 0;
-  const uniqueDates = new Set(
-    submissions
-      .filter(s => s.verdict === 'AC')
-      .map(s => new Date(s.createdAt).toDateString())
-  );
-  
-  const checkDate = new Date();
-  // If no submission today, check if there was one yesterday (streak hasn't broken yet)
-  if (!uniqueDates.has(checkDate.toDateString())) {
-    checkDate.setDate(checkDate.getDate() - 1);
-  }
-  
-  while (uniqueDates.has(checkDate.toDateString())) {
-    currentStreak++;
-    checkDate.setDate(checkDate.getDate() - 1);
-  }
-
-  // 365 Days Activity Map Data
-  const activityMap = new Map<string, number>();
-  submissions.forEach(sub => {
-    const dString = new Date(sub.createdAt).toDateString();
-    activityMap.set(dString, (activityMap.get(dString) || 0) + 1);
-  });
+  const xp = stats ? (stats.easySolved * 10) + (stats.mediumSolved * 20) + (stats.hardSolved * 30) : 0;
 
   const getSubmissionsForDay = (daysAgo: number) => {
+    if (!stats || !stats.activityMap) return 0;
     const d = new Date();
     d.setDate(d.getDate() - daysAgo);
-    return activityMap.get(d.toDateString()) || 0;
+    return stats.activityMap[d.toDateString()] || 0;
   };
-
-  // Calculate percentages
-  const solvedPercent = grandTotalProblems > 0 ? (totalSolved / grandTotalProblems) * 100 : 0;
 
   // Active Contests
   const joinedContestsCount = contests.filter(c => c.isRegistered).length;
   const now = new Date();
   const activeContests = contests.filter(c => new Date(c.endTime) > now);
 
+  if (!stats && loading) {
+    // Premium Skeleton Loading Shell
+    return (
+      <div className="flex-1 flex flex-col h-full overflow-y-auto bg-background w-full">
+        <div className="p-8 max-w-7xl mx-auto w-full flex flex-col gap-8">
+          {/* Header Skeleton */}
+          <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-surface-container-low p-6 rounded-2xl border border-outline-variant shadow-sm h-[120px]">
+            <div className="flex flex-col gap-3 w-1/2">
+              <div className="h-8 bg-surface-container-highest rounded-md w-2/3 animate-pulse"></div>
+              <div className="h-4 bg-surface-container-highest rounded-md w-1/2 animate-pulse"></div>
+            </div>
+            <div className="h-10 bg-surface-container-highest rounded-full w-40 animate-pulse"></div>
+          </header>
+
+          {/* Stats Grid Skeleton */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[1, 2, 3, 4].map(i => (
+              <div key={i} className="h-[140px] bg-surface-container-low rounded-2xl border border-outline-variant animate-pulse flex flex-col p-5 gap-4">
+                <div className="flex justify-between items-center">
+                  <div className="h-5 bg-surface-container-highest rounded w-20"></div>
+                  <div className="w-10 h-10 bg-surface-container-highest rounded-xl"></div>
+                </div>
+                <div className="h-8 bg-surface-container-highest rounded w-16"></div>
+              </div>
+            ))}
+          </div>
+
+          {/* Activity & Contests Skeleton */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2 h-[300px] bg-surface-container-low rounded-2xl border border-outline-variant animate-pulse"></div>
+            <div className="h-[300px] bg-surface-container-low rounded-2xl border border-outline-variant animate-pulse"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-[#0a0f1d] w-full text-white grid-bg">
+    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-background w-full">
       <div className="p-8 max-w-7xl mx-auto w-full flex flex-col gap-8">
         
         {/* Header */}
-        <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-r from-primary/10 to-transparent p-6 rounded-2xl border border-primary/20 backdrop-blur-xl">
+        <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-r from-surface-container-highest to-transparent p-6 rounded-2xl border border-primary shadow-sm">
           <div className="flex flex-col">
-            <h1 className="text-3xl font-extrabold flex items-center gap-2 tracking-tight">
-              Welcome back, <span className="text-primary-container">{user?.name || 'Developer'}</span> <Sparkles className="text-tertiary" size={24} />
+            <h1 className="text-3xl font-extrabold flex items-center gap-2 tracking-tight text-on-surface">
+              Welcome back, <span className="text-primary">{user?.name || 'Developer'}</span> <Sparkles className="text-tertiary" size={24} />
             </h1>
-            <p className="text-on-secondary-container mt-1 font-medium">Ready to boost your ratings and conquer today's challenges?</p>
+            <p className="text-on-surface-variant mt-1 font-medium">Ready to boost your ratings and conquer today's challenges?</p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 bg-tertiary/20 border border-tertiary/40 px-4 py-2 rounded-full shadow-lg transition-transform hover:scale-105">
+            <div className="flex items-center gap-2 bg-surface-container-highest border border-tertiary px-4 py-2 rounded-full shadow-sm transition-transform hover:scale-105">
               <Flame className="text-tertiary animate-pulse" size={20} />
-              <span className="font-bold tracking-wide">{currentStreak} DAYS STREAK</span>
+              <span className="font-bold tracking-wide text-tertiary">{stats.currentStreak} DAYS STREAK</span>
             </div>
-            <div className="flex items-center gap-2 bg-primary/20 border border-primary/40 px-4 py-2 rounded-full shadow-lg">
-              <Zap className="text-primary-container" size={18} />
-              <span className="font-bold">XP: {xp.toLocaleString()}</span>
+            <div className="flex items-center gap-2 bg-surface-container-highest border border-primary px-4 py-2 rounded-full shadow-sm">
+              <Zap className="text-primary" size={18} />
+              <span className="font-bold text-primary">XP: {xp.toLocaleString()}</span>
             </div>
           </div>
         </header>
@@ -170,15 +144,15 @@ export function StudentDashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
           {/* Solved Stats Circular Progress Card */}
-          <div className="lg:col-span-4 bg-[#111827]/80 backdrop-blur-md border border-[#2d3748] rounded-2xl p-6 flex flex-col items-center">
-            <h2 className="text-lg font-bold self-start mb-6 flex items-center gap-2">
-              <Target className="text-primary-container" size={20} /> Progress Overview
+          <div className="lg:col-span-4 bg-surface border border-outline-variant rounded-2xl p-6 flex flex-col items-center shadow-sm">
+            <h2 className="text-lg font-bold self-start mb-6 flex items-center gap-2 text-on-surface">
+              <Target className="text-primary" size={20} /> Progress Overview
             </h2>
             
             <div className="relative w-44 h-44 flex items-center justify-center mb-6">
               {/* Circular SVG Progress */}
               <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="42" stroke="#1f2937" strokeWidth="8" fill="transparent" />
+                <circle cx="50" cy="50" r="42" stroke="#e2e8f0" strokeWidth="8" fill="transparent" />
                 <circle 
                   cx="50" 
                   cy="50" 
@@ -187,7 +161,7 @@ export function StudentDashboard() {
                   strokeWidth="8" 
                   fill="transparent" 
                   strokeDasharray={`${2 * Math.PI * 42}`}
-                  strokeDashoffset={`${2 * Math.PI * 42 * (1 - (totalSolved || 15) / (grandTotalProblems || 130))}`}
+                  strokeDashoffset={`${2 * Math.PI * 42 * (1 - (stats.totalSolved || 0) / (stats.grandTotalProblems || 1))}`}
                   strokeLinecap="round"
                 />
                 <defs>
@@ -198,9 +172,9 @@ export function StudentDashboard() {
                 </defs>
               </svg>
               <div className="absolute flex flex-col items-center">
-                <span className="text-3xl font-extrabold">{totalSolved}</span>
-                <span className="text-xs text-on-secondary-container">Solved</span>
-                <span className="text-[10px] text-gray-500 mt-0.5">/ {grandTotalProblems}</span>
+                <span className="text-3xl font-extrabold text-on-surface">{stats.totalSolved}</span>
+                <span className="text-xs text-on-surface-variant font-bold uppercase tracking-widest">Solved</span>
+                <span className="text-[10px] text-outline mt-0.5">/ {stats.grandTotalProblems}</span>
               </div>
             </div>
 
@@ -208,37 +182,37 @@ export function StudentDashboard() {
             <div className="w-full space-y-4">
               <div>
                 <div className="flex justify-between text-sm mb-1">
-                  <span className="text-green-400 font-semibold flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-green-400"></span> Easy
+                  <span className="text-green-600 font-semibold flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-green-500"></span> Easy
                   </span>
-                  <span className="font-mono text-gray-400">{easySolved} <span className="text-xs">/ {totalEasyCount}</span></span>
+                  <span className="font-mono text-on-surface-variant">{stats.easySolved} <span className="text-xs">/ {stats.totalEasyCount}</span></span>
                 </div>
-                <div className="h-2 w-full bg-[#1f2937] rounded-full overflow-hidden">
-                  <div className="h-full bg-green-400 rounded-full" style={{ width: `${(easySolved / (totalEasyCount || 1)) * 100}%` }}></div>
+                <div className="h-2 w-full bg-surface-container-high rounded-full overflow-hidden">
+                  <div className="h-full bg-green-500 rounded-full" style={{ width: `${(stats.easySolved / (stats.totalEasyCount || 1)) * 100}%` }}></div>
                 </div>
               </div>
 
               <div>
                 <div className="flex justify-between text-sm mb-1">
-                  <span className="text-yellow-500 font-semibold flex items-center gap-1.5">
+                  <span className="text-yellow-600 font-semibold flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-yellow-500"></span> Medium
                   </span>
-                  <span className="font-mono text-gray-400">{mediumSolved} <span className="text-xs">/ {totalMediumCount}</span></span>
+                  <span className="font-mono text-on-surface-variant">{stats.mediumSolved} <span className="text-xs">/ {stats.totalMediumCount}</span></span>
                 </div>
-                <div className="h-2 w-full bg-[#1f2937] rounded-full overflow-hidden">
-                  <div className="h-full bg-yellow-500 rounded-full" style={{ width: `${(mediumSolved / (totalMediumCount || 1)) * 100}%` }}></div>
+                <div className="h-2 w-full bg-surface-container-high rounded-full overflow-hidden">
+                  <div className="h-full bg-yellow-500 rounded-full" style={{ width: `${(stats.mediumSolved / (stats.totalMediumCount || 1)) * 100}%` }}></div>
                 </div>
               </div>
 
               <div>
                 <div className="flex justify-between text-sm mb-1">
-                  <span className="text-red-500 font-semibold flex items-center gap-1.5">
+                  <span className="text-red-600 font-semibold flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-red-500"></span> Hard
                   </span>
-                  <span className="font-mono text-gray-400">{hardSolved} <span className="text-xs">/ {totalHardCount}</span></span>
+                  <span className="font-mono text-on-surface-variant">{stats.hardSolved} <span className="text-xs">/ {stats.totalHardCount}</span></span>
                 </div>
-                <div className="h-2 w-full bg-[#1f2937] rounded-full overflow-hidden">
-                  <div className="h-full bg-red-500 rounded-full" style={{ width: `${(hardSolved / (totalHardCount || 1)) * 100}%` }}></div>
+                <div className="h-2 w-full bg-surface-container-high rounded-full overflow-hidden">
+                  <div className="h-full bg-red-500 rounded-full" style={{ width: `${(stats.hardSolved / (stats.totalHardCount || 1)) * 100}%` }}></div>
                 </div>
               </div>
             </div>
@@ -248,41 +222,42 @@ export function StudentDashboard() {
           <div className="lg:col-span-8 flex flex-col gap-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Contest Performance Card */}
-              <div className="bg-[#111827]/80 backdrop-blur-md border border-[#2d3748] rounded-2xl p-6 flex flex-col justify-between">
+              <div className="bg-surface border border-outline-variant rounded-2xl p-6 flex flex-col justify-between shadow-sm hover:border-primary transition-colors">
                 <div className="flex justify-between items-start">
                   <div>
-                    <span className="text-xs text-gray-400 font-bold uppercase tracking-wider">PROBLEMS SOLVED</span>
-                    <h3 className="text-4xl font-extrabold mt-1 text-primary-container">{totalSolved}</h3>
+                    <span className="text-xs text-on-surface-variant font-bold uppercase tracking-wider">PROBLEMS SOLVED</span>
+                    <h3 className="text-4xl font-extrabold mt-1 text-primary">{stats.totalSolved}</h3>
                   </div>
-                  <div className="bg-primary/20 border border-primary/40 px-3 py-1 rounded text-primary-container text-xs font-extrabold uppercase">
-                    {totalSolved >= 50 ? 'Expert' : totalSolved >= 20 ? 'Intermediate' : 'Beginner'}
+                  <div className="bg-surface-container-highest border border-primary px-3 py-1 rounded text-primary text-xs font-extrabold uppercase">
+                    {stats.totalSolved >= 50 ? 'Expert' : stats.totalSolved >= 20 ? 'Intermediate' : 'Beginner'}
                   </div>
                 </div>
-                <div className="mt-4 flex items-center gap-2 text-sm text-gray-300">
-                  <Trophy className="text-yellow-500" size={16} />
-                  <span>Contests Joined: <strong className="text-white">{joinedContestsCount}</strong></span>
+                <div className="mt-4 flex items-center gap-2 text-sm text-on-surface-variant font-medium">
+                  <Trophy className="text-yellow-600" size={16} />
+                  <span>Contests Joined: <strong className="text-on-surface">{stats.contestsJoined}</strong></span>
                 </div>
-                <div className="mt-2 flex items-center gap-2 text-sm text-gray-300">
-                  <TrendingUp className="text-green-400" size={16} />
-                  <span>Total Submissions: <strong className="text-white">{submissions.length}</strong></span>
+                <div className="mt-2 flex items-center gap-2 text-sm text-on-surface-variant font-medium">
+                  <TrendingUp className="text-green-600" size={16} />
+                  <span>Total Submissions: <strong className="text-on-surface">{stats.totalSubmissions}</strong></span>
                 </div>
               </div>
 
               {/* Classroom Code Card */}
-              <div className="bg-[#111827]/80 backdrop-blur-md border border-[#2d3748] rounded-2xl p-6 flex flex-col justify-between">
+              <div className="bg-surface border border-outline-variant rounded-2xl p-6 flex flex-col justify-between shadow-sm hover:border-primary-container transition-colors">
                 <div>
-                  <h3 className="font-bold text-lg flex items-center gap-2"><GraduationCap className="text-primary-container" /> Classroom Sync</h3>
-                  <p className="text-sm text-gray-400 mt-1">Enroll in private classrooms assigned by your college instructors.</p>
+                  <h3 className="font-bold text-lg flex items-center gap-2 text-on-surface"><GraduationCap className="text-primary" /> Classroom Sync</h3>
+                  <p className="text-sm text-on-surface-variant mt-1 leading-snug">Enroll in private classrooms assigned by your college instructors.</p>
                 </div>
-                <form onSubmit={handleJoinClassroom} className="mt-6 flex gap-2">
+                
+                <form onSubmit={handleJoinClassroom} className="mt-6 flex gap-2 w-full">
                   <input 
                     type="text" 
                     value={joinCode}
                     onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                    placeholder="ENTER CLASSROOM INVITE CODE"
-                    className="flex-1 bg-[#1e293b] border border-[#334155] rounded-xl px-4 py-2 text-white font-mono text-sm outline-none focus:border-primary-container uppercase"
+                    placeholder="ENTER INVITE CODE"
+                    className="flex-1 bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2 text-on-surface font-mono text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary uppercase shadow-inner"
                   />
-                  <button type="submit" className="bg-primary hover:bg-primary-container text-white px-5 py-2 rounded-xl font-bold transition-all shadow-md shadow-primary/20">
+                  <button type="submit" className="bg-primary hover:bg-surface-container-highest text-on-primary px-5 py-2 rounded-xl font-bold transition-all shadow-md active:scale-95">
                     Sync
                   </button>
                 </form>
@@ -290,42 +265,83 @@ export function StudentDashboard() {
             </div>
 
             {/* LeetCode Solved Contribution Map */}
-            <div className="bg-[#111827]/80 backdrop-blur-md border border-[#2d3748] rounded-2xl p-6">
-              <h3 className="font-bold text-base mb-4 flex items-center gap-2">
-                <Calendar size={18} className="text-primary-container" /> 365 Days Activity Map
+            <div className="bg-surface border border-outline-variant rounded-2xl p-6 shadow-sm overflow-hidden flex flex-col items-center sm:items-start">
+              <h3 className="font-bold text-lg flex items-center gap-2 mb-4 text-on-surface">
+                <Calendar className="text-tertiary" /> 365 Days Activity Map
               </h3>
-              <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-2 scrollbar-thin">
-                {Array.from({ length: 53 }).map((_, weekIndex) => (
-                  <div key={weekIndex} className="flex flex-col gap-1.5">
-                    {Array.from({ length: 7 }).map((_, dayIndex) => {
-                      const daysAgo = 365 - (weekIndex * 7 + dayIndex);
-                      if (daysAgo < 0) return <div key={dayIndex} className="w-3.5 h-3.5" />;
+              
+              <div className="w-full overflow-x-auto pb-2 scrollbar-thin" ref={scrollRef}>
+                <div className="min-w-max pr-2">
+                  {/* Month Labels */}
+                  <div className="flex gap-[6px] mb-1 ml-[32px]">
+                    {Array.from({ length: 53 }).map((_, w) => {
+                      const todayDayOfWeek = new Date().getDay();
+                      // Use Wednesday (3) as the representative day of the week for month checks
+                      const daysAgo = (52 - w) * 7 + (todayDayOfWeek - 3);
+                      const d = new Date();
+                      d.setDate(d.getDate() - daysAgo);
                       
-                      const val = getSubmissionsForDay(daysAgo);
-                      let color = 'bg-[#1f2937]';
-                      if (val >= 1 && val <= 2) color = 'bg-primary/20';
-                      else if (val >= 3 && val <= 4) color = 'bg-primary/50';
-                      else if (val >= 5 && val <= 6) color = 'bg-primary/80';
-                      else if (val >= 7) color = 'bg-primary-container';
+                      const prevWeekDaysAgo = (52 - (w - 1)) * 7 + (todayDayOfWeek - 3);
+                      const prevD = new Date();
+                      prevD.setDate(prevD.getDate() - prevWeekDaysAgo);
+                      
+                      // Show month label if it's the first column or if the month changed from the previous week
+                      const isNewMonth = w === 0 || d.getMonth() !== prevD.getMonth();
                       
                       return (
-                        <div 
-                          key={dayIndex} 
-                          className={`w-3.5 h-3.5 rounded-sm ${color} hover:ring-2 hover:ring-white transition-all cursor-pointer`}
-                          title={`Contributions: ${val}`}
-                        />
+                        <div key={w} className="w-3 text-[10px] text-on-surface-variant font-medium overflow-visible whitespace-nowrap">
+                          {isNewMonth ? d.toLocaleString('default', { month: 'short' }) : ''}
+                        </div>
                       );
                     })}
                   </div>
-                ))}
+
+                  <div className="flex gap-[6px]">
+                    {/* Day Labels */}
+                    <div className="flex flex-col gap-[6px] text-[10px] text-on-surface-variant font-medium pr-2">
+                      {['', 'Mon', '', 'Wed', '', 'Fri', ''].map((day, i) => (
+                        <div key={i} className="h-3 flex items-center justify-end leading-none w-6">{day}</div>
+                      ))}
+                    </div>
+
+                    {/* Grid */}
+                    {Array.from({ length: 53 }).map((_, weekIndex) => (
+                      <div key={weekIndex} className="flex flex-col gap-[6px]">
+                        {Array.from({ length: 7 }).map((_, dayIndex) => {
+                          const todayDayOfWeek = new Date().getDay();
+                          const daysAgo = (52 - weekIndex) * 7 + (todayDayOfWeek - dayIndex);
+                          if (daysAgo < 0 || daysAgo >= 365) return <div key={dayIndex} className="w-3 h-3" />;
+                          
+                          const val = getSubmissionsForDay(daysAgo);
+                          let color = 'bg-surface-container-high';
+                          if (val >= 1 && val <= 2) color = 'bg-green-300 dark:bg-green-900';
+                          else if (val >= 3 && val <= 4) color = 'bg-green-400 dark:bg-green-700';
+                          else if (val >= 5 && val <= 6) color = 'bg-green-500 dark:bg-green-500';
+                          else if (val >= 7) color = 'bg-green-700 dark:bg-green-400';
+                          
+                          const d = new Date();
+                          d.setDate(d.getDate() - daysAgo);
+                          return (
+                            <div 
+                              key={dayIndex} 
+                              className={`w-3 h-3 rounded-[2px] ${color} hover:ring-2 hover:ring-outline transition-all cursor-pointer`}
+                              title={`${val} submissions on ${d.toDateString()}`}
+                            />
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
-              <div className="flex justify-end gap-2 items-center text-xs mt-3 text-gray-500 font-medium">
+              
+              <div className="flex justify-end w-full gap-2 items-center text-xs mt-3 text-on-surface-variant font-medium min-w-max pr-4">
                 <span>Less</span>
-                <div className="w-2.5 h-2.5 rounded bg-[#1f2937]" />
-                <div className="w-2.5 h-2.5 rounded bg-primary/20" />
-                <div className="w-2.5 h-2.5 rounded bg-primary/50" />
-                <div className="w-2.5 h-2.5 rounded bg-primary/80" />
-                <div className="w-2.5 h-2.5 rounded bg-primary-container" />
+                <div className="w-3 h-3 rounded-[2px] bg-surface-container-high" />
+                <div className="w-3 h-3 rounded-[2px] bg-green-300 dark:bg-green-900" />
+                <div className="w-3 h-3 rounded-[2px] bg-green-400 dark:bg-green-700" />
+                <div className="w-3 h-3 rounded-[2px] bg-green-500 dark:bg-green-500" />
+                <div className="w-3 h-3 rounded-[2px] bg-green-700 dark:bg-green-400" />
                 <span>More</span>
               </div>
             </div>
@@ -335,8 +351,8 @@ export function StudentDashboard() {
         {/* Bottom Contest & Quick actions */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4">
           {/* Ongoing / Next Contests */}
-          <div className="bg-[#111827]/80 backdrop-blur-md border border-[#2d3748] rounded-2xl p-6 flex flex-col justify-between">
-            <h3 className="font-bold text-lg flex items-center gap-2 mb-4">
+          <div className="bg-surface border border-outline-variant rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+            <h3 className="font-bold text-lg flex items-center gap-2 mb-4 text-on-surface">
               <Clock className="text-tertiary" /> Coding Contests Arena
             </h3>
             {activeContests.length > 0 ? (
@@ -344,26 +360,48 @@ export function StudentDashboard() {
                 {activeContests.map((contest: any) => {
                   const isLive = new Date(contest.startTime) <= now && new Date(contest.endTime) > now;
                   return (
-                    <div key={contest.id} className="flex justify-between items-center p-4 bg-[#1f2937]/50 rounded-xl border border-[#2d3748]">
-                      <div>
-                        <h4 className="font-bold text-white">{contest.title}</h4>
-                        <span className={`text-[10px] px-2 py-0.5 rounded font-extrabold ${isLive ? 'bg-red-500/20 text-red-500 border border-red-500/40' : 'bg-blue-500/20 text-blue-400 border border-blue-500/40'}`}>
-                          {isLive ? 'LIVE NOW' : 'UPCOMING'}
-                        </span>
+                    <div 
+                      key={contest.id} 
+                      className="group flex justify-between items-center p-5 bg-surface-container-lowest hover:bg-surface-container-low rounded-2xl border border-outline-variant hover:border-primary/50 transition-all duration-300 shadow-sm hover:shadow-md relative overflow-hidden"
+                    >
+                      {/* Subtle background glow for live contests */}
+                      {isLive && (
+                        <div className="absolute -left-10 -top-10 w-32 h-32 bg-error/10 rounded-full blur-2xl opacity-60 pointer-events-none" />
+                      )}
+                      
+                      <div className="relative z-10 flex flex-col gap-1.5">
+                        <h4 className="font-extrabold text-lg text-on-surface tracking-tight group-hover:text-primary transition-colors">
+                          {contest.title}
+                        </h4>
+                        <div className="flex items-center gap-3">
+                          <span className={`flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-full font-black uppercase tracking-wider ${
+                            isLive 
+                              ? 'bg-error/10 text-error border border-error/20 animate-pulse' 
+                              : 'bg-primary/10 text-primary border border-primary/20'
+                          }`}>
+                            {isLive && <span className="w-1.5 h-1.5 rounded-full bg-error" />}
+                            {isLive ? 'LIVE NOW' : 'UPCOMING'}
+                          </span>
+                          
+                          <span className="text-xs text-on-surface-variant font-medium flex items-center gap-1">
+                            <Clock size={12} />
+                            {isLive ? 'Ends soon' : new Date(contest.startTime).toLocaleDateString()}
+                          </span>
+                        </div>
                       </div>
                       {contest.isSubmitted || contest.isTerminated ? (
                         <Link 
                           to={`/app/contests/${contest.id}/leaderboard`}
-                          className="flex items-center gap-2 text-xs bg-surface-variant hover:bg-surface-container-high text-on-surface font-bold px-4 py-2 rounded-xl transition-all shadow-md"
+                          className="relative z-10 flex items-center gap-2 text-sm bg-surface-variant hover:bg-surface-container-high text-on-surface font-bold px-5 py-2.5 rounded-xl transition-all duration-300 shadow-sm active:scale-95"
                         >
-                          Results <Trophy size={14} />
+                          Results <Trophy size={16} className="group-hover:translate-x-1 transition-transform" />
                         </Link>
                       ) : (
                         <Link 
                           to={`/app/contests/${contest.id}/arena`}
-                          className="flex items-center gap-2 text-xs bg-primary hover:bg-primary-container text-white font-bold px-4 py-2 rounded-xl transition-all shadow-md"
+                          className="relative z-10 flex items-center gap-2 text-sm bg-primary hover:bg-primary/90 text-on-primary font-bold px-5 py-2.5 rounded-xl transition-all duration-300 shadow-sm active:scale-95 hover:shadow-primary/20 hover:shadow-lg"
                         >
-                          Enter <ArrowRight size={14} />
+                          Enter <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                         </Link>
                       )}
                     </div>
@@ -371,10 +409,10 @@ export function StudentDashboard() {
                 })}
               </div>
             ) : (
-              <div className="flex-1 py-8 flex flex-col items-center justify-center text-center border border-dashed border-[#2d3748] rounded-xl">
-                <Sparkles className="text-gray-600 mb-2" size={32} />
-                <p className="text-gray-400 font-medium">No live contests at the moment</p>
-                <Link to="/app/contests" className="text-primary-container hover:underline text-sm font-bold mt-2 flex items-center gap-1">
+              <div className="flex-1 py-8 flex flex-col items-center justify-center text-center border border-dashed border-outline-variant rounded-xl bg-surface-container-lowest">
+                <Sparkles className="text-outline mb-2" size={32} />
+                <p className="text-on-surface-variant font-medium">No live contests at the moment</p>
+                <Link to="/app/contests" className="text-primary hover:underline text-sm font-bold mt-2 flex items-center gap-1">
                   View Full Schedule <ArrowRight size={14} />
                 </Link>
               </div>
@@ -382,28 +420,28 @@ export function StudentDashboard() {
           </div>
 
           {/* Practice Hub Quick Links */}
-          <div className="bg-[#111827]/80 backdrop-blur-md border border-[#2d3748] rounded-2xl p-6 flex flex-col justify-between">
+          <div className="bg-surface border border-outline-variant rounded-2xl p-6 flex flex-col justify-between shadow-sm">
             <div>
-              <h3 className="font-bold text-lg flex items-center gap-2 mb-2">
-                <Code2 className="text-primary-container" /> Practice & Submissions Hub
+              <h3 className="font-bold text-lg flex items-center gap-2 mb-2 text-on-surface">
+                <Code2 className="text-primary" /> Practice & Submissions Hub
               </h3>
-              <p className="text-sm text-gray-400">Unlock your potential by solving our curated problems bank, reviewing test cases, and viewing details of past submissions.</p>
+              <p className="text-sm text-on-surface-variant">Unlock your potential by solving our curated problems bank, reviewing test cases, and viewing details of past submissions.</p>
             </div>
             
             <div className="grid grid-cols-2 gap-4 mt-6">
               <Link 
                 to="/app/practice" 
-                className="flex flex-col items-center gap-2 p-4 bg-[#1f2937]/30 border border-[#2d3748] rounded-xl hover:bg-primary/10 hover:border-primary/40 transition-all text-center group"
+                className="flex flex-col items-center gap-2 p-4 bg-surface-container-low border border-outline-variant rounded-xl hover:bg-surface-container-highest hover:border-primary transition-all text-center group shadow-sm"
               >
-                <Code2 className="text-primary-container group-hover:scale-110 transition-transform" size={24} />
-                <span className="font-bold text-sm">LeetCode Practice</span>
+                <Code2 className="text-primary group-hover:scale-110 transition-transform" size={24} />
+                <span className="font-bold text-sm text-on-surface">LeetCode Practice</span>
               </Link>
               <Link 
                 to="/app/submissions" 
-                className="flex flex-col items-center gap-2 p-4 bg-[#1f2937]/30 border border-[#2d3748] rounded-xl hover:bg-tertiary/10 hover:border-tertiary/40 transition-all text-center group"
+                className="flex flex-col items-center gap-2 p-4 bg-surface-container-low border border-outline-variant rounded-xl hover:bg-surface-container-highest hover:border-tertiary transition-all text-center group shadow-sm"
               >
                 <CheckCircle2 className="text-tertiary group-hover:scale-110 transition-transform" size={24} />
-                <span className="font-bold text-sm">Past Submissions</span>
+                <span className="font-bold text-sm text-on-surface">Past Submissions</span>
               </Link>
             </div>
           </div>
@@ -431,4 +469,3 @@ if (!String.prototype.hashCode) {
     return hash;
   };
 }
-

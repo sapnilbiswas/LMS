@@ -119,6 +119,7 @@ export class AuthService {
 
     const email = payload.email;
     const name = payload.name || 'Google User';
+    const picture = payload.picture || null;
 
     let user = await prisma.user.findUnique({
       where: { email },
@@ -126,16 +127,21 @@ export class AuthService {
     });
 
     if (!user) {
-      // Auto-create user. For now, assign to a default college or null
-      // Realistically, they might need a college code, but we will allow null collegeId for now
-      // Or require them to sign up with a college code first. Let's create them without a college for now.
       user = await prisma.user.create({
         data: {
           email,
           name,
+          avatarUrl: picture,
           passwordHash: '', // No password for OAuth
           role: 'USER',
         },
+        include: { college: true }
+      });
+    } else if (!user.avatarUrl && picture) {
+      // Update avatar if they didn't have one
+      user = await prisma.user.update({
+        where: { email },
+        data: { avatarUrl: picture },
         include: { college: true }
       });
     }

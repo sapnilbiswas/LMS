@@ -135,34 +135,43 @@ export class SubmissionController {
     try {
       const contestId = req.query.contestId as string;
       const problemId = req.query.problemId as string;
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 50;
 
       const where: any = { userId: req.user!.id };
       if (contestId) where.contestId = contestId;
       if (problemId) where.problemId = problemId;
 
-      const limit = parseInt(req.query.limit as string) || 1000;
-
       // Caching logic
       const { redis } = require('../config/redis');
-      const cacheKey = `submissions:list:${req.user!.id}:${contestId || ''}:${problemId || ''}:${limit}`;
+      const cacheKey = `submissions:list:${req.user!.id}:${contestId || ''}:${problemId || ''}:${page}:${limit}`;
       const cached = await redis.get(cacheKey);
       if (cached) {
         return res.json(JSON.parse(cached));
       }
 
-      const submissions = await req.prisma.submission.findMany({
-        where,
-        orderBy: { createdAt: 'desc' },
-        take: limit,
-        include: {
-          problem: { select: { title: true } }
-        }
-      });
+      const [submissions, totalCount] = await Promise.all([
+        req.prisma.submission.findMany({
+          where,
+          orderBy: { createdAt: 'desc' },
+          skip: (page - 1) * limit,
+          take: limit,
+          include: {
+            problem: { select: { title: true } }
+          }
+        }),
+        req.prisma.submission.count({ where })
+      ]);
+
+      const responseData = {
+        data: submissions,
+        meta: { totalPages: Math.ceil(totalCount / limit) }
+      };
 
       // Cache for 30 seconds to balance speed and data freshness
-      await redis.setex(cacheKey, 30, JSON.stringify(submissions));
+      await redis.setex(cacheKey, 30, JSON.stringify(responseData));
 
-      res.json(submissions);
+      res.json(responseData);
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
@@ -249,29 +258,40 @@ export class SubmissionController {
           });
         }
 
-        for (const tc of testcasesToRun) {
+        const testcasePromises = testcasesToRun.map(async (tc: any) => {
           try {
             const [inputStr, outputStr] = await Promise.all([
               getS3Text(tc.inputKey),
               getS3Text(tc.outputKey)
             ]);
 
-            judge0Payloads.push({
-              source_code: data.code,
-              language_id: data.judge0LangId,
-              stdin: inputStr,
-              expected_output: outputStr,
-              cpu_time_limit: problem.cpuTimeLimit || 2.0,
-              memory_limit: problem.memoryLimit || 256000
-            });
-
-            testcaseContext.push({
-              isCustom: false,
-              input: inputStr,
-              expectedOutput: outputStr
-            });
+            return {
+              payload: {
+                source_code: data.code,
+                language_id: data.judge0LangId,
+                stdin: inputStr,
+                expected_output: outputStr,
+                cpu_time_limit: problem.cpuTimeLimit || 2.0,
+                memory_limit: problem.memoryLimit || 256000
+              },
+              context: {
+                isCustom: false,
+                input: inputStr,
+                expectedOutput: outputStr
+              }
+            };
           } catch (err) {
             console.error('Failed to load testcase from storage', tc.id, err);
+            return null;
+          }
+        });
+
+        const resolvedTestcases = await Promise.all(testcasePromises);
+        
+        for (const res of resolvedTestcases) {
+          if (res) {
+            judge0Payloads.push(res.payload);
+            testcaseContext.push(res.context);
           }
         }
       }

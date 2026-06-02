@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../../api/axios';
 import { Building2, ArrowLeft, Shield, Sparkles, UserCheck } from 'lucide-react';
+import { Loader } from '../../components/ui/Loader';
 
 export function CollegeDetail() {
   const { id } = useParams();
@@ -66,25 +67,63 @@ export function CollegeDetail() {
     }
   };
 
-  if (loading) return <div className="p-8 bg-[#0a0f1d] text-white min-h-screen flex items-center justify-center">Loading...</div>;
-  if (!college) return <div className="p-8 bg-[#0a0f1d] text-white min-h-screen">College not found.</div>;
+  if (loading) {
+    return (
+      <div className="flex-1 flex flex-col h-full overflow-y-auto w-full">
+        <div className="p-4 md:p-8 max-w-7xl mx-auto w-full flex flex-col gap-6 relative h-full">
+          <div className="h-4 w-32 bg-surface-container-highest rounded mb-6 animate-pulse"></div>
+
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 bg-gradient-to-r from-tertiary/10 to-transparent p-6 rounded-2xl border border-tertiary/20 animate-pulse">
+            <div className="flex items-center gap-4">
+              <div className="p-4 bg-surface-container-highest rounded-2xl h-16 w-16"></div>
+              <div>
+                <div className="h-8 w-64 bg-surface-container-highest rounded mb-2"></div>
+                <div className="h-4 w-48 bg-surface-container-highest rounded"></div>
+              </div>
+            </div>
+            <div className="h-10 w-36 bg-surface-container-highest rounded-xl"></div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-pulse">
+            <div className="bg-surface-container-low border border-outline-variant rounded-2xl p-6 shadow-sm">
+              <div className="h-6 w-48 bg-surface-container-highest rounded mb-6"></div>
+              <div className="space-y-4">
+                {[1, 2].map((i) => (
+                  <div key={i} className="p-4 border border-outline-variant rounded-2xl bg-surface flex justify-between items-center h-20 shadow-sm">
+                    <div>
+                      <div className="h-5 w-32 bg-surface-container-highest rounded mb-2"></div>
+                      <div className="h-4 w-48 bg-surface-container-highest rounded"></div>
+                    </div>
+                    <div className="h-5 w-16 bg-surface-container-highest rounded-full"></div>
+                  </div>
+                ))}
+              </div>
+              <div className="w-full mt-6 h-12 bg-surface-container-highest rounded-2xl"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (!college) return <div className="flex-1 p-8 bg-background text-on-background h-full flex justify-center items-center">College not found.</div>;
 
   return (
-    <div className="p-8 flex flex-col h-full bg-[#0a0f1d] text-white min-h-screen w-full grid-bg">
-      <Link to="/super/colleges" className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-6 font-body-sm w-fit">
+    <div className="flex-1 flex flex-col h-full overflow-y-auto w-full">
+      <div className="p-4 md:p-8 max-w-7xl mx-auto w-full flex flex-col gap-6 relative h-full">
+      <Link to="/super/colleges" className="flex items-center gap-2 text-on-surface-variant hover:text-on-surface transition-colors mb-6 font-body-sm w-fit">
         <ArrowLeft size={16} /> Back to Institutions
       </Link>
 
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 bg-gradient-to-r from-primary/10 to-transparent p-6 rounded-2xl border border-primary/20 backdrop-blur-xl">
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-gray-900 border border-gray-800 rounded-xl">
-            <Building2 className="text-primary-container" size={28} />
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 bg-gradient-to-r from-tertiary/10 to-transparent p-6 rounded-2xl border border-tertiary/20 ">
+        <div className="flex items-center gap-4">
+          <div className="p-4 bg-surface border border-outline-variant rounded-2xl shadow-sm">
+            <Building2 className="text-tertiary" size={28} />
           </div>
           <div>
-            <h1 className="text-2xl font-extrabold flex items-center gap-2 text-white">
+            <h1 className="text-2xl font-extrabold flex items-center gap-2 text-on-surface">
               {college.name} <Sparkles size={18} className="text-yellow-500" />
             </h1>
-            <p className="font-mono text-xs text-gray-400 mt-1">Tenant ID: {college.id} • Slug: {college.slug}</p>
+            <p className="font-mono text-xs text-on-surface-variant mt-1">Tenant ID: {college.id} • Slug: {college.slug}</p>
           </div>
         </div>
         <div className="flex gap-3">
@@ -102,20 +141,20 @@ export function CollegeDetail() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-[#111827]/80 backdrop-blur-md border border-[#2d3748] rounded-2xl p-6">
-          <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-            <Shield size={20} className="text-primary-container" /> Institutional Administrators
+        <div className="bg-surface-container-low  border border-outline-variant rounded-2xl p-6 shadow-sm">
+          <h2 className="text-lg font-bold text-on-surface mb-4 flex items-center gap-2">
+            <Shield size={20} className="text-tertiary" /> Institutional Administrators
           </h2>
           <div className="space-y-4">
             {admins.map((adm) => (
-              <div key={adm.id} className="p-4 border border-[#2d3748] rounded-xl bg-[#1f2937]/30 flex justify-between items-center text-xs">
+              <div key={adm.id} className="p-4 border border-outline-variant rounded-2xl bg-surface flex justify-between items-center text-xs shadow-sm transition-transform hover:-translate-y-1">
                 <div>
-                  <p className="font-bold text-white text-sm flex items-center gap-1.5">
-                    <UserCheck size={14} className="text-primary-container" /> {adm.name}
+                  <p className="font-bold text-on-surface text-sm flex items-center gap-1.5">
+                    <UserCheck size={14} className="text-tertiary" /> {adm.name}
                   </p>
-                  <p className="text-gray-400 font-mono mt-1">{adm.email}</p>
+                  <p className="text-on-surface-variant font-mono mt-1">{adm.email}</p>
                 </div>
-                <span className="font-bold text-[10px] bg-primary/10 text-primary-container border border-primary/20 px-2 py-0.5 rounded">
+                <span className="font-bold text-[10px] bg-tertiary/10 text-tertiary border border-tertiary/20 px-2 py-0.5 rounded-full">
                   {adm.role}
                 </span>
               </div>
@@ -123,11 +162,12 @@ export function CollegeDetail() {
           </div>
           <button 
             onClick={provisionAdmin}
-            className="w-full mt-6 py-3 border border-dashed border-[#475569] hover:border-primary-container hover:text-primary-container hover:bg-primary/5 rounded-xl transition-all font-bold text-sm"
+            className="w-full mt-6 py-3 border border-dashed border-outline-variant hover:border-tertiary hover:text-tertiary hover:bg-tertiary/5 rounded-2xl transition-all font-bold text-sm text-on-surface-variant"
           >
             + Provision New Admin
           </button>
         </div>
+      </div>
       </div>
     </div>
   );

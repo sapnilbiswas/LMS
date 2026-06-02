@@ -13,9 +13,12 @@ router.get('/', async (req, res, next) => {
       return res.status(500).json({ error: { code: 'PRISMA_MISSING', message: 'Tenant database client not initialized' } });
     }
 
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 50;
+
     // Caching logic
     const { redis } = require('../config/redis');
-    const cacheKey = `leaderboard:global:${req.collegeId || 'public'}`;
+    const cacheKey = `leaderboard:global:${req.collegeId || 'public'}:${page}:${limit}`;
     
     const cached = await redis.get(cacheKey);
     if (cached) {
@@ -32,6 +35,7 @@ router.get('/', async (req, res, next) => {
         id: true,
         name: true,
         email: true,
+        avatarUrl: true,
         submissions: {
           where: {
             verdict: 'AC',
@@ -43,6 +47,7 @@ router.get('/', async (req, res, next) => {
       },
     });
 
+    // Pagination parameters already extracted above
     // Aggregate unique solves in memory
     const leaderboard = activeUsers.map((user: any) => {
       const uniqueSolves = new Set(user.submissions.map((s: any) => s.problemId)).size;
@@ -50,14 +55,24 @@ router.get('/', async (req, res, next) => {
         userId: user.id,
         name: user.name,
         email: user.email,
+        avatarUrl: user.avatarUrl,
         solvedCount: uniqueSolves,
       };
     }).sort((a: any, b: any) => b.solvedCount - a.solvedCount);
 
-    // Cache for 5 minutes (300 seconds)
-    await redis.setex(cacheKey, 300, JSON.stringify(leaderboard));
+    const totalPages = Math.ceil(leaderboard.length / limit);
+    const startIndex = (page - 1) * limit;
+    const paginatedLeaderboard = leaderboard.slice(startIndex, startIndex + limit);
 
-    res.json(leaderboard);
+    const responseData = {
+      data: paginatedLeaderboard,
+      meta: { totalPages }
+    };
+
+    // Cache for 5 minutes (300 seconds)
+    await redis.setex(cacheKey, 300, JSON.stringify(responseData));
+
+    res.json(responseData);
   } catch (err: any) {
     next(err);
   }

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { api } from '../api/axios';
 import { 
   Search, 
@@ -13,11 +14,14 @@ import {
   Terminal,
   GraduationCap,
   ShieldCheck,
-  Check
+  Check,
+  Sun,
+  Moon
 } from 'lucide-react';
 
 export function LandingPage() {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [showSignInDropdown, setShowSignInDropdown] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   

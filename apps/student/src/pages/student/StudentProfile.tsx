@@ -70,13 +70,13 @@ export function StudentProfile() {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-8 bg-[#0a0f1d] text-white">
+    <div className="flex-1 overflow-y-auto p-8 bg-background text-on-background">
       <div className="max-w-3xl mx-auto space-y-8 pb-12">
         
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight">My Profile</h1>
-            <p className="text-gray-400 mt-1">Manage your personal information and bio</p>
+            <p className="text-on-surface-variant mt-1">Manage your personal information and bio</p>
           </div>
           {!isEditing && (
             <button
@@ -89,8 +89,8 @@ export function StudentProfile() {
           )}
         </div>
 
-        <div className="bg-[#111827] border border-[#2d3748] rounded-3xl overflow-hidden shadow-2xl relative">
-          <div className="h-32 bg-gradient-to-r from-primary/40 to-tertiary/40"></div>
+        <div className="bg-surface border border-outline-variant rounded-3xl overflow-hidden shadow-2xl relative">
+          <div className="h-32 bg-gradient-to-r from-surface-container-highest to-tertiary/40"></div>
           
           <div className="px-8 pb-8 relative">
             <div className="flex justify-between items-end -mt-16 mb-6">
@@ -101,11 +101,12 @@ export function StudentProfile() {
                 <img 
                   src={isEditing && avatarUrl ? avatarUrl : currentAvatar} 
                   alt="Profile Avatar" 
-                  className="w-32 h-32 rounded-full border-4 border-[#111827] bg-[#1e293b] object-cover"
+                  className="w-32 h-32 rounded-full border-4 border-outline bg-surface-container-high object-cover"
+                  referrerPolicy="no-referrer"
                 />
                 {isEditing && (
-                  <div className={`absolute inset-0 flex items-center justify-center bg-black/50 rounded-full border-4 border-[#111827] transition-opacity ${isUploadingAvatar ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
-                    {isUploadingAvatar ? <Loader2 className="text-white animate-spin" size={24} /> : <Camera className="text-white" size={24} />}
+                  <div className={`absolute inset-0 flex items-center justify-center bg-black/50 rounded-full border-4 border-outline transition-opacity ${isUploadingAvatar ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+                    {isUploadingAvatar ? <Loader2 className="text-on-background animate-spin" size={24} /> : <Camera className="text-on-background" size={24} />}
                   </div>
                 )}
                 <input 
@@ -121,19 +122,19 @@ export function StudentProfile() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="space-y-6">
                 <div>
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
+                  <label className="text-xs font-bold text-outline uppercase tracking-wider mb-2 flex items-center gap-2">
                     <User size={14} /> Full Name
                   </label>
-                  <div className="text-lg font-bold text-white bg-[#1e293b]/50 p-3 rounded-xl border border-[#2d3748]">
+                  <div className="text-lg font-bold text-on-background bg-surface-container-high p-3 rounded-xl border border-outline-variant">
                     {user?.name}
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
+                  <label className="text-xs font-bold text-outline uppercase tracking-wider mb-2 flex items-center gap-2">
                     <Mail size={14} /> Email Address
                   </label>
-                  <div className="text-lg font-bold text-white bg-[#1e293b]/50 p-3 rounded-xl border border-[#2d3748]">
+                  <div className="text-lg font-bold text-on-background bg-surface-container-high p-3 rounded-xl border border-outline-variant">
                     {user?.email}
                   </div>
                 </div>
@@ -145,14 +146,14 @@ export function StudentProfile() {
                     <label className="text-xs font-bold text-primary-container uppercase tracking-wider mb-2 flex items-center gap-2">
                       <Camera size={14} /> Profile Picture
                     </label>
-                    <div className="text-sm text-gray-400 bg-[#1e293b]/50 p-4 rounded-xl border border-[#2d3748]">
+                    <div className="text-sm text-on-surface-variant bg-surface-container-high p-4 rounded-xl border border-outline-variant">
                       Click on your avatar above to upload a new profile picture directly.
                     </div>
                   </div>
                 )}
 
                 <div>
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
+                  <label className="text-xs font-bold text-outline uppercase tracking-wider mb-2 flex items-center gap-2">
                     <BookOpen size={14} /> About Me (Bio)
                   </label>
                   {isEditing ? (
@@ -161,11 +162,11 @@ export function StudentProfile() {
                       onChange={(e) => setBio(e.target.value)}
                       placeholder="Write a little bit about yourself, your favorite programming languages, or your goals!"
                       rows={5}
-                      className="w-full bg-[#1e293b] border border-[#2d3748] focus:border-primary-container focus:ring-1 focus:ring-primary-container rounded-xl p-3 text-white transition-all resize-none outline-none"
+                      className="w-full bg-surface-container-high border border-outline-variant focus:border-primary-container focus:ring-1 focus:ring-primary-container rounded-xl p-3 text-on-background transition-all resize-none outline-none"
                     />
                   ) : (
-                    <div className="text-gray-300 bg-[#1e293b]/50 p-4 rounded-xl border border-[#2d3748] min-h-[120px] whitespace-pre-wrap">
-                      {user?.bio || <span className="text-gray-500 italic">No bio provided yet. Click 'Edit Profile' to add one!</span>}
+                    <div className="text-on-surface-variant bg-surface-container-high p-4 rounded-xl border border-outline-variant min-h-[120px] whitespace-pre-wrap">
+                      {user?.bio || <span className="text-outline italic">No bio provided yet. Click 'Edit Profile' to add one!</span>}
                     </div>
                   )}
                 </div>
@@ -173,11 +174,11 @@ export function StudentProfile() {
             </div>
 
             {isEditing && (
-              <div className="mt-8 pt-6 border-t border-[#2d3748] flex justify-end gap-3">
+              <div className="mt-8 pt-6 border-t border-outline-variant flex justify-end gap-3">
                 <button
                   onClick={handleCancel}
                   disabled={isSaving}
-                  className="px-6 py-2.5 rounded-xl font-bold text-gray-400 hover:text-white hover:bg-[#1e293b] transition-all flex items-center gap-2"
+                  className="px-6 py-2.5 rounded-xl font-bold text-on-surface-variant hover:text-on-background hover:bg-surface-container-high transition-all flex items-center gap-2"
                 >
                   <X size={18} /> Cancel
                 </button>

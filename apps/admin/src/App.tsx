@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthLayout } from './components/layout/AuthLayout';
 import { AdminLayout } from './components/layout/AdminLayout';
 import { AdminLogin } from './pages/auth/AdminLogin';
@@ -10,12 +11,13 @@ import { ContestManager } from './pages/admin/ContestManager';
 import { LiveMonitor } from './pages/admin/LiveMonitor';
 import { Classrooms } from './pages/admin/Classrooms';
 import { GlobalLeaderboard } from './pages/admin/GlobalLeaderboard';
+import { Loader } from './components/ui/Loader';
 
 const NotFound = () => <div className="p-8 text-center"><h1 className="text-4xl font-bold">404</h1><p>Not Found</p></div>;
 
 function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode, allowedRoles?: string[] }) {
   const { user, isLoading, logout } = useAuth();
-  if (isLoading) return <div className="h-screen w-screen flex items-center justify-center">Loading...</div>;
+  if (isLoading) return <Loader fullScreen message="Loading..." />;
   if (!user) return <Navigate to="/auth/admin-login" replace />;
   
   if (allowedRoles && !allowedRoles.includes(user.role)) {
@@ -40,6 +42,7 @@ import { Toaster } from 'react-hot-toast';
 function App() {
   return (
     <AuthProvider>
+      <ThemeProvider>
       <Toaster position="bottom-right" />
       <Router>
         <Routes>
@@ -63,6 +66,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Router>
+      </ThemeProvider>
     </AuthProvider>
   );
 }

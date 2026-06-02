@@ -44,19 +44,26 @@ export const judgeWorker = new Worker('judge', async (job) => {
     const judge0Payloads = [];
     const expectedOutputs: string[] = [];
 
-    for (const tc of testcases) {
+    const testcasePromises = testcases.map(async (tc) => {
       const stdin = await getS3Text(tc.inputKey);
       const expectedOutput = await getS3Text(tc.outputKey);
-      expectedOutputs.push(expectedOutput);
+      return {
+        expectedOutput,
+        payload: {
+          source_code: sourceCode,
+          language_id: judge0LangId,
+          stdin,
+          expected_output: expectedOutput,
+          cpu_time_limit: problem.cpuTimeLimit || 2.0,
+          memory_limit: problem.memoryLimit || 256000
+        }
+      };
+    });
 
-      judge0Payloads.push({
-        source_code: sourceCode,
-        language_id: judge0LangId,
-        stdin,
-        expected_output: expectedOutput,
-        cpu_time_limit: problem.cpuTimeLimit || 2.0,
-        memory_limit: problem.memoryLimit || 256000
-      });
+    const resolvedTestcases = await Promise.all(testcasePromises);
+    for (const res of resolvedTestcases) {
+      expectedOutputs.push(res.expectedOutput);
+      judge0Payloads.push(res.payload);
     }
 
     const rawResults = await Judge0Service.runSynchronousBatch(judge0Payloads);

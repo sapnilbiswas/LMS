@@ -1,9 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 async function main() {
-  const problem = await prisma.problem.findFirst();
-  if (problem) {
-    console.log(problem.id);
-  }
+  const users = await prisma.user.findMany({ include: { _count: { select: { submissions: true } } } });
+  console.log(users.map(u => `${u.email}: ${u._count.submissions} submissions`));
 }
-main();
+main().finally(() => prisma.$disconnect());

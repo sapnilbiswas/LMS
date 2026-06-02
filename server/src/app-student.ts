@@ -50,13 +50,15 @@ const globalLimiter = rateLimit({
 app.use(globalLimiter);
 
 app.use(cors({
-  origin: process.env.CLIENT_ORIGIN?.split(',') || ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002'],
+  origin: true, // Allow all origins for ngrok testing
   credentials: true,
 }));
 
 app.use(express.json({ limit: '50mb' }));
 app.use(cookieParser());
 app.use(pinoHttp({ logger }));
+
+import studentRouter from './routes/student';
 
 // Student Routes
 app.use('/auth', authRouter);
@@ -65,6 +67,7 @@ app.use('/contests', contestRouter);
 app.use('/submissions', submissionRouter);
 app.use('/problems', problemRouter);
 app.use('/leaderboard', leaderboardRouter);
+app.use('/student', studentRouter);
 
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'Student Backend is running' });

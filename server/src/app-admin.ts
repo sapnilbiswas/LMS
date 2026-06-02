@@ -37,7 +37,7 @@ const globalLimiter = rateLimit({
 app.use(globalLimiter);
 
 app.use(cors({
-  origin: process.env.CLIENT_ORIGIN?.split(',') || ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002'],
+  origin: true, // Allow all origins for ngrok testing
   credentials: true,
 }));
 

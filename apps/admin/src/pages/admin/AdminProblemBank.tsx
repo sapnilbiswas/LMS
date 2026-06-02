@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
 import { Database, Search, Plus, FileCode2, Edit, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Loader } from '../../components/ui/Loader';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
@@ -39,52 +40,105 @@ export function AdminProblemBank() {
       setLoading(false);
     }
   };
+  if (loading) {
+    return (
+      <div className="flex-1 flex flex-col h-full overflow-y-auto w-full">
+        <div className="p-4 md:p-8 max-w-7xl mx-auto w-full flex flex-col gap-6 relative h-full">
+          <div className="flex justify-between items-center mb-2 shrink-0 bg-surface-container-low border border-outline-variant p-6 rounded-2xl shadow-sm animate-pulse">
+            <div>
+              <div className="h-8 w-48 bg-surface-container-highest rounded mb-2"></div>
+              <div className="h-4 w-72 bg-surface-container-highest rounded"></div>
+            </div>
+            <div className="h-10 w-36 bg-surface-container-highest rounded-xl"></div>
+          </div>
+
+          <div className="bg-surface-container-low border border-outline-variant rounded-2xl flex-1 flex flex-col overflow-hidden shadow-sm animate-pulse">
+            <div className="p-5 border-b border-outline-variant flex gap-4 bg-surface-container-lowest">
+              <div className="h-10 w-96 max-w-sm bg-surface-container-highest rounded-xl"></div>
+            </div>
+
+            <div className="flex-1 overflow-hidden">
+              <table className="w-full text-left whitespace-nowrap">
+                <thead className="bg-surface-container sticky top-0 z-10 border-b border-outline-variant">
+                  <tr>
+                    {[1, 2, 3, 4].map((i) => (
+                      <th key={i} className="px-6 py-4"><div className="h-4 w-24 bg-surface-container-highest rounded"></div></th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline-variant">
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
+                    <tr key={i}>
+                      <td className="px-6 py-5">
+                        <div className="flex items-center gap-3">
+                          <div className="h-6 w-6 bg-surface-container-highest rounded"></div>
+                          <div className="h-5 w-48 bg-surface-container-highest rounded"></div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-5"><div className="h-6 w-20 bg-surface-container-highest rounded-full"></div></td>
+                      <td className="px-6 py-5"><div className="h-6 w-24 bg-surface-container-highest rounded-full"></div></td>
+                      <td className="px-6 py-5"><div className="h-6 w-16 bg-surface-container-highest rounded ml-auto"></div></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+
+
+
 
   return (
-    <div className="p-8 flex flex-col h-full">
-      <div className="flex justify-between items-end mb-8 shrink-0">
+    <div className="flex-1 flex flex-col h-full overflow-y-auto w-full">
+      <div className="p-4 md:p-8 max-w-7xl mx-auto w-full flex flex-col gap-6 relative h-full">
+      <div className="flex justify-between items-center mb-2 shrink-0 bg-surface-container-low border border-outline-variant  p-6 rounded-2xl shadow-sm">
         <div>
-          <h1 className="font-headline-lg font-bold text-on-background mb-2 flex items-center gap-2">
-            <Database className="text-primary" /> Problem Bank
+          <h1 className="font-headline-lg font-extrabold text-on-surface mb-2 flex items-center gap-2">
+            <Database className="text-tertiary" /> Problem Bank
           </h1>
           <p className="text-on-surface-variant font-body-md">Manage your institution's algorithmic problems.</p>
         </div>
         <Link 
           to="/admin/problems/new"
-          className="bg-primary text-on-primary px-4 py-2 rounded-lg font-label-caps flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-sm"
+          className="bg-primary text-on-primary px-5 py-2.5 rounded-xl font-label-caps flex items-center gap-2 hover:bg-primary-container transition-colors shadow-md"
         >
-          <Plus size={16} /> New Problem
+          <Plus size={18} /> New Problem
         </Link>
       </div>
 
-      <div className="bg-surface border border-outline-variant rounded-xl flex-1 flex flex-col overflow-hidden">
-        <div className="p-4 border-b border-outline-variant flex gap-4 bg-surface-container-low">
+      <div className="bg-surface-container-low  border border-outline-variant rounded-2xl flex-1 flex flex-col overflow-hidden shadow-sm">
+        <div className="p-5 border-b border-outline-variant flex gap-4 bg-surface-container-lowest">
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" size={18} />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant" size={18} />
             <input 
               type="text"
               placeholder="Search problems..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-surface border border-outline-variant rounded-lg text-sm focus:ring-1 focus:ring-primary focus:border-primary outline-none"
+              className="w-full pl-10 pr-4 py-2.5 bg-surface border border-outline-variant rounded-xl text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all"
             />
           </div>
         </div>
 
-        <div className="flex-1 overflow-auto">
+        <div className="flex-1 overflow-auto scrollbar-thin">
           <table className="w-full text-left whitespace-nowrap">
             <thead className="bg-surface-container sticky top-0 z-10 border-b border-outline-variant">
               <tr>
-                <th className="px-6 py-3 font-label-caps text-on-surface-variant">Title</th>
-                <th className="px-6 py-3 font-label-caps text-on-surface-variant">Difficulty</th>
-                <th className="px-6 py-3 font-label-caps text-on-surface-variant">Status</th>
-                <th className="px-6 py-3 font-label-caps text-on-surface-variant text-right">Actions</th>
+                <th className="px-6 py-4 font-label-caps text-on-surface-variant">Title</th>
+                <th className="px-6 py-4 font-label-caps text-on-surface-variant">Difficulty</th>
+                <th className="px-6 py-4 font-label-caps text-on-surface-variant">Status</th>
+                <th className="px-6 py-4 font-label-caps text-on-surface-variant text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant">
               {problems.map((prob) => (
-                <tr key={prob.id} className="hover:bg-surface-container-lowest transition-colors group">
-                  <td className="px-6 py-4">
+                <tr key={prob.id} className="hover:bg-surface-variant transition-colors group">
+                  <td className="px-6 py-5">
                     <div className="flex items-center gap-3">
                       <FileCode2 className="text-on-surface-variant" size={20} />
                       <div>
@@ -94,25 +148,25 @@ export function AdminProblemBank() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4">
-                    <span className={`inline-flex items-center px-2 py-1 rounded font-label-caps text-[10px] ${
-                      prob.difficulty === 'EASY' ? 'bg-[green]/10 text-[green]' :
-                      prob.difficulty === 'MEDIUM' ? 'bg-[#ff9900]/10 text-[#ff9900]' :
-                      'bg-error-container text-on-error-container'
+                  <td className="px-6 py-5">
+                    <span className={`inline-flex items-center px-3 py-1 rounded-full font-bold text-[10px] ${
+                      prob.difficulty === 'EASY' ? 'bg-green-500/10 text-green-400 border border-green-500/20' :
+                      prob.difficulty === 'MEDIUM' ? 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20' :
+                      'bg-red-500/10 text-red-400 border border-red-500/20'
                     }`}>
                       {prob.difficulty}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
-                    <span className={`inline-flex items-center px-2 py-1 rounded font-label-caps text-[10px] ${
-                      prob.visibility === 'PUBLIC' ? 'bg-primary-container/20 text-primary' :
-                      prob.visibility === 'DRAFT' ? 'bg-surface-variant text-on-surface-variant' :
-                      'bg-secondary-container/20 text-secondary'
+                  <td className="px-6 py-5">
+                    <span className={`inline-flex items-center px-3 py-1 rounded-full font-bold text-[10px] ${
+                      prob.visibility === 'PUBLIC' ? 'bg-surface-container-highest text-primary border border-primary' :
+                      prob.visibility === 'DRAFT' ? 'bg-surface-variant text-on-surface-variant border border-outline-variant' :
+                      'bg-secondary-container text-secondary border border-secondary'
                     }`}>
                       {prob.visibility || 'DRAFT'}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-right">
+                  <td className="px-6 py-5 text-right">
                     <div className="flex items-center justify-end gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
                       {prob.visibility !== 'PUBLIC' ? (
                         <button 
@@ -181,28 +235,29 @@ export function AdminProblemBank() {
 
         {/* Pagination Controls */}
         {totalPages > 1 && (
-          <div className="px-6 py-4 border-t border-outline-variant bg-surface flex items-center justify-between">
+          <div className="px-6 py-5 border-t border-outline-variant bg-surface-container-lowest flex items-center justify-between">
             <span className="text-sm text-on-surface-variant font-medium">
-              Page {page} of {totalPages}
+              Page <span className="font-bold text-on-surface">{page}</span> of <span className="font-bold text-on-surface">{totalPages}</span>
             </span>
             <div className="flex gap-2">
               <button
                 disabled={page === 1}
                 onClick={() => setPage(p => Math.max(1, p - 1))}
-                className="p-2 rounded-lg border border-outline-variant text-on-surface hover:bg-surface-variant disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="p-2.5 rounded-xl border border-outline-variant text-on-surface hover:bg-surface-variant disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
               >
                 <ChevronLeft size={18} />
               </button>
               <button
                 disabled={page === totalPages}
                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                className="p-2 rounded-lg border border-outline-variant text-on-surface hover:bg-surface-variant disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="p-2.5 rounded-xl border border-outline-variant text-on-surface hover:bg-surface-variant disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
               >
                 <ChevronRight size={18} />
               </button>
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

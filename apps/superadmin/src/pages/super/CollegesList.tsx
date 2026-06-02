@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
 import { Building2, Search, Plus, MoreVertical, ShieldAlert, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Loader } from '../../components/ui/Loader';
 
 export function CollegesList() {
   const [colleges, setColleges] = useState<any[]>([]);
@@ -21,6 +22,8 @@ export function CollegesList() {
     fetchColleges(page);
   }, [page]);
 
+
+
   const fetchColleges = async (pageNum: number) => {
     setLoading(true);
     try {
@@ -35,6 +38,8 @@ export function CollegesList() {
       setLoading(false);
     }
   };
+
+
 
   const handleCreate = async () => {
     const name = prompt('Enter College Name:');
@@ -62,15 +67,63 @@ export function CollegesList() {
     }
     setOpenDropdownId(null);
   };
+  if (loading && colleges.length === 0) {
+    return (
+      <div className="flex-1 flex flex-col h-full overflow-y-auto w-full">
+        <div className="p-4 md:p-8 max-w-7xl mx-auto w-full flex flex-col gap-6 relative h-full">
+          <div className="flex justify-between items-end mb-8 shrink-0 animate-pulse">
+            <div>
+              <div className="h-8 w-48 bg-surface-container-highest rounded mb-2"></div>
+              <div className="h-4 w-72 bg-surface-container-highest rounded"></div>
+            </div>
+            <div className="h-10 w-36 bg-surface-container-highest rounded-xl"></div>
+          </div>
+
+          <div className="bg-surface-container-low border border-outline-variant rounded-2xl flex-1 flex flex-col overflow-hidden shadow-sm animate-pulse">
+            <div className="p-4 border-b border-outline-variant flex gap-4 bg-surface-container">
+              <div className="h-10 w-96 max-w-sm bg-surface-container-highest rounded-xl"></div>
+            </div>
+
+            <div className="flex-1 overflow-hidden">
+              <table className="w-full text-left whitespace-nowrap">
+                <thead className="bg-surface-container sticky top-0 z-10 border-b border-outline-variant text-xs font-bold text-on-surface-variant uppercase tracking-wider">
+                  <tr>
+                    {[1, 2, 3, 4].map((i) => (
+                      <th key={i} className="px-6 py-3"><div className="h-4 w-24 bg-surface-container-highest rounded"></div></th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline-variant">
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
+                    <tr key={i}>
+                      <td className="px-6 py-4">
+                        <div className="h-5 w-40 bg-surface-container-highest rounded mb-1.5"></div>
+                        <div className="h-3 w-48 bg-surface-container-highest rounded"></div>
+                      </td>
+                      <td className="px-6 py-4"><div className="h-5 w-32 bg-surface-container-highest rounded"></div></td>
+                      <td className="px-6 py-4"><div className="h-5 w-20 bg-surface-container-highest rounded-full"></div></td>
+                      <td className="px-6 py-4 text-right"><div className="h-5 w-16 bg-surface-container-highest rounded ml-auto"></div></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
 
   return (
-    <div className="p-8 flex flex-col h-full bg-[#0a0f1d] text-white w-full grid-bg">
+    <div className="flex-1 flex flex-col h-full overflow-y-auto w-full">
+      <div className="p-4 md:p-8 max-w-7xl mx-auto w-full flex flex-col gap-6 relative h-full">
       <div className="flex justify-between items-end mb-8 shrink-0">
         <div>
-          <h1 className="font-headline-lg font-bold text-white mb-2 flex items-center gap-2">
-            <Building2 className="text-primary-container" /> Institutions
+          <h1 className="font-headline-lg font-bold text-on-surface mb-2 flex items-center gap-2">
+            <Building2 className="text-tertiary" /> Institutions
           </h1>
-          <p className="text-gray-400 font-body-md">Manage all registered colleges across the platform.</p>
+          <p className="text-on-surface-variant font-body-md">Manage all registered colleges across the platform.</p>
         </div>
         <button 
           onClick={handleCreate}
@@ -80,21 +133,21 @@ export function CollegesList() {
         </button>
       </div>
 
-      <div className="bg-[#111827]/80 backdrop-blur-md border border-[#2d3748] rounded-2xl flex-1 flex flex-col overflow-hidden">
-        <div className="p-4 border-b border-[#2d3748] flex gap-4 bg-[#1f2937]/30">
+      <div className="bg-surface-container-low  border border-outline-variant rounded-2xl flex-1 flex flex-col overflow-hidden shadow-sm">
+        <div className="p-4 border-b border-outline-variant flex gap-4 bg-surface-container">
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" size={18} />
             <input 
               type="text"
               placeholder="Search institutions..."
-              className="w-full pl-9 pr-4 py-2 bg-[#0d111d] border border-[#2d3748] rounded-xl text-sm focus:border-primary-container outline-none"
+              className="w-full pl-9 pr-4 py-2 bg-surface border border-outline-variant rounded-xl text-sm focus:border-tertiary outline-none text-on-surface placeholder:text-on-surface-variant/70 transition-colors"
             />
           </div>
         </div>
 
         <div className="flex-1 overflow-auto scrollbar-thin">
           <table className="w-full text-left whitespace-nowrap">
-            <thead className="bg-[#1f2937]/50 sticky top-0 z-10 border-b border-[#2d3748] text-xs font-bold text-gray-400 uppercase tracking-wider">
+            <thead className="bg-surface-container sticky top-0 z-10 border-b border-outline-variant text-xs font-bold text-on-surface-variant uppercase tracking-wider">
               <tr>
                 <th className="px-6 py-3 font-semibold">Name</th>
                 <th className="px-6 py-3 font-semibold">Invite Slug</th>
@@ -102,14 +155,14 @@ export function CollegesList() {
                 <th className="px-6 py-3 font-semibold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#2d3748]">
+            <tbody className="divide-y divide-outline-variant">
               {colleges.map((college) => (
-                <tr key={college.id} className="hover:bg-[#1f2937]/30 transition-colors group">
+                <tr key={college.id} className="hover:bg-surface-variant transition-colors group">
                   <td className="px-6 py-4">
-                    <div className="font-semibold text-white">{college.name}</div>
-                    <div className="font-mono text-xs text-gray-500 mt-1">{college.id}</div>
+                    <div className="font-semibold text-on-surface">{college.name}</div>
+                    <div className="font-mono text-xs text-on-surface-variant/70 mt-1">{college.id}</div>
                   </td>
-                  <td className="px-6 py-4 font-mono text-gray-300">{college.slug}</td>
+                  <td className="px-6 py-4 font-mono text-on-surface/90">{college.slug}</td>
                   <td className="px-6 py-4">
                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-bold text-[10px] ${
                       college.status === 'ACTIVE' ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'
@@ -120,7 +173,7 @@ export function CollegesList() {
                   <td className="px-6 py-4 text-right relative">
                     <Link 
                       to={`/super/colleges/${college.id}`}
-                      className="text-primary-container hover:underline font-bold mr-4 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="text-tertiary hover:underline font-bold mr-4 opacity-0 group-hover:opacity-100 transition-opacity"
                     >
                       Manage
                     </Link>
@@ -130,19 +183,19 @@ export function CollegesList() {
                           e.stopPropagation();
                           setOpenDropdownId(openDropdownId === college.id ? null : college.id);
                         }}
-                        className="text-gray-400 hover:text-white transition-colors p-1 rounded hover:bg-gray-800 opacity-0 group-hover:opacity-100 focus:opacity-100"
+                        className="text-on-surface-variant hover:text-on-surface transition-colors p-1 rounded hover:bg-surface-variant opacity-0 group-hover:opacity-100 focus:opacity-100"
                       >
                         <MoreVertical size={16} />
                       </button>
                       
                       {openDropdownId === college.id && (
-                        <div className="absolute right-0 mt-2 w-48 bg-[#1f2937] border border-[#2d3748] rounded-xl shadow-xl z-[100] overflow-hidden">
+                        <div className="absolute right-0 mt-2 w-48 bg-surface border border-outline-variant rounded-xl shadow-xl z-[100] overflow-hidden">
                           <button 
                             onClick={(e) => {
                               e.stopPropagation();
                               toggleStatus(college.id, college.status);
                             }}
-                            className="w-full text-left px-4 py-3 text-sm text-gray-300 hover:bg-[#374151] hover:text-white transition-colors flex items-center gap-2"
+                            className="w-full text-left px-4 py-3 text-sm text-on-surface/90 hover:bg-surface-variant hover:text-on-surface transition-colors flex items-center gap-2"
                           >
                             <ShieldAlert size={16} className={college.status === 'ACTIVE' ? 'text-red-400' : 'text-green-400'} />
                             {college.status === 'ACTIVE' ? 'Suspend Institution' : 'Activate Institution'}
@@ -155,7 +208,7 @@ export function CollegesList() {
               ))}
               {colleges.length === 0 && !loading && (
                 <tr>
-                  <td colSpan={4} className="px-6 py-12 text-center text-gray-500 font-semibold">
+                  <td colSpan={4} className="px-6 py-12 text-center text-on-surface-variant font-semibold">
                     No colleges found. Create one to get started.
                   </td>
                 </tr>
@@ -165,28 +218,29 @@ export function CollegesList() {
         </div>
         
         {totalPages > 1 && (
-          <div className="p-4 border-t border-[#2d3748] bg-[#1f2937]/30 flex items-center justify-between">
-            <p className="text-sm text-gray-400">
-              Page <span className="font-bold text-white">{page}</span> of <span className="font-bold text-white">{totalPages}</span>
+          <div className="p-4 border-t border-outline-variant bg-surface-container flex items-center justify-between">
+            <p className="text-sm text-on-surface-variant">
+              Page <span className="font-bold text-on-surface">{page}</span> of <span className="font-bold text-on-surface">{totalPages}</span>
             </p>
             <div className="flex gap-2">
               <button 
                 onClick={() => setPage(p => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="p-2 rounded-lg bg-[#2d3748] text-white disabled:opacity-50 hover:bg-[#374151] transition-colors"
+                className="p-2 rounded-lg bg-surface border border-outline-variant text-on-surface disabled:opacity-50 hover:bg-surface-variant transition-colors"
               >
                 <ChevronLeft size={16} />
               </button>
               <button 
                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="p-2 rounded-lg bg-[#2d3748] text-white disabled:opacity-50 hover:bg-[#374151] transition-colors"
+                className="p-2 rounded-lg bg-surface border border-outline-variant text-on-surface disabled:opacity-50 hover:bg-surface-variant transition-colors"
               >
                 <ChevronRight size={16} />
               </button>
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

@@ -70,13 +70,13 @@ export function AdminLogin() {
 
         <button
           type="submit"
-          className="w-full py-3 mt-6 bg-primary text-on-primary rounded-lg font-bold hover:bg-primary/90 transition-colors shadow-sm"
+          className="w-full py-3 mt-6 bg-primary text-on-primary rounded-lg font-bold hover:bg-surface-container-highest transition-colors shadow-sm"
         >
           Sign In as Admin
         </button>
       </form>
 
-      <div className="mt-6 text-center pt-4 border-t border-outline-variant/50">
+      <div className="mt-6 text-center pt-4 border-t border-outline-variant">
         <Link to="/auth/login" className="text-secondary hover:text-primary transition-colors font-body-sm">
           Return to Student Login
         </Link>

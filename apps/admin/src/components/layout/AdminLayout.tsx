@@ -1,11 +1,14 @@
-import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { LogOut, LayoutDashboard, Database, Trophy, Users, Shield, ArrowRight } from 'lucide-react';
+import { useTheme } from '../../contexts/ThemeContext';
+import { LogOut, LayoutDashboard, Database, Trophy, Users, Shield, ArrowRight, Sun, Moon, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export function AdminLayout() {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
-  const location = useLocation();
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -20,58 +23,94 @@ export function AdminLayout() {
   ];
 
   return (
-    <div className="min-h-screen flex bg-background text-on-background">
-      {/* Sidebar */}
-      <aside className="w-64 flex-shrink-0 bg-surface border-r border-outline-variant flex flex-col h-screen sticky top-0">
-        <div className="p-6">
-          <h1 className="font-headline-sm font-bold text-primary flex items-center gap-2">
-            <Shield size={24} />
-            College Admin
-          </h1>
+    <div className="min-h-screen flex bg-background text-on-background overflow-hidden relative">
+      {/* Sleek Sidebar matching Theme */}
+      <aside className={`shrink-0 bg-surface border-r border-outline-variant flex flex-col justify-between h-screen sticky top-0 z-50 shadow-sm transition-all duration-300 ${isCollapsed ? 'w-20' : 'w-68'}`}>
+        
+        {/* Branding & Logo */}
+        <div className="p-6 border-b border-outline-variant flex items-center justify-between gap-3 overflow-hidden">
+          <div className="flex items-center gap-3">
+            <div className="p-2 shrink-0 bg-surface-container-highest border border-outline-variant rounded-xl flex items-center justify-center">
+              <Shield className="text-primary" size={24} />
+            </div>
+            {!isCollapsed && <span className="font-headline-sm font-bold tracking-tight text-primary truncate">Admin Portal</span>}
+          </div>
         </div>
 
-        <nav className="flex-1 px-4 py-2 space-y-1">
+        {/* Dynamic Navigation Items */}
+        <nav className="flex-1 py-6 px-4 space-y-1.5 overflow-y-auto overflow-x-hidden">
           {navItems.map((item) => {
-            const isActive = location.pathname === item.path || (item.path !== '/admin' && location.pathname.startsWith(item.path));
             return (
-              <Link
+              <NavLink 
                 key={item.path}
-                to={item.path}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg font-body-sm transition-colors ${
-                  isActive 
-                    ? 'bg-primary-container text-on-primary-container font-semibold' 
-                    : 'text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface'
-                }`}
+                to={item.path} 
+                end={item.path === '/admin'}
+                title={isCollapsed ? item.label : undefined}
+                className={({ isActive }) => 
+                  `flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-body-md ${
+                    isActive 
+                      ? 'bg-primary text-on-primary font-bold shadow-md shadow-primary/20' 
+                      : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'
+                  } ${isCollapsed ? 'justify-center' : ''}`
+                }
               >
-                <item.icon size={18} className={isActive ? 'text-primary' : 'text-on-surface-variant'} />
-                {item.label}
-              </Link>
+                <item.icon size={20} className="shrink-0" />
+                {!isCollapsed && <span className="truncate">{item.label}</span>}
+              </NavLink>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-outline-variant">
-          <div className="flex items-center gap-3 mb-4 px-2">
-            <div className="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-bold">
-              {user?.name?.[0] || 'A'}
+        {/* Bottom Actions & User Card */}
+        <div className="flex flex-col">
+          {/* Toggle Sidebar Button */}
+          <button 
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            className="flex items-center justify-center py-3 bg-surface hover:bg-surface-container-high text-on-surface-variant transition-colors border-t border-outline-variant"
+            title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+          >
+            {isCollapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
+          </button>
+
+          {/* User Card */}
+          <div className="p-4 border-t border-outline-variant flex flex-col gap-3 bg-surface-container-lowest">
+            <div className={`flex items-center ${isCollapsed ? 'justify-center p-2' : 'gap-3 px-3 py-2'} bg-surface-container-low rounded-xl border border-outline-variant`}>
+              <div className="w-10 h-10 flex items-center justify-center bg-primary-container text-on-primary-container rounded-full shrink-0 ring-2 ring-primary font-bold">
+                {user?.name?.[0] || 'A'}
+              </div>
+              {!isCollapsed && (
+                <div className="flex flex-col min-w-0">
+                  <span className="font-body-sm font-bold truncate text-on-surface">{user?.name || 'Admin'}</span>
+                  <span className="text-[10px] font-bold text-primary tracking-widest uppercase truncate">ADMIN</span>
+                </div>
+              )}
             </div>
-            <div className="flex flex-col overflow-hidden">
-              <span className="font-body-sm font-semibold truncate">{user?.name}</span>
-              <span className="font-code-sm text-[10px] text-on-surface-variant truncate">{user?.email}</span>
+
+            <div className={`flex ${isCollapsed ? 'flex-col' : ''} gap-2`}>
+              <button 
+                onClick={toggleTheme}
+                className="flex items-center justify-center gap-2 flex-1 py-2.5 bg-surface-container hover:bg-surface-container-high rounded-xl transition-colors font-bold text-sm text-on-surface"
+                title="Toggle Theme"
+              >
+                {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+              <button 
+                onClick={handleLogout} 
+                className="flex items-center justify-center gap-2 flex-1 py-2.5 text-error hover:bg-error-container hover:text-on-error-container rounded-xl transition-colors font-bold text-sm"
+                title="Logout"
+              >
+                <LogOut size={18} />
+              </button>
             </div>
           </div>
-          <button 
-            onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 py-2 text-error hover:bg-error-container/50 rounded-lg transition-colors font-body-sm"
-          >
-            <LogOut size={16} /> Logout
-          </button>
         </div>
       </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
-        <Outlet />
+      {/* Main Content Area */}
+      <main className="flex-1 h-screen overflow-hidden flex flex-col min-h-0 relative z-10">
+        <div className="flex-1 overflow-auto min-h-0 bg-transparent">
+          <Outlet />
+        </div>
       </main>
     </div>
   );

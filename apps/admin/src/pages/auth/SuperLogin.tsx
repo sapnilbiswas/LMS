@@ -69,7 +69,7 @@ export function SuperLogin() {
         </button>
       </form>
 
-      <div className="mt-6 text-center pt-4 border-t border-outline-variant/50">
+      <div className="mt-6 text-center pt-4 border-t border-outline-variant">
         <a href="http://localhost:3000/auth/login" className="text-secondary hover:text-primary transition-colors font-body-sm">
           Return to Student Login
         </a>

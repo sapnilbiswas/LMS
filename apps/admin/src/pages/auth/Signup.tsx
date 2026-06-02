@@ -109,7 +109,7 @@ export function Signup() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-3 mt-6 bg-primary text-on-primary rounded-lg font-bold hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
+          className="w-full py-3 mt-6 bg-primary text-on-primary rounded-lg font-bold hover:bg-primary-container transition-colors shadow-sm disabled:opacity-50"
         >
           {loading ? 'Creating Account...' : 'Sign Up'}
         </button>

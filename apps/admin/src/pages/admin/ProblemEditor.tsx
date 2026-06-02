@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../../api/axios';
-import { ArrowLeft, Save, Play, Upload, Trash2 } from 'lucide-react';
+import { ArrowLeft, Save, Play, Upload, Trash2, Terminal, Plus } from 'lucide-react';
+import { Loader } from '../../components/ui/Loader';
 import JSZip from 'jszip';
 import toast from 'react-hot-toast';
 
@@ -148,8 +149,8 @@ export function ProblemEditor() {
   if (loading) return <div className="p-8">Loading...</div>;
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-background">
-      <header className="shrink-0 p-4 border-b border-outline-variant bg-surface flex items-center justify-between">
+    <div className="flex flex-col h-full overflow-hidden bg-background w-full">
+      <header className="shrink-0 p-4 bg-surface-container-low  border-b border-outline-variant flex items-center justify-between z-10 shadow-sm">
         <div className="flex items-center gap-4">
           <Link to="/admin/problems" className="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant rounded-full transition-colors">
             <ArrowLeft size={20} />
@@ -159,36 +160,36 @@ export function ProblemEditor() {
             value={problem.title}
             onChange={(e) => setProblem({...problem, title: e.target.value})}
             placeholder="Problem Title"
-            className="font-headline-sm font-bold text-on-surface bg-transparent border-none outline-none focus:ring-0 placeholder:text-outline"
+            className="font-headline-sm font-extrabold text-on-surface bg-transparent border-none outline-none focus:ring-0 placeholder:text-outline-variant transition-all w-96"
           />
         </div>
         <div className="flex items-center gap-3">
           <button 
             onClick={() => toast('Preview mode is coming soon!', { icon: '🚧' })}
-            className="px-4 py-2 bg-surface border border-outline-variant rounded-lg font-label-caps flex items-center gap-2 hover:bg-surface-variant transition-colors"
+            className="px-5 py-2.5 bg-surface-container-lowest border border-outline-variant rounded-xl font-label-caps flex items-center gap-2 hover:bg-surface-container-highest transition-colors shadow-sm"
           >
-            <Play size={16} /> Preview
+            <Play size={18} className="text-tertiary" /> Preview
           </button>
           <button 
             onClick={handleSave}
             disabled={saving}
-            className={`px-4 py-2 text-on-primary rounded-lg font-label-caps flex items-center gap-2 transition-colors shadow-sm ${saving ? 'bg-primary/70 cursor-not-allowed' : 'bg-primary hover:bg-primary/90'}`}
+            className={`px-5 py-2.5 text-on-primary rounded-xl font-label-caps flex items-center gap-2 transition-all shadow-md ${saving ? 'bg-primary-container cursor-not-allowed' : 'bg-primary hover:bg-primary-container hover:shadow-lg hover:-translate-y-0.5'}`}
           >
-            <Save size={16} className={saving ? "animate-pulse" : ""} /> {saving ? 'Saving...' : 'Save Changes'}
+            <Save size={18} className={saving ? "animate-pulse" : ""} /> {saving ? 'Saving...' : 'Save Changes'}
           </button>
         </div>
       </header>
 
       <div className="flex-1 flex overflow-hidden">
         {/* Left pane: Description Editor */}
-        <div className="w-1/2 border-r border-outline-variant flex flex-col bg-surface">
-          <div className="p-4 border-b border-outline-variant bg-surface-container-lowest flex flex-col gap-4">
+        <div className="w-1/2 border-r border-outline-variant flex flex-col bg-surface-container-lowest  relative z-0">
+          <div className="p-5 border-b border-outline-variant bg-surface-container-low  flex flex-col gap-5">
             <div className="flex justify-between items-center">
               <span className="font-label-caps text-on-surface-variant">Problem Configuration</span>
               <select 
                 value={problem.difficulty}
                 onChange={(e) => setProblem({...problem, difficulty: e.target.value})}
-                className="bg-surface border border-outline-variant rounded px-2 py-1 text-sm text-on-surface outline-none focus:border-primary"
+                className="bg-surface-container border border-outline-variant rounded-lg px-3 py-1.5 text-sm font-bold text-on-surface outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all"
               >
                 <option value="EASY">EASY</option>
                 <option value="MEDIUM">MEDIUM</option>
@@ -223,14 +224,14 @@ export function ProblemEditor() {
               </div>
             </div>
           </div>
-          <div className="flex-1 overflow-y-auto p-6 space-y-6">
+          <div className="flex-1 overflow-y-auto p-6 space-y-8 scrollbar-thin">
             <div>
-              <label className="block font-headline-sm font-bold text-on-surface mb-2">Description</label>
+              <label className="block font-headline-sm font-extrabold text-on-surface mb-3">Description</label>
               <textarea
                 value={problem.statementMd || ''}
                 onChange={(e) => setProblem({...problem, statementMd: e.target.value})}
                 placeholder="Write the problem statement here..."
-                className="w-full h-40 p-4 bg-surface-container-lowest text-on-surface border border-outline-variant rounded-xl outline-none focus:border-primary resize-y"
+                className="w-full h-48 p-5 bg-surface-container-low text-on-surface border border-outline-variant rounded-2xl outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all resize-y shadow-inner font-code-sm"
               />
             </div>
 
@@ -277,52 +278,56 @@ export function ProblemEditor() {
         </div>
 
         {/* Right pane: Testcases & Constraints */}
-        <div className="w-1/2 flex flex-col bg-surface-container-lowest overflow-y-auto p-6">
-          <h2 className="font-headline-sm font-bold text-on-surface mb-6">Testcase Manager</h2>
+        <div className="w-1/2 flex flex-col bg-surface-container-lowest  overflow-y-auto p-6 scrollbar-thin">
+          <h2 className="font-headline-sm font-extrabold text-on-surface mb-6 flex items-center gap-2">
+            <Terminal size={20} className="text-tertiary" /> Testcase Manager
+          </h2>
           
-          <div className="relative border border-dashed border-outline-variant rounded-xl p-8 flex flex-col items-center justify-center text-center hover:bg-surface-variant/30 transition-colors cursor-pointer mb-8">
+          <div className="relative border-2 border-dashed border-outline-variant rounded-2xl p-8 flex flex-col items-center justify-center text-center hover:bg-surface-variant hover:border-primary transition-all cursor-pointer mb-8 group bg-surface-container-low ">
             <input 
               type="file" 
               accept=".zip" 
               onChange={handleFileUpload} 
               className="absolute inset-0 opacity-0 cursor-pointer"
             />
-            <Upload size={32} className="text-on-surface-variant mb-4" />
-            <h3 className="font-body-md font-semibold text-on-surface mb-1">Upload ZIP Archive</h3>
+            <Upload size={36} className="text-on-surface-variant mb-4 group-hover:text-primary transition-colors group-hover:scale-110 duration-300" />
+            <h3 className="font-body-lg font-bold text-on-surface mb-2">Upload ZIP Archive</h3>
             <p className="font-body-sm text-on-surface-variant max-w-sm">
               Upload standard format testcases (in/, out/ directories) to automatically generate I/O pairs.
             </p>
           </div>
 
           <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <h3 className="font-label-caps text-on-surface-variant">Manual Testcases</h3>
-              <button onClick={handleAddCase} className="text-primary text-sm font-semibold hover:underline">+ Add Case</button>
+            <div className="flex justify-between items-center bg-surface-container-low p-4 rounded-2xl border border-outline-variant shadow-sm ">
+              <h3 className="font-label-caps font-bold text-on-surface">Manual Testcases</h3>
+              <button onClick={handleAddCase} className="bg-surface-container-highest text-on-surface font-bold hover:text-primary hover:border-primary transition-colors flex items-center gap-1 px-4 py-2 rounded-xl border border-outline-variant shadow-sm">
+                <Plus size={16} /> Add Case
+              </button>
             </div>
             
             {problem?.testcases?.map((tc: any, idx: number) => (
-              <div key={idx} className="border border-outline-variant rounded-lg p-4 bg-surface relative group">
+              <div key={idx} className="border border-outline-variant rounded-2xl p-5 bg-surface-container-low  relative group shadow-sm hover:border-outline-variant transition-colors">
                 <button 
                   onClick={() => handleRemoveCase(idx)}
-                  className="absolute top-2 right-2 p-1 text-on-surface-variant hover:text-error opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute top-3 right-3 p-1.5 text-on-surface-variant hover:text-error hover:bg-error/10 rounded-lg opacity-0 group-hover:opacity-100 transition-all"
                 >
                   <Trash2 size={16} />
                 </button>
-                <div className="grid grid-cols-2 gap-4 mt-2">
+                <div className="grid grid-cols-2 gap-5 mt-2">
                   <div>
-                    <label className="block font-label-caps text-[10px] text-on-surface-variant mb-1">Standard Input</label>
+                    <label className="block font-label-caps font-bold text-[10px] text-on-surface-variant mb-2">Standard Input</label>
                     <textarea 
                       value={tc.input}
                       onChange={(e) => handleTestCaseChange(idx, 'input', e.target.value)}
-                      className="w-full h-24 bg-surface-container-low border border-outline-variant rounded p-2 font-code-sm text-on-surface outline-none focus:border-primary resize-none" 
+                      className="w-full h-32 bg-surface-container-lowest border border-outline-variant rounded-xl p-3 font-code-sm text-on-surface outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all resize-none shadow-inner" 
                     />
                   </div>
                   <div>
-                    <label className="block font-label-caps text-[10px] text-on-surface-variant mb-1">Expected Output</label>
+                    <label className="block font-label-caps font-bold text-[10px] text-on-surface-variant mb-2">Expected Output</label>
                     <textarea 
                       value={tc.output}
                       onChange={(e) => handleTestCaseChange(idx, 'output', e.target.value)}
-                      className="w-full h-24 bg-surface-container-low border border-outline-variant rounded p-2 font-code-sm text-on-surface outline-none focus:border-primary resize-none" 
+                      className="w-full h-32 bg-surface-container-lowest border border-outline-variant rounded-xl p-3 font-code-sm text-on-surface outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all resize-none shadow-inner" 
                     />
                   </div>
                 </div>

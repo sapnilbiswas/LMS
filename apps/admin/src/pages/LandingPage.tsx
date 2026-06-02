@@ -19,11 +19,11 @@ export function LandingPage() {
     <div className="min-h-screen bg-[#070b16] text-white flex flex-col justify-between grid-bg relative overflow-hidden">
       
       {/* Decorative glowing gradient backdrops */}
-      <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/20 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary-container rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-tertiary/10 rounded-full blur-[120px] pointer-events-none" />
 
       {/* Navigation header */}
-      <header className="sticky top-0 z-50 flex justify-between items-center px-8 h-20 bg-[#070b16]/80 backdrop-blur-md border-b border-[#1f2937]/50 max-w-7xl mx-auto w-full">
+      <header className="sticky top-0 z-50 flex justify-between items-center px-8 h-20 bg-[#070b16]/80  border-b border-[#1f2937]/50 max-w-7xl mx-auto w-full">
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-gradient-to-br from-primary to-primary-container rounded-xl shadow-lg">
             <Code2 size={24} className="text-white" />
@@ -65,7 +65,7 @@ export function LandingPage() {
         
         {/* Pitch Title */}
         <div className="text-center space-y-6 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider text-primary-container uppercase animate-bounce">
+          <div className="inline-flex items-center gap-2 bg-primary-container border border-primary px-4 py-1.5 rounded-full text-xs font-bold tracking-wider text-primary-container uppercase animate-bounce">
             <Sparkles size={14} /> The Next-Gen Online Judge LMS
           </div>
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight leading-none text-white">
@@ -83,9 +83,9 @@ export function LandingPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto w-full">
           
           {/* Student Hub Portal */}
-          <div className="bg-[#111827]/75 backdrop-blur-md border border-[#2d3748] rounded-3xl p-8 flex flex-col justify-between hover:border-primary/40 hover:shadow-2xl hover:shadow-primary/5 transition-all group duration-300">
+          <div className="bg-[#111827]/75  border border-[#2d3748] rounded-2xl p-8 flex flex-col justify-between hover:border-primary hover:shadow-2xl hover:shadow-primary/5 transition-all group duration-300">
             <div className="space-y-4">
-              <div className="w-14 h-14 bg-primary/10 border border-primary/20 rounded-2xl flex items-center justify-center text-primary-container group-hover:scale-110 transition-transform">
+              <div className="w-14 h-14 bg-primary-container border border-primary rounded-2xl flex items-center justify-center text-primary-container group-hover:scale-110 transition-transform">
                 <Terminal size={30} />
               </div>
               <h3 className="text-2xl font-extrabold text-white">Student Developer Arena</h3>
@@ -122,7 +122,7 @@ export function LandingPage() {
           </div>
 
           {/* Admin Institution Portal */}
-          <div className="bg-[#111827]/75 backdrop-blur-md border border-[#2d3748] rounded-3xl p-8 flex flex-col justify-between hover:border-tertiary/40 hover:shadow-2xl hover:shadow-tertiary/5 transition-all group duration-300">
+          <div className="bg-[#111827]/75  border border-[#2d3748] rounded-2xl p-8 flex flex-col justify-between hover:border-tertiary/40 hover:shadow-2xl hover:shadow-tertiary/5 transition-all group duration-300">
             <div className="space-y-4">
               <div className="w-14 h-14 bg-tertiary/10 border border-tertiary/20 rounded-2xl flex items-center justify-center text-tertiary group-hover:scale-110 transition-transform">
                 <GraduationCap size={30} />

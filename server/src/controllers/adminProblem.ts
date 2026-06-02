@@ -22,7 +22,7 @@ export class AdminProblemController {
       const problem = await ProblemService.createProblem(
         req.prisma,
         req.user!.id,
-        null, // Always create global problems
+        req.collegeId!, // Scope the problem to the admin's college
         data
       );
       res.status(201).json(toProblemDto(problem));
