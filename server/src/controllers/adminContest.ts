@@ -52,7 +52,7 @@ export class AdminContestController {
   static async getContest(req: Request, res: Response) {
     try {
       const contest = await unscopedPrisma.contest.findUnique({
-        where: { id: req.params.id },
+        where: { id: req.params.id as string },
         include: { classroom: { select: { name: true } } }
       });
       if (!contest) {

@@ -28,7 +28,7 @@ export class ContestController {
         select: { classroomId: true },
         orderBy: { classroomId: 'asc' }
       });
-      const classroomIds = userClassrooms.map(c => c.classroomId).join(',');
+      const classroomIds = userClassrooms.map((c: any) => c.classroomId).join(',');
 
       // Caching logic
       const { redis } = require('../config/redis');
@@ -45,7 +45,7 @@ export class ContestController {
       } else {
         const orConditions: any[] = [
           { isGlobal: true },
-          { classroomId: { in: userClassrooms.map(c => c.classroomId) } }
+          { classroomId: { in: userClassrooms.map((c: any) => c.classroomId) } }
         ];
 
         if (req.user!.collegeId) {
@@ -90,7 +90,7 @@ export class ContestController {
         select: { contestId: true, isSubmitted: true, isTerminated: true }
       });
       const registrationMap = new Map();
-      userRegistrations.forEach(r => registrationMap.set(r.contestId, r));
+      userRegistrations.forEach((r: any) => registrationMap.set(r.contestId, r));
 
       const formatted = contestsData.map((c: any) => {
         let status = 'UPCOMING';

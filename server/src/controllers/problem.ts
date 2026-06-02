@@ -87,7 +87,7 @@ export class ProblemController {
       });
 
       const submissionMap = new Map();
-      userSubmissions.forEach(sub => {
+      userSubmissions.forEach((sub: any) => {
         if (!submissionMap.has(sub.problemId)) {
           submissionMap.set(sub.problemId, []);
         }
