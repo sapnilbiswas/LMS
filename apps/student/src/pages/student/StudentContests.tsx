@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
-import { Trophy, Calendar, Play, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Trophy, Calendar, Play, ChevronLeft, ChevronRight, Filter } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function StudentContests() {
@@ -9,6 +9,11 @@ export function StudentContests() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [registering, setRegistering] = useState<string | null>(null);
+
+  // Tab state - default to 'active'
+  const [activeTab, setActiveTab] = useState<'active' | 'upcoming' | 'completed'>('active');
+  // Filter state - default to 'ALL'
+  const [typeFilter, setTypeFilter] = useState<'ALL' | 'CONTEST' | 'ASSIGNMENT'>('ALL');
 
   useEffect(() => {
     fetchContests(page);
@@ -45,9 +50,119 @@ export function StudentContests() {
     }
   };
 
+  const activeContests = contests.filter(c => c.status === 'ACTIVE');
+  const upcomingContests = contests.filter(c => c.status === 'UPCOMING');
+  const completedContests = contests.filter(c => c.status === 'ENDED');
+
+  // Filter based on type selection
+  const filteredActive = activeContests.filter(c => typeFilter === 'ALL' || c.type === typeFilter);
+  const filteredUpcoming = upcomingContests.filter(c => typeFilter === 'ALL' || c.type === typeFilter);
+  const filteredCompleted = completedContests.filter(c => typeFilter === 'ALL' || c.type === typeFilter);
+
+  const renderContestGrid = (contestList: any[]) => (
+    <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mt-4 w-full animate-fadeIn">
+      {contestList.map((contest) => (
+        <div key={contest.id} className="bg-surface border border-outline-variant rounded-xl p-6 flex flex-col hover:border-primary transition-all duration-300 hover:shadow-md">
+          <div className="flex justify-between items-start mb-4">
+            <div className="flex gap-2">
+              <span className={`inline-flex items-center px-2 py-1 rounded font-label-caps text-[10px] ${
+                contest.status === 'ACTIVE' ? 'bg-[green]/10 text-[green]' :
+                contest.status === 'UPCOMING' ? 'bg-primary-container/30 text-primary' :
+                'bg-surface-variant text-on-surface-variant'
+              }`}>
+                {contest.status}
+              </span>
+              <span className={`inline-flex items-center px-2 py-1 rounded font-label-caps text-[10px] ${
+                contest.type === 'ASSIGNMENT' ? 'bg-purple-500/20 text-purple-400' : 'bg-orange-500/20 text-orange-400'
+              }`}>
+                {contest.type}
+              </span>
+            </div>
+          </div>
+          
+          <h3 className="font-headline-sm font-bold text-on-surface mb-2">{contest.title}</h3>
+          <div className="flex items-center gap-2 text-on-surface-variant font-body-sm mb-6">
+            <Calendar size={14} />
+            {new Date(contest.startTime).toLocaleString()}
+          </div>
+
+          <div className="mt-auto pt-4 border-t border-outline-variant/50 flex gap-3">
+            {contest.status === 'ACTIVE' ? (
+              contest.isRegistered ? (
+                contest.isSubmitted || contest.isTerminated ? (
+                  <>
+                    <div className="flex-1 flex items-center justify-center py-2 bg-[green]/20 border border-[green]/50 text-[green] rounded-lg font-body-sm font-bold opacity-80 cursor-default">
+                      Submitted
+                    </div>
+                    <Link 
+                      to={`/app/contests/${contest.id}/leaderboard`}
+                      className="px-4 text-center py-2 bg-surface-variant text-on-surface hover:bg-surface-container-high rounded-lg font-body-sm font-semibold transition-colors flex items-center justify-center"
+                      title="View Results"
+                    >
+                      <Trophy size={16} />
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Link 
+                      to={`/app/contests/${contest.id}/arena`}
+                      className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Play size={16} /> {contest.type === 'ASSIGNMENT' ? 'Solve Assignment' : 'Enter Arena'}
+                    </Link>
+                    {contest.type === 'ASSIGNMENT' && (
+                      <Link 
+                        to={`/app/contests/${contest.id}/leaderboard`}
+                        className="px-4 text-center py-2 bg-surface-variant text-on-surface hover:bg-surface-container-high rounded-lg font-body-sm font-semibold transition-colors flex items-center justify-center"
+                        title="View Leaderboard"
+                      >
+                        <Trophy size={16} />
+                      </Link>
+                    )}
+                  </>
+                )
+              ) : (
+                <button 
+                  onClick={() => handleRegister(contest.id)}
+                  disabled={registering === contest.id}
+                  className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors disabled:opacity-50"
+                >
+                  {registering === contest.id ? 'Registering...' : 'Register to Enter'}
+                </button>
+              )
+            ) : contest.status === 'UPCOMING' ? (
+              contest.isRegistered ? (
+                <button disabled className="flex-1 text-center py-2 bg-[green]/20 text-[green] cursor-not-allowed rounded-lg font-body-sm font-bold border border-[green]/30">
+                  Registered ✓
+                </button>
+              ) : (
+                <button 
+                  onClick={() => handleRegister(contest.id)}
+                  disabled={registering === contest.id}
+                  className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors disabled:opacity-50"
+                >
+                  {registering === contest.id ? 'Registering...' : 'Register'}
+                </button>
+              )
+            ) : (
+              <Link 
+                to={`/app/contests/${contest.id}/leaderboard`}
+                className="flex-1 text-center py-2 bg-surface-variant text-on-surface hover:bg-surface-container-high rounded-lg font-body-sm font-semibold transition-colors"
+              >
+                View Results
+              </Link>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
+  const noActiveOrUpcoming = activeContests.length === 0 && upcomingContests.length === 0;
+
   return (
     <div className="flex-1 flex flex-col h-full overflow-y-auto bg-background w-full">
-      <div className="p-8 max-w-7xl mx-auto w-full flex flex-col gap-8">
+      <div className="p-8 max-w-7xl mx-auto w-full flex flex-col gap-6">
         <header className="flex justify-between items-end shrink-0">
           <div>
             <h1 className="font-headline-lg font-bold text-on-background mb-2 flex items-center gap-2">
@@ -57,110 +172,123 @@ export function StudentContests() {
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-          {contests.map((contest) => (
-            <div key={contest.id} className="bg-surface border border-outline-variant rounded-xl p-6 flex flex-col hover:border-primary transition-colors">
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex gap-2">
-                  <span className={`inline-flex items-center px-2 py-1 rounded font-label-caps text-[10px] ${
-                    contest.status === 'ACTIVE' ? 'bg-[green]/10 text-[green]' :
-                    contest.status === 'UPCOMING' ? 'bg-primary-container/30 text-primary' :
-                    'bg-surface-variant text-on-surface-variant'
-                  }`}>
-                    {contest.status}
-                  </span>
-                  <span className={`inline-flex items-center px-2 py-1 rounded font-label-caps text-[10px] ${
-                    contest.type === 'ASSIGNMENT' ? 'bg-purple-500/20 text-purple-400' : 'bg-orange-500/20 text-orange-400'
-                  }`}>
-                    {contest.type}
-                  </span>
-                </div>
-              </div>
-              
-              <h3 className="font-headline-sm font-bold text-on-surface mb-2">{contest.title}</h3>
-              <div className="flex items-center gap-2 text-on-surface-variant font-body-sm mb-6">
-                <Calendar size={14} />
-                {new Date(contest.startTime).toLocaleString()}
-              </div>
+        {/* Tab Buttons Upside & Filters */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/30 pb-4">
+          <div className="flex flex-wrap gap-3">
+            <button 
+              onClick={() => setActiveTab('active')}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 border ${
+                activeTab === 'active' 
+                  ? 'bg-[green]/10 text-[green] border-[green]/30 shadow-sm font-bold' 
+                  : 'bg-surface hover:bg-surface-container border-outline-variant/50 text-on-surface-variant'
+              }`}
+            >
+              <Play size={16} />
+              <span>Active</span>
+              <span className={`text-xs font-semibold px-1.5 py-0.5 rounded-full ${activeTab === 'active' ? 'bg-[green]/20' : 'bg-surface-variant text-on-surface-variant'}`}>
+                {activeContests.length}
+              </span>
+            </button>
 
-              <div className="mt-auto pt-4 border-t border-outline-variant/50 flex gap-3">
-                {contest.status === 'ACTIVE' ? (
-                  contest.isRegistered ? (
-                    contest.isSubmitted || contest.isTerminated ? (
-                      <>
-                        <div className="flex-1 flex items-center justify-center py-2 bg-[green]/20 border border-[green]/50 text-[green] rounded-lg font-body-sm font-bold opacity-80 cursor-default">
-                          Submitted
-                        </div>
-                        <Link 
-                          to={`/app/contests/${contest.id}/leaderboard`}
-                          className="px-4 text-center py-2 bg-surface-variant text-on-surface hover:bg-surface-container-high rounded-lg font-body-sm font-semibold transition-colors flex items-center justify-center"
-                          title="View Results"
-                        >
-                          <Trophy size={16} />
-                        </Link>
-                      </>
-                    ) : (
-                      <>
-                        <Link 
-                          to={`/app/contests/${contest.id}/arena`}
-                          className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors flex items-center justify-center gap-2"
-                        >
-                          <Play size={16} /> {contest.type === 'ASSIGNMENT' ? 'Solve Assignment' : 'Enter Arena'}
-                        </Link>
-                        {contest.type === 'ASSIGNMENT' && (
-                          <Link 
-                            to={`/app/contests/${contest.id}/leaderboard`}
-                            className="px-4 text-center py-2 bg-surface-variant text-on-surface hover:bg-surface-container-high rounded-lg font-body-sm font-semibold transition-colors flex items-center justify-center"
-                            title="View Leaderboard"
-                          >
-                            <Trophy size={16} />
-                          </Link>
-                        )}
-                      </>
-                    )
-                  ) : (
-                    <button 
-                      onClick={() => handleRegister(contest.id)}
-                      disabled={registering === contest.id}
-                      className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors disabled:opacity-50"
-                    >
-                      {registering === contest.id ? 'Registering...' : 'Register to Enter'}
-                    </button>
-                  )
-                ) : contest.status === 'UPCOMING' ? (
-                  contest.isRegistered ? (
-                    <button disabled className="flex-1 text-center py-2 bg-[green]/20 text-[green] cursor-not-allowed rounded-lg font-body-sm font-bold border border-[green]/30">
-                      Registered ✓
-                    </button>
-                  ) : (
-                    <button 
-                      onClick={() => handleRegister(contest.id)}
-                      disabled={registering === contest.id}
-                      className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors disabled:opacity-50"
-                    >
-                      {registering === contest.id ? 'Registering...' : 'Register'}
-                    </button>
-                  )
-                ) : (
-                  <Link 
-                    to={`/app/contests/${contest.id}/leaderboard`}
-                    className="flex-1 text-center py-2 bg-surface-variant text-on-surface hover:bg-surface-container-high rounded-lg font-body-sm font-semibold transition-colors"
-                  >
-                    View Results
-                  </Link>
-                )}
-              </div>
-            </div>
-          ))}
-          {contests.length === 0 && !loading && (
-            <div className="col-span-full py-12 text-center text-on-surface-variant border border-dashed border-outline-variant rounded-xl bg-surface">
-              No contests found. Check back later!
-            </div>
-          )}
+            <button 
+              onClick={() => setActiveTab('upcoming')}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 border ${
+                activeTab === 'upcoming' 
+                  ? 'bg-primary-container/30 text-primary border-primary/30 shadow-sm font-bold' 
+                  : 'bg-surface hover:bg-surface-container border-outline-variant/50 text-on-surface-variant'
+              }`}
+            >
+              <Calendar size={16} />
+              <span>Upcoming</span>
+              <span className={`text-xs font-semibold px-1.5 py-0.5 rounded-full ${activeTab === 'upcoming' ? 'bg-primary-container/50' : 'bg-surface-variant text-on-surface-variant'}`}>
+                {upcomingContests.length}
+              </span>
+            </button>
+
+            <button 
+              onClick={() => setActiveTab('completed')}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 border ${
+                activeTab === 'completed' 
+                  ? 'bg-surface-variant text-on-surface border-outline-variant shadow-sm font-bold' 
+                  : 'bg-surface hover:bg-surface-container border-outline-variant/50 text-on-surface-variant'
+              }`}
+            >
+              <Trophy size={16} />
+              <span>Completed</span>
+              <span className={`text-xs font-semibold px-1.5 py-0.5 rounded-full ${activeTab === 'completed' ? 'bg-background' : 'bg-surface-variant text-on-surface-variant'}`}>
+                {completedContests.length}
+              </span>
+            </button>
+          </div>
+
+          {/* Type Filter Option */}
+          <div className="flex items-center gap-2 bg-surface border border-outline-variant/50 rounded-lg px-3 py-1.5">
+            <Filter size={14} className="text-on-surface-variant" />
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value as any)}
+              className="bg-transparent text-xs font-semibold text-on-surface focus:outline-none cursor-pointer pr-2"
+            >
+              <option value="ALL">All Types</option>
+              <option value="CONTEST">Contests</option>
+              <option value="ASSIGNMENT">Assignments</option>
+            </select>
+          </div>
         </div>
 
+        {loading ? (
+          <div className="flex items-center justify-center py-12 text-on-surface-variant">
+            Loading contests...
+          </div>
+        ) : (
+          <div className="flex-1 flex flex-col">
+            {/* Show 'Contest are being ready for you' screen if there are no active and no upcoming contests when accessing those tabs */}
+            {noActiveOrUpcoming && (activeTab === 'active' || activeTab === 'upcoming') ? (
+              <div className="bg-surface border border-dashed border-outline-variant rounded-xl p-10 text-center flex flex-col items-center justify-center gap-3 my-8">
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                  <Calendar size={24} />
+                </div>
+                <h3 className="font-headline-sm font-bold text-on-surface">Contest are being ready for you</h3>
+                <p className="text-on-surface-variant font-body-sm max-w-md">We are preparing exciting challenges and assessments. Check back soon!</p>
+              </div>
+            ) : (
+              <div className="w-full py-4">
+                {activeTab === 'active' && (
+                  filteredActive.length > 0 ? (
+                    renderContestGrid(filteredActive)
+                  ) : (
+                    <div className="text-center text-on-surface-variant py-12 border border-dashed border-outline-variant rounded-xl bg-surface">
+                      No active {typeFilter === 'ALL' ? 'contests or assignments' : typeFilter.toLowerCase() + 's'} at the moment.
+                    </div>
+                  )
+                )}
+
+                {activeTab === 'upcoming' && (
+                  filteredUpcoming.length > 0 ? (
+                    renderContestGrid(filteredUpcoming)
+                  ) : (
+                    <div className="text-center text-on-surface-variant py-12 border border-dashed border-outline-variant rounded-xl bg-surface">
+                      No upcoming {typeFilter === 'ALL' ? 'contests or assignments' : typeFilter.toLowerCase() + 's'} scheduled.
+                    </div>
+                  )
+                )}
+
+                {activeTab === 'completed' && (
+                  filteredCompleted.length > 0 ? (
+                    renderContestGrid(filteredCompleted)
+                  ) : (
+                    <div className="text-center text-on-surface-variant py-12 border border-dashed border-outline-variant rounded-xl bg-surface">
+                      No completed {typeFilter === 'ALL' ? 'contests or assignments' : typeFilter.toLowerCase() + 's'} found.
+                    </div>
+                  )
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
         {totalPages > 1 && (
-          <div className="mt-8 flex items-center justify-between bg-surface border border-outline-variant p-4 rounded-xl">
+          <div className="mt-4 flex items-center justify-between bg-surface border border-outline-variant p-4 rounded-xl">
             <p className="text-sm text-on-surface-variant">
               Page <span className="font-bold text-on-surface">{page}</span> of <span className="font-bold text-on-surface">{totalPages}</span>
             </p>
