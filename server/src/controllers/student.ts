@@ -77,9 +77,7 @@ export class StudentController {
       oneYearAgo.setHours(0, 0, 0, 0);
 
       const recentSubmissions = await prisma.submission.findMany({
-        where: { userId, verdict: 'AC', createdAt: { gte: oneYearAgo } },
-        orderBy: { createdAt: 'asc' },
-        distinct: ['problemId'],
+        where: { userId, createdAt: { gte: oneYearAgo } },
         select: { createdAt: true }
       });
 
