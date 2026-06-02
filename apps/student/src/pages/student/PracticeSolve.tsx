@@ -17,12 +17,11 @@ import {
   ChevronUp,
   Cpu,
   Sparkles,
-  X,
-  RotateCcw,
-  Maximize2,
   Minimize2,
   List,
-  Search
+  Search,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import Editor from '@monaco-editor/react';
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels';
@@ -227,17 +226,50 @@ export function PracticeSolve() {
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#0a0f1d] text-white relative">
       {/* Workspace Header */}
-      <header className="shrink-0 p-4 border-b border-[#2d3748] bg-[#111827] flex flex-col sm:flex-row gap-4 justify-between items-center z-10">
+      <header className="shrink-0 p-4 border-b border-[#2d3748] bg-[#111827] flex flex-col sm:flex-row gap-4 justify-between items-center z-10 relative">
         <div className="flex items-center gap-4">
           <Link to="/app/practice" className="p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-full transition-all">
             <ArrowLeft size={20} />
           </Link>
-          <button 
-            onClick={() => setIsProblemListOpen(true)}
-            className="flex items-center gap-2 text-sm font-semibold text-gray-300 hover:text-white bg-[#1e293b] hover:bg-[#2d3748] px-3 py-1.5 rounded-lg transition-colors border border-[#334155]"
-          >
-            <List size={16} /> Problem List
-          </button>
+          
+          <div className="flex items-center gap-2">
+            <button 
+              onClick={() => setIsProblemListOpen(!isProblemListOpen)}
+              className="flex items-center gap-2 text-sm font-semibold text-gray-300 hover:text-white hover:bg-gray-800 px-3 py-1.5 rounded-lg transition-colors"
+            >
+              <List size={18} /> Problem List
+            </button>
+            
+            <div className="flex items-center gap-1 text-gray-400">
+              <button 
+                className="p-1 hover:text-white hover:bg-gray-800 rounded transition-colors"
+                title="Previous Problem"
+                onClick={() => {
+                  const currIdx = allProblems.findIndex(p => p.id === problem?.id);
+                  if (currIdx > 0) {
+                    window.location.href = `/app/practice/${allProblems[currIdx - 1].id}`;
+                  }
+                }}
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <button 
+                className="p-1 hover:text-white hover:bg-gray-800 rounded transition-colors"
+                title="Next Problem"
+                onClick={() => {
+                  const currIdx = allProblems.findIndex(p => p.id === problem?.id);
+                  if (currIdx >= 0 && currIdx < allProblems.length - 1) {
+                    window.location.href = `/app/practice/${allProblems[currIdx + 1].id}`;
+                  }
+                }}
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+          </div>
+
+          <div className="h-6 w-[1px] bg-gray-700 mx-2 hidden sm:block" />
+
           <div>
             <h1 className="text-xl font-bold flex items-center gap-2">
               <Code2 className="text-primary-container" /> {problem.displayId ? `${problem.displayId}. ` : ''}{problem.title}
@@ -275,16 +307,21 @@ export function PracticeSolve() {
         </div>
       </header>
 
-      {/* Problem List Drawer */}
+      {/* Problem List Dropdown */}
       {isProblemListOpen && (
-        <div className="absolute top-[73px] bottom-0 left-0 w-[400px] max-w-full bg-[#1a1a1a] z-50 border-r border-[#333] shadow-2xl flex flex-col flex-1 h-[calc(100%-73px)]">
-          <div className="flex justify-between items-center p-4 border-b border-[#333]">
-            <h2 className="font-bold text-lg text-white flex items-center gap-2">
-              <List size={18} /> Problem List
+        <div className="absolute top-[65px] left-16 w-[450px] max-w-[90vw] bg-[#222222] z-50 rounded-xl shadow-2xl flex flex-col h-[70vh] border border-[#444] overflow-hidden">
+          <div className="flex justify-between items-center p-3 border-b border-[#444] bg-[#222222]">
+            <h2 className="font-bold text-base text-white flex items-center gap-2">
+              Problem List
             </h2>
-            <button onClick={() => setIsProblemListOpen(false)} className="text-gray-400 hover:text-white">
-              <X size={20} />
-            </button>
+            <div className="flex items-center gap-4">
+              <span className="text-xs font-semibold text-gray-400">
+                0/3949 Solved
+              </span>
+              <button onClick={() => setIsProblemListOpen(false)} className="text-gray-400 hover:text-white">
+                <X size={18} />
+              </button>
+            </div>
           </div>
           <div className="p-3 border-b border-[#333] bg-[#222]">
             <div className="relative">
@@ -298,7 +335,7 @@ export function PracticeSolve() {
               />
             </div>
           </div>
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-y-auto custom-scrollbar bg-[#111111]">
             {allProblems
               .filter(p => p.title.toLowerCase().includes(problemSearch.toLowerCase()) || p.displayId?.toString().includes(problemSearch))
               .map(p => (
@@ -306,15 +343,15 @@ export function PracticeSolve() {
                 key={p.id} 
                 to={`/app/practice/${p.id}`} 
                 onClick={() => setIsProblemListOpen(false)}
-                className={`flex justify-between items-center px-4 py-3 border-b border-[#222] hover:bg-[#2a2a2a] transition-colors ${p.id === problem?.id ? 'bg-[#222] border-l-2 border-l-primary-container' : ''}`}
+                className={`flex justify-between items-center px-4 py-3 border-b border-[#333] hover:bg-[#2a2a2a] transition-colors group ${p.id === problem?.id ? 'bg-[#333] border-l-4 border-l-primary-container' : 'border-l-4 border-l-transparent'}`}
               >
-                <span className="text-sm font-semibold text-gray-200">
+                <span className="text-sm font-semibold text-gray-200 group-hover:text-white transition-colors">
                   {p.displayId ? `${p.displayId}. ` : ''}{p.title}
                 </span>
-                <span className={`text-[12px] font-bold px-2 py-0.5 rounded ${
-                  p.difficulty === 'EASY' ? 'text-green-500' :
-                  p.difficulty === 'MEDIUM' ? 'text-yellow-500' :
-                  'text-red-500'
+                <span className={`text-[12px] font-bold ${
+                  p.difficulty === 'EASY' ? 'text-[#00b8a3]' :
+                  p.difficulty === 'MEDIUM' ? 'text-[#ffc01e]' :
+                  'text-[#ff375f]'
                 }`}>
                   {p.difficulty === 'MEDIUM' ? 'Med.' : p.difficulty === 'EASY' ? 'Easy' : 'Hard'}
                 </span>
