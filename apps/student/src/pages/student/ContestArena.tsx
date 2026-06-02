@@ -4,7 +4,7 @@ import { api } from '../../api/axios';
 import { 
   ArrowLeft, Clock, ShieldAlert, Play, Send, 
   Code2, Terminal, CheckCircle2, XCircle, CircleDot,
-  Loader2, List, AlertCircle, RotateCcw, Minimize2, Maximize2
+  Loader2, List, AlertCircle, RotateCcw, Minimize2, Maximize2, Menu
 } from 'lucide-react';
 import Editor from '@monaco-editor/react';
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels';
@@ -64,6 +64,7 @@ export function ContestArena() {
   const editorContainerRef = useRef<HTMLDivElement>(null);
 
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [timeLeft, setTimeLeft] = useState<string>('');
 
   // Proctoring States
@@ -587,10 +588,11 @@ export function ContestArena() {
       <PanelGroup orientation="horizontal" className="flex-1 overflow-hidden relative min-h-0">
         {/* Left pane: Problem Selector & Description */}
         {!isFullScreen && (
-        <Panel defaultSize={45} minSize={20} className="flex flex-col bg-[#0b0f19] min-h-0 text-white">
+        <Panel defaultSize={45} minSize={20} className="flex flex-row bg-[#0b0f19] min-h-0 text-white">
           
-          {/* Problem Tabs */}
-          <div className="flex overflow-x-auto border-b border-[#2d3748] bg-[#111827] shrink-0">
+          {/* Problem Tabs Sidebar */}
+          {isSidebarOpen && (
+          <div className="flex flex-col overflow-y-auto border-r border-[#2d3748] bg-[#111827] shrink-0 w-64">
             {contest.contestProblems.map((cp: any, index: number) => {
               const maxPoints = cp.points || 0;
               const currentScore = problemScores[cp.problem.id] || 0;
@@ -601,14 +603,14 @@ export function ContestArena() {
                 <button
                   key={cp.problem.id}
                   onClick={() => setSelectedProblemIndex(index)}
-                  className={`px-6 py-3 font-bold text-sm border-b-2 whitespace-nowrap transition-colors flex flex-col items-center gap-1 ${
+                  className={`px-4 py-4 font-bold text-sm text-left transition-colors flex flex-col gap-2 border-l-4 ${
                     selectedProblemIndex === index 
-                      ? 'border-primary text-primary bg-primary/5' 
+                      ? 'border-primary text-primary bg-primary/10' 
                       : 'border-transparent text-gray-400 hover:text-gray-200 hover:bg-white/5'
                   }`}
                 >
-                  <div className="flex items-center gap-2">
-                    <span>{cp.label} - {cp.problem.title}</span>
+                  <div className="leading-snug break-words">
+                    {cp.label} - {cp.problem.title}
                   </div>
                   {isCompleted && (
                     <span className="flex items-center gap-1 text-[10px] text-green-500 uppercase tracking-wider font-bold">
@@ -617,18 +619,26 @@ export function ContestArena() {
                   )}
                   {isPartiallySolved && (
                     <span className="flex items-center gap-1 text-[10px] text-yellow-500 uppercase tracking-wider font-bold">
-                      <CircleDot size={12} /> Partially Solved
+                      <CircleDot size={12} /> Partial
                     </span>
                   )}
                 </button>
               );
             })}
           </div>
+          )}
 
           <div className="p-6 overflow-y-auto scrollbar-thin flex-1">
             {currentProblem ? (
               <div className="max-w-none flex flex-col gap-6">
                 <div className="flex flex-wrap gap-2 items-center">
+                  <button 
+                    onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                    className="p-1 hover:bg-white/10 rounded mr-1 text-gray-400 hover:text-white transition-colors"
+                    title={isSidebarOpen ? "Hide question panel" : "Show question panel"}
+                  >
+                    <Menu size={18} />
+                  </button>
                   <span className={`inline-flex items-center px-3 py-1 rounded-full font-bold text-xs tracking-wider border ${
                     currentProblem.difficulty === 'EASY' ? 'bg-green-500/10 text-green-400 border-green-500/20' :
                     currentProblem.difficulty === 'MEDIUM' ? 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' :
