@@ -163,24 +163,44 @@ export function StudentDashboard() {
             <div className="relative w-44 h-44 flex items-center justify-center mb-6">
               {/* Circular SVG Progress */}
               <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="42" stroke="#e2e8f0" strokeWidth="8" fill="transparent" />
-                <circle 
-                  cx="50" 
-                  cy="50" 
-                  r="42" 
-                  stroke="url(#progress-gradient)" 
-                  strokeWidth="8" 
-                  fill="transparent" 
-                  strokeDasharray={`${2 * Math.PI * 42}`}
-                  strokeDashoffset={`${2 * Math.PI * 42 * (1 - (stats.totalSolved || 0) / (stats.grandTotalProblems || 1))}`}
-                  strokeLinecap="round"
-                />
-                <defs>
-                  <linearGradient id="progress-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#0066ff" />
-                    <stop offset="100%" stopColor="#a33200" />
-                  </linearGradient>
-                </defs>
+                {(() => {
+                  const circ = 2 * Math.PI * 42;
+                  const total = stats.grandTotalProblems > 0 ? stats.grandTotalProblems : 1;
+                  
+                  const gap = 12; 
+                  const activeSections = [stats.totalEasyCount, stats.totalMediumCount, stats.totalHardCount].filter(c => c > 0).length;
+                  const totalGaps = Math.max(0, activeSections) * gap;
+                  const availableCirc = Math.max(0, circ - totalGaps);
+                  
+                  const easyBgL = stats.totalEasyCount > 0 ? (stats.totalEasyCount / total) * availableCirc : 0;
+                  const medBgL = stats.totalMediumCount > 0 ? (stats.totalMediumCount / total) * availableCirc : 0;
+                  const hardBgL = stats.totalHardCount > 0 ? (stats.totalHardCount / total) * availableCirc : 0;
+                  
+                  const easyL = stats.totalEasyCount > 0 ? (stats.easySolved / stats.totalEasyCount) * easyBgL : 0;
+                  const medL = stats.totalMediumCount > 0 ? (stats.mediumSolved / stats.totalMediumCount) * medBgL : 0;
+                  const hardL = stats.totalHardCount > 0 ? (stats.hardSolved / stats.totalHardCount) * hardBgL : 0;
+                  
+                  let currentOffset = 0;
+                  const easyOffset = currentOffset;
+                  if (easyBgL > 0) currentOffset -= (easyBgL + gap);
+                  const medOffset = currentOffset;
+                  if (medBgL > 0) currentOffset -= (medBgL + gap);
+                  const hardOffset = currentOffset;
+                  
+                  return (
+                    <>
+                      {/* Background Arcs */}
+                      {easyBgL > 0 && <circle cx="50" cy="50" r="42" stroke="#22c55e" opacity="0.15" strokeWidth="2" fill="transparent" strokeDasharray={`${easyBgL} ${circ}`} strokeDashoffset={easyOffset} strokeLinecap="round" />}
+                      {medBgL > 0 && <circle cx="50" cy="50" r="42" stroke="#eab308" opacity="0.15" strokeWidth="2" fill="transparent" strokeDasharray={`${medBgL} ${circ}`} strokeDashoffset={medOffset} strokeLinecap="round" />}
+                      {hardBgL > 0 && <circle cx="50" cy="50" r="42" stroke="#ef4444" opacity="0.15" strokeWidth="2" fill="transparent" strokeDasharray={`${hardBgL} ${circ}`} strokeDashoffset={hardOffset} strokeLinecap="round" />}
+                      
+                      {/* Foreground Arcs */}
+                      {easyL > 0 && <circle cx="50" cy="50" r="42" stroke="#22c55e" strokeWidth="4" fill="transparent" strokeDasharray={`${easyL} ${circ}`} strokeDashoffset={easyOffset} strokeLinecap="round" />}
+                      {medL > 0 && <circle cx="50" cy="50" r="42" stroke="#eab308" strokeWidth="4" fill="transparent" strokeDasharray={`${medL} ${circ}`} strokeDashoffset={medOffset} strokeLinecap="round" />}
+                      {hardL > 0 && <circle cx="50" cy="50" r="42" stroke="#ef4444" strokeWidth="4" fill="transparent" strokeDasharray={`${hardL} ${circ}`} strokeDashoffset={hardOffset} strokeLinecap="round" />}
+                    </>
+                  );
+                })()}
               </svg>
               <div className="absolute flex flex-col items-center">
                 <span className="text-3xl font-extrabold text-on-surface">{stats.totalSolved}</span>

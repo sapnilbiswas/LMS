@@ -35,9 +35,13 @@ export function StudentContests() {
   };
 
   const handleRegister = async (contestId: string) => {
+    if (!contestId) {
+      alert('Invalid contest ID. Please refresh the page and try again.');
+      return;
+    }
     setRegistering(contestId);
     try {
-      await api.post(`/contests/${contestId}/register`);
+      await api.post(`/contests/${contestId}/register`, { contestId });
       // Optimistic update
       setContests(prev => prev.map(c => 
         c.id === contestId ? { ...c, isRegistered: true } : c
@@ -105,7 +109,7 @@ export function StudentContests() {
                 ) : (
                   <>
                     <Link 
-                      to={`/app/contests/${contest.id}/arena`}
+                      to={contest.type === 'ASSIGNMENT' ? `/app/contests/${contest.id}/overview` : `/app/contests/${contest.id}/arena`}
                       className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors flex items-center justify-center gap-2"
                     >
                       <Play size={16} /> {contest.type === 'ASSIGNMENT' ? 'Solve Assignment' : 'Enter Arena'}

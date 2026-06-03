@@ -7,6 +7,7 @@ import { Signup } from './pages/auth/Signup';
 import { LandingPage } from './pages/LandingPage';
 import { StudentDashboard } from './pages/student/StudentDashboard';
 import { StudentContests } from './pages/student/StudentContests';
+import { ContestOverview } from './pages/student/ContestOverview';
 import { ContestArena } from './pages/student/ContestArena';
 import { LiveLeaderboard } from './pages/student/LiveLeaderboard';
 import { PracticeArchive } from './pages/student/PracticeArchive';
@@ -48,6 +49,7 @@ function App() {
             }>
               <Route index element={<StudentDashboard />} />
               <Route path="contests" element={<StudentContests />} />
+              <Route path="contests/:id/overview" element={<ContestOverview />} />
               <Route path="contests/:id/arena" element={<ContestArena />} />
               <Route path="contests/:id/leaderboard" element={<LiveLeaderboard />} />
               <Route path="practice" element={<PracticeArchive />} />

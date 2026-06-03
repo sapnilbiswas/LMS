@@ -12,11 +12,17 @@ export function LiveLeaderboard() {
     async function loadLeaderboard() {
       try {
         let title = '';
+        let scoringMode = 'ICPC'; // default
         try {
           const contestRes = await api.get(`/contests/${id}/metadata`);
-          if (contestRes.data && contestRes.data.title) {
-            title = contestRes.data.title;
-            setContestTitle(title);
+          if (contestRes.data) {
+            if (contestRes.data.title) {
+              title = contestRes.data.title;
+              setContestTitle(title);
+            }
+            if (contestRes.data.scoringMode) {
+              scoringMode = contestRes.data.scoringMode;
+            }
           }
         } catch (e) {
           // Ignore error (user might be terminated, but can still see leaderboard)
@@ -29,12 +35,11 @@ export function LiveLeaderboard() {
           let displayScore = entry.score;
           let displayTime = '--';
           
-          // If score is very large, it's likely an ICPC encoded score (Solved Count * 100,000 - Penalty)
-          if (entry.score > 10000) {
+          if (scoringMode === 'ICPC') {
             const solved = Math.ceil(entry.score / 100000);
             const penalty = (solved * 100000) - entry.score;
-            displayScore = solved; // Show number of solved problems
-            displayTime = `${penalty}m`; // Show penalty in minutes
+            displayScore = solved; 
+            displayTime = `${penalty}m`; 
           }
 
           return {

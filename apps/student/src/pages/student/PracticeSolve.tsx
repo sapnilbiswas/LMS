@@ -32,6 +32,7 @@ import Editor from '@monaco-editor/react';
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels';
 import { pollSubmissionUntilDone, getVerdictLabel } from '../../hooks/useSubmission';
 import { Loader } from '../../components/ui/Loader';
+import { useTheme } from '../../contexts/ThemeContext';
 
 const LANGUAGE_TEMPLATES: Record<string, { id: number; template: string }> = {
   'cpp': {
@@ -61,6 +62,7 @@ function getRunVerdictSummary(results: any[]) {
 }
 
 export function PracticeSolve() {
+  const { theme } = useTheme();
   const { id } = useParams();
   const [problem, setProblem] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -85,6 +87,12 @@ export function PracticeSolve() {
   const [isProblemListOpen, setIsProblemListOpen] = useState(false);
   const [allProblems, setAllProblems] = useState<any[]>([]);
   const [problemSearch, setProblemSearch] = useState('');
+  const [problemListPage, setProblemListPage] = useState(1);
+  const PROBLEMS_PER_PAGE = 10;
+
+  useEffect(() => {
+    setProblemListPage(1);
+  }, [problemSearch]);
 
   useEffect(() => {
     if (isProblemListOpen && allProblems.length === 0) {
@@ -312,41 +320,70 @@ export function PracticeSolve() {
               />
             </div>
           </div>
-          <div className="flex-1 overflow-y-auto custom-scrollbar bg-surface">
-            {allProblems
-              .filter(p => p.title.toLowerCase().includes(problemSearch.toLowerCase()) || p.displayId?.toString().includes(problemSearch))
-              .map(p => {
-                const isActive = p.id === problem?.id;
-                const isSolved = p.status === 'SOLVED';
-                
-                return (
-                  <Link 
-                    key={p.id} 
-                    to={`/app/practice/${p.id}`} 
-                    onClick={() => setIsProblemListOpen(false)}
-                    className={`flex justify-between items-center px-4 py-3 hover:bg-surface-container/50 transition-colors group`}
-                  >
-                    <div className="flex items-center gap-2 flex-1 min-w-0 mr-4">
-                      <div className="w-4 h-4 flex items-center justify-center shrink-0">
-                        {isSolved ? (
-                          <CheckCircle2 size={14} className="text-green-500" />
-                        ) : null}
-                      </div>
-                      <span className={`text-sm font-semibold truncate transition-colors ${isActive ? 'text-primary' : 'text-on-surface group-hover:text-on-surface'}`}>
-                        {p.displayId ? `${p.displayId}. ` : ''}{p.title}
-                      </span>
+          <div className="flex-1 flex flex-col min-h-0 bg-surface">
+            {(() => {
+              const filteredProblems = allProblems.filter(p => p.title.toLowerCase().includes(problemSearch.toLowerCase()) || p.displayId?.toString().includes(problemSearch));
+              const totalPages = Math.ceil(filteredProblems.length / PROBLEMS_PER_PAGE) || 1;
+              const paginatedProblems = filteredProblems.slice((problemListPage - 1) * PROBLEMS_PER_PAGE, problemListPage * PROBLEMS_PER_PAGE);
+              
+              return (
+                <>
+                  <div className="flex-1 overflow-y-auto custom-scrollbar">
+                    {paginatedProblems.map(p => {
+                      const isActive = p.id === problem?.id;
+                      const isSolved = p.status === 'SOLVED';
+                      
+                      return (
+                        <Link 
+                          key={p.id} 
+                          to={`/app/practice/${p.id}`} 
+                          onClick={() => setIsProblemListOpen(false)}
+                          className={`flex justify-between items-center px-4 py-3 hover:bg-surface-container/50 transition-colors group`}
+                        >
+                          <div className="flex items-center gap-2 flex-1 min-w-0 mr-4">
+                            <div className="w-4 h-4 flex items-center justify-center shrink-0">
+                              {isSolved ? (
+                                <CheckCircle2 size={14} className="text-green-500" />
+                              ) : null}
+                            </div>
+                            <span className={`text-sm font-semibold truncate transition-colors ${isActive ? 'text-primary' : 'text-on-surface group-hover:text-on-surface'}`}>
+                              {p.displayId ? `${p.displayId}. ` : ''}{p.title}
+                            </span>
+                          </div>
+                          
+                          <span className={`text-[12px] font-bold shrink-0 ${
+                            p.difficulty === 'EASY' ? 'text-[#00b8a3]' :
+                            p.difficulty === 'MEDIUM' ? 'text-[#ffc01e]' :
+                            'text-[#ff375f]'
+                          }`}>
+                            {p.difficulty === 'MEDIUM' ? 'Med.' : p.difficulty === 'EASY' ? 'Easy' : 'Hard'}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                  {totalPages > 1 && (
+                    <div className="flex justify-between items-center p-3 border-t border-outline-variant shrink-0">
+                      <button 
+                        disabled={problemListPage === 1}
+                        onClick={(e) => { e.preventDefault(); setProblemListPage(p => p - 1); }}
+                        className="px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-bold rounded-lg disabled:opacity-50 transition-colors"
+                      >
+                        Previous
+                      </button>
+                      <span className="text-xs text-on-surface-variant font-bold">Page {problemListPage} of {totalPages}</span>
+                      <button 
+                        disabled={problemListPage === totalPages}
+                        onClick={(e) => { e.preventDefault(); setProblemListPage(p => p + 1); }}
+                        className="px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-bold rounded-lg disabled:opacity-50 transition-colors"
+                      >
+                        Next
+                      </button>
                     </div>
-                    
-                    <span className={`text-[12px] font-bold shrink-0 ${
-                      p.difficulty === 'EASY' ? 'text-[#00b8a3]' :
-                      p.difficulty === 'MEDIUM' ? 'text-[#ffc01e]' :
-                      'text-[#ff375f]'
-                    }`}>
-                      {p.difficulty === 'MEDIUM' ? 'Med.' : p.difficulty === 'EASY' ? 'Easy' : 'Hard'}
-                    </span>
-                  </Link>
-                );
-              })}
+                  )}
+                </>
+              );
+            })()}
           </div>
         </div>
       )}
@@ -636,7 +673,7 @@ export function PracticeSolve() {
                 <div ref={editorContainerRef} className="flex-1 min-h-0 relative">
               <Editor
                 height="100%"
-                theme="vs-dark"
+                theme={theme === 'light' ? 'light' : 'vs-dark'}
                 language={selectedLang === 'cpp' ? 'cpp' : selectedLang}
                 value={code}
                 onChange={(val) => {

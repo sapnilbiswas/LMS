@@ -16,10 +16,13 @@ sleep 5
 echo "Starting backend servers via PM2..."
 $PM2 start "npx tsx server/src/server-student.ts" --name "student-backend"
 $PM2 start "npx tsx server/src/server-admin.ts" --name "admin-backend"
+$PM2 start "npx tsx server/src/server-super.ts" --name "super-backend"
 sleep 8
 
 echo "Starting admin frontend..."
 npm run dev -w apps/admin > /tmp/frontend_admin.log 2>&1 &
+echo "Starting super admin frontend..."
+npm run dev -w apps/superadmin > /tmp/frontend_superadmin.log 2>&1 &
 sleep 4
 
 echo "Starting Cloudflare tunnel..."

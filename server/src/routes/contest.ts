@@ -90,7 +90,7 @@ router.get('/:id/metadata', async (req, res) => {
   try {
     const contest = await prisma.contest.findUnique({
       where: { id: req.params.id },
-      select: { title: true }
+      select: { title: true, scoringMode: true }
     });
     res.json(contest || {});
   } catch (err: any) {
