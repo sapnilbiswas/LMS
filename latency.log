@@ -1,0 +1,12 @@
+[Start] Dashboard request
+[Redis Get] took 16ms
+[Mega Query] took 986ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 839ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 759ms
+[Start] Dashboard request
+[Redis Get] took 6ms
+[Mega Query] took 1110ms

@@ -2,14 +2,20 @@ import { Request, Response } from 'express';
 
 export class StudentController {
   static async getDashboardStats(req: Request, res: Response) {
+    const startTotal = Date.now();
+    const logFile = require("fs").createWriteStream("latency.log", {flags: "a"});
+    logFile.write(`[Start] Dashboard request\n`);
     try {
       const userId = req.user!.id;
       
       const { redis } = require('../config/redis');
       const cacheKey = `dashboard:stats:${userId}`;
+      const startRedisGet = Date.now();
       const cached = await redis.get(cacheKey);
+      logFile.write(`[Redis Get] took ${Date.now() - startRedisGet}ms\n`);
       if (cached) {
         console.log(`[Dashboard] Cache HIT for ${userId}`);
+        logFile.write(`[Cache HIT] Total time: ${Date.now() - startTotal}ms\n`);
         return res.json(JSON.parse(cached));
       }
       console.log(`[Dashboard] Cache MISS for ${userId}`);
@@ -88,7 +94,7 @@ export class StudentController {
             (SELECT COUNT(*) FROM "ContestRegistration" WHERE "userId" = ${userId}) as "contestsJoined"
         `
       ]);
-      console.log(`[Dashboard] Database queries took ${Date.now() - startDb}ms`);
+      logFile.write(`[Mega Query] took ${Date.now() - startDb}ms\n`);
 
       const mega = (megaQueryResult as any[])[0] || {};
       const recentACs = mega.recentACs || [];
@@ -129,11 +135,11 @@ export class StudentController {
         totalSolved,
         grandTotalProblems,
         easySolved,
-        totalEasyCount: totalEasy,
+        totalEasyCount,
         mediumSolved,
-        totalMediumCount: totalMedium,
+        totalMediumCount,
         hardSolved,
-        totalHardCount: totalHard,
+        totalHardCount,
         totalSubmissions,
         contestsJoined,
         activityMap,
@@ -144,6 +150,7 @@ export class StudentController {
       const startRedis = Date.now();
       await redis.setex(cacheKey, 43200, JSON.stringify(responseData));
       console.log(`[Dashboard] Redis set took ${Date.now() - startRedis}ms`);
+      logFile.write(`[End] Total time: ${Date.now() - startTotal}ms\n`);
       res.json(responseData);
     } catch (err: any) {
       console.error('Dashboard Stats Error:', err);
