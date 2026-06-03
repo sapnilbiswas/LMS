@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/axios';
 import ReactMarkdown from 'react-markdown';
 import { 
@@ -32,6 +33,7 @@ import Editor from '@monaco-editor/react';
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels';
 import { pollSubmissionUntilDone, getVerdictLabel } from '../../hooks/useSubmission';
 import { Loader } from '../../components/ui/Loader';
+import { useTheme } from '../../contexts/ThemeContext';
 
 const LANGUAGE_TEMPLATES: Record<string, { id: number; template: string }> = {
   'cpp': {
@@ -61,17 +63,34 @@ function getRunVerdictSummary(results: any[]) {
 }
 
 export function PracticeSolve() {
+  const { theme } = useTheme();
   const { id } = useParams();
-  const [problem, setProblem] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [selectedLang, setSelectedLang] = useState('cpp');
   const [code, setCode] = useState('');
   const [isRunning, setIsRunning] = useState(false);
   const [verdict, setVerdict] = useState<any>(null);
-  const [recentSubmissions, setRecentSubmissions] = useState<any[]>([]);
 
   const [isCompiling, setIsCompiling] = useState(false);
   
+  const { data: problem, isLoading: loading } = useQuery({
+    queryKey: ['problem', id],
+    queryFn: async () => {
+      const { data } = await api.get(`/problems/${id}`);
+      return data;
+    },
+    enabled: !!id
+  });
+
+  const { data: recentSubmissions = [] } = useQuery({
+    queryKey: ['recentSubmissions', id],
+    queryFn: async () => {
+      const { data } = await api.get(`/submissions?problemId=${id}`);
+      return data;
+    },
+    enabled: !!id
+  });
+
   const hasMarkdownSections = problem?.description?.includes('## ') || problem?.statementMd?.includes('## ');
 
   const [runResults, setRunResults] = useState<any[] | null>(null);
@@ -83,16 +102,22 @@ export function PracticeSolve() {
   const editorContainerRef = useRef<HTMLDivElement>(null);
 
   const [isProblemListOpen, setIsProblemListOpen] = useState(false);
-  const [allProblems, setAllProblems] = useState<any[]>([]);
   const [problemSearch, setProblemSearch] = useState('');
+  const [problemListPage, setProblemListPage] = useState(1);
+  const PROBLEMS_PER_PAGE = 10;
+
+  const { data: allProblems = [] } = useQuery({
+    queryKey: ['allProblems'],
+    queryFn: async () => {
+      const res = await api.get('/problems?limit=1000');
+      return res.data?.data || [];
+    },
+    enabled: isProblemListOpen
+  });
 
   useEffect(() => {
-    if (isProblemListOpen && allProblems.length === 0) {
-      api.get('/problems?limit=1000').then((res) => {
-        setAllProblems(res.data?.data || []);
-      });
-    }
-  }, [isProblemListOpen]);
+    setProblemListPage(1);
+  }, [problemSearch]);
 
 
   const [activeLeftTab, setActiveLeftTab] = useState<'description' | 'submissions' | 'submission_detail'>('description');
@@ -122,11 +147,6 @@ export function PracticeSolve() {
 
 
   useEffect(() => {
-    fetchProblem();
-    fetchSubmissions();
-  }, [id]);
-
-  useEffect(() => {
     if (problem && id) {
       const storageKey = `code_${id}_${selectedLang}`;
       const savedCode = localStorage.getItem(storageKey);
@@ -137,27 +157,6 @@ export function PracticeSolve() {
       }
     }
   }, [selectedLang, problem, id]);
-
-  const fetchProblem = async () => {
-    setLoading(true);
-    try {
-      const { data } = await api.get(`/problems/${id}`);
-      setProblem(data);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchSubmissions = async () => {
-    try {
-      const { data } = await api.get(`/submissions?problemId=${id}`);
-      setRecentSubmissions(data || []);
-    } catch (err) {
-      console.error(err);
-    }
-  };
 
   const handleResetCode = () => {
     if (window.confirm('Are you sure you want to reset your code? This will erase your current work.')) {
@@ -213,7 +212,7 @@ export function PracticeSolve() {
       const result = await pollSubmissionUntilDone(data.id);
       setVerdict(result);
       setActiveLeftTab('submission_detail');
-      fetchSubmissions();
+      queryClient.invalidateQueries({ queryKey: ['recentSubmissions', id] });
     } catch (err: any) {
       alert(err.response?.data?.error?.message || err.message || 'Failed to submit code');
     } finally {
@@ -312,41 +311,70 @@ export function PracticeSolve() {
               />
             </div>
           </div>
-          <div className="flex-1 overflow-y-auto custom-scrollbar bg-surface">
-            {allProblems
-              .filter(p => p.title.toLowerCase().includes(problemSearch.toLowerCase()) || p.displayId?.toString().includes(problemSearch))
-              .map(p => {
-                const isActive = p.id === problem?.id;
-                const isSolved = p.status === 'SOLVED';
-                
-                return (
-                  <Link 
-                    key={p.id} 
-                    to={`/app/practice/${p.id}`} 
-                    onClick={() => setIsProblemListOpen(false)}
-                    className={`flex justify-between items-center px-4 py-3 hover:bg-surface-container/50 transition-colors group`}
-                  >
-                    <div className="flex items-center gap-2 flex-1 min-w-0 mr-4">
-                      <div className="w-4 h-4 flex items-center justify-center shrink-0">
-                        {isSolved ? (
-                          <CheckCircle2 size={14} className="text-green-500" />
-                        ) : null}
-                      </div>
-                      <span className={`text-sm font-semibold truncate transition-colors ${isActive ? 'text-primary' : 'text-on-surface group-hover:text-on-surface'}`}>
-                        {p.displayId ? `${p.displayId}. ` : ''}{p.title}
-                      </span>
+          <div className="flex-1 flex flex-col min-h-0 bg-surface">
+            {(() => {
+              const filteredProblems = allProblems.filter(p => p.title.toLowerCase().includes(problemSearch.toLowerCase()) || p.displayId?.toString().includes(problemSearch));
+              const totalPages = Math.ceil(filteredProblems.length / PROBLEMS_PER_PAGE) || 1;
+              const paginatedProblems = filteredProblems.slice((problemListPage - 1) * PROBLEMS_PER_PAGE, problemListPage * PROBLEMS_PER_PAGE);
+              
+              return (
+                <>
+                  <div className="flex-1 overflow-y-auto custom-scrollbar">
+                    {paginatedProblems.map(p => {
+                      const isActive = p.id === problem?.id;
+                      const isSolved = p.status === 'SOLVED';
+                      
+                      return (
+                        <Link 
+                          key={p.id} 
+                          to={`/app/practice/${p.id}`} 
+                          onClick={() => setIsProblemListOpen(false)}
+                          className={`flex justify-between items-center px-4 py-3 hover:bg-surface-container/50 transition-colors group`}
+                        >
+                          <div className="flex items-center gap-2 flex-1 min-w-0 mr-4">
+                            <div className="w-4 h-4 flex items-center justify-center shrink-0">
+                              {isSolved ? (
+                                <CheckCircle2 size={14} className="text-green-500" />
+                              ) : null}
+                            </div>
+                            <span className={`text-sm font-semibold truncate transition-colors ${isActive ? 'text-primary' : 'text-on-surface group-hover:text-on-surface'}`}>
+                              {p.displayId ? `${p.displayId}. ` : ''}{p.title}
+                            </span>
+                          </div>
+                          
+                          <span className={`text-[12px] font-bold shrink-0 ${
+                            p.difficulty === 'EASY' ? 'text-[#00b8a3]' :
+                            p.difficulty === 'MEDIUM' ? 'text-[#ffc01e]' :
+                            'text-[#ff375f]'
+                          }`}>
+                            {p.difficulty === 'MEDIUM' ? 'Med.' : p.difficulty === 'EASY' ? 'Easy' : 'Hard'}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                  {totalPages > 1 && (
+                    <div className="flex justify-between items-center p-3 border-t border-outline-variant shrink-0">
+                      <button 
+                        disabled={problemListPage === 1}
+                        onClick={(e) => { e.preventDefault(); setProblemListPage(p => p - 1); }}
+                        className="px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-bold rounded-lg disabled:opacity-50 transition-colors"
+                      >
+                        Previous
+                      </button>
+                      <span className="text-xs text-on-surface-variant font-bold">Page {problemListPage} of {totalPages}</span>
+                      <button 
+                        disabled={problemListPage === totalPages}
+                        onClick={(e) => { e.preventDefault(); setProblemListPage(p => p + 1); }}
+                        className="px-3 py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-bold rounded-lg disabled:opacity-50 transition-colors"
+                      >
+                        Next
+                      </button>
                     </div>
-                    
-                    <span className={`text-[12px] font-bold shrink-0 ${
-                      p.difficulty === 'EASY' ? 'text-[#00b8a3]' :
-                      p.difficulty === 'MEDIUM' ? 'text-[#ffc01e]' :
-                      'text-[#ff375f]'
-                    }`}>
-                      {p.difficulty === 'MEDIUM' ? 'Med.' : p.difficulty === 'EASY' ? 'Easy' : 'Hard'}
-                    </span>
-                  </Link>
-                );
-              })}
+                  )}
+                </>
+              );
+            })()}
           </div>
         </div>
       )}
@@ -636,7 +664,7 @@ export function PracticeSolve() {
                 <div ref={editorContainerRef} className="flex-1 min-h-0 relative">
               <Editor
                 height="100%"
-                theme="vs-dark"
+                theme={theme === 'light' ? 'light' : 'vs-dark'}
                 language={selectedLang === 'cpp' ? 'cpp' : selectedLang}
                 value={code}
                 onChange={(val) => {

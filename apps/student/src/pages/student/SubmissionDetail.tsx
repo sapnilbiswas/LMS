@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, CheckCircle2, XCircle } from 'lucide-react';
 import { api } from '../../api/axios';
 import { getVerdictLabel } from '../../hooks/useSubmission';
@@ -7,24 +7,19 @@ import { Loader } from '../../components/ui/Loader';
 
 export function SubmissionDetail() {
   const { id } = useParams();
-  const [submission, setSubmission] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!id) return;
+  const { data: submission, isLoading: loading, error: queryError } = useQuery({
+    queryKey: ['submissionDetail', id],
+    queryFn: async () => {
+      if (!id) throw new Error('No ID provided');
+      const { data } = await api.get(`/submissions/${id}`);
+      return data;
+    },
+    enabled: !!id,
+    retry: false
+  });
 
-    setLoading(true);
-    api.get(`/submissions/${id}`)
-      .then(({ data }) => {
-        setSubmission(data);
-        setError(null);
-      })
-      .catch((err) => {
-        setError(err.response?.data?.error?.message || 'Failed to load submission');
-      })
-      .finally(() => setLoading(false));
-  }, [id]);
+  const error = queryError ? (queryError as any).response?.data?.error?.message || 'Failed to load submission' : null;
 
   if (loading) {
     return (

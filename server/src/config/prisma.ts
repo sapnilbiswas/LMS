@@ -21,13 +21,23 @@ export const tenantScopedPrisma = (collegeId: string | null) => {
             const anyArgs = args as any;
             
             // Only add 'where' for read, update, or delete operations. create/createMany do not accept 'where'.
-            const needsWhere = ['findMany', 'findFirst', 'findUnique', 'update', 'updateMany', 'delete', 'deleteMany'].includes(operation);
+            const needsWhere = ['findMany', 'findFirst', 'update', 'updateMany', 'delete', 'deleteMany'].includes(operation);
             if (needsWhere && !anyArgs.where) {
               anyArgs.where = {};
             }
             
-            if (operation === 'findMany' || operation === 'findFirst' || operation === 'findUnique') {
-              anyArgs.where.collegeId = collegeId;
+            if (operation === 'findMany' || operation === 'findFirst') {
+              if (model === 'Contest') {
+                const existingWhere = anyArgs.where;
+                anyArgs.where = {
+                  AND: [
+                    existingWhere,
+                    { OR: [{ collegeId: collegeId }, { isGlobal: true }] }
+                  ]
+                };
+              } else {
+                anyArgs.where.collegeId = collegeId;
+              }
             } else if (operation === 'create' || operation === 'createMany') {
               // Auto-inject collegeId on create
               if (anyArgs.data) {
@@ -39,15 +49,28 @@ export const tenantScopedPrisma = (collegeId: string | null) => {
               }
             } else if (operation === 'update' || operation === 'updateMany' || operation === 'delete' || operation === 'deleteMany') {
               // Ensure we only modify our own records
+              if (!anyArgs.where) anyArgs.where = {};
               anyArgs.where.collegeId = collegeId;
             }
           }
           
-          // Models that are scoped by classroomId (which is owned by collegeId)
-          // We rely on service-level checks or nested connects for deeper scoping, 
-          // or we can add it here if needed. For now, strict collegeId scope on top-level models.
+          const result = await query(args);
           
-          return query(args);
+          // Post-query verification for findUnique
+          if (result && operation === 'findUnique' && tenantModels.includes(model)) {
+            const res = result as any;
+            if (model === 'Contest') {
+               if (res.collegeId !== collegeId && !res.isGlobal) {
+                 return null;
+               }
+            } else {
+               if (res.collegeId !== collegeId) {
+                 return null;
+               }
+            }
+          }
+          
+          return result;
         },
       },
     },

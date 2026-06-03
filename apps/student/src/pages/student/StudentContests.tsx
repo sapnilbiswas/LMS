@@ -1,58 +1,42 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { api } from '../../api/axios';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Trophy, Calendar, Play, ChevronLeft, ChevronRight, Filter } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Skeleton } from '../../components/ui/Skeleton';
 
 export function StudentContests() {
-  const [contests, setContests] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [registering, setRegistering] = useState<string | null>(null);
-
-  // Tab state - default to 'active'
   const [activeTab, setActiveTab] = useState<'active' | 'upcoming' | 'completed'>('active');
-  // Filter state - default to 'ALL'
   const [typeFilter, setTypeFilter] = useState<'ALL' | 'CONTEST' | 'ASSIGNMENT'>('ALL');
 
-  useEffect(() => {
-    fetchContests(page);
-  }, [page]);
-
-  const fetchContests = async (pageNum: number) => {
-    setLoading(true);
-    try {
-      const { data } = await api.get(`/contests?page=${pageNum}`);
-      setContests(data.data || []);
-      if (data.meta) {
-        setTotalPages(data.meta.totalPages);
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
+  const { data, isLoading } = useQuery({
+    queryKey: ['studentContests', page],
+    queryFn: async () => {
+      const res = await api.get(`/contests?page=${page}`);
+      return res.data;
     }
-  };
+  });
 
-  const handleRegister = async (contestId: string) => {
-    setRegistering(contestId);
-    try {
-      await api.post(`/contests/${contestId}/register`);
-      // Optimistic update
-      setContests(prev => prev.map(c => 
-        c.id === contestId ? { ...c, isRegistered: true } : c
-      ));
-    } catch (err: any) {
-      console.error(err);
+  const registerMutation = useMutation({
+    mutationFn: async (contestId: string) => {
+      await api.post(`/contests/${contestId}/register`, { contestId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['studentContests'] });
+    },
+    onError: (err: any) => {
       alert(err.response?.data?.error?.message || 'Failed to register');
-    } finally {
-      setRegistering(null);
     }
-  };
+  });
 
-  const activeContests = contests.filter(c => c.status === 'ACTIVE');
-  const upcomingContests = contests.filter(c => c.status === 'UPCOMING');
-  const completedContests = contests.filter(c => c.status === 'ENDED');
+  const contests = data?.data || [];
+  const totalPages = data?.meta?.totalPages || 1;
+
+  const activeContests = contests.filter((c: any) => c.status === 'ACTIVE');
+  const upcomingContests = contests.filter((c: any) => c.status === 'UPCOMING');
+  const completedContests = contests.filter((c: any) => c.status === 'ENDED');
 
   // Filter based on type selection
   const filteredActive = activeContests.filter(c => typeFilter === 'ALL' || c.type === typeFilter);
@@ -105,7 +89,7 @@ export function StudentContests() {
                 ) : (
                   <>
                     <Link 
-                      to={`/app/contests/${contest.id}/arena`}
+                      to={contest.type === 'ASSIGNMENT' ? `/app/contests/${contest.id}/overview` : `/app/contests/${contest.id}/arena`}
                       className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors flex items-center justify-center gap-2"
                     >
                       <Play size={16} /> {contest.type === 'ASSIGNMENT' ? 'Solve Assignment' : 'Enter Arena'}
@@ -123,11 +107,11 @@ export function StudentContests() {
                 )
               ) : (
                 <button 
-                  onClick={() => handleRegister(contest.id)}
-                  disabled={registering === contest.id}
+                  onClick={() => registerMutation.mutate(contest.id)}
+                  disabled={registerMutation.isPending && registerMutation.variables === contest.id}
                   className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors disabled:opacity-50"
                 >
-                  {registering === contest.id ? 'Registering...' : 'Register to Enter'}
+                  {registerMutation.isPending && registerMutation.variables === contest.id ? 'Registering...' : 'Register to Enter'}
                 </button>
               )
             ) : contest.status === 'UPCOMING' ? (
@@ -137,11 +121,11 @@ export function StudentContests() {
                 </button>
               ) : (
                 <button 
-                  onClick={() => handleRegister(contest.id)}
-                  disabled={registering === contest.id}
+                  onClick={() => registerMutation.mutate(contest.id)}
+                  disabled={registerMutation.isPending && registerMutation.variables === contest.id}
                   className="flex-1 text-center py-2 bg-primary text-on-primary hover:bg-primary/90 rounded-lg font-body-sm font-bold transition-colors disabled:opacity-50"
                 >
-                  {registering === contest.id ? 'Registering...' : 'Register'}
+                  {registerMutation.isPending && registerMutation.variables === contest.id ? 'Registering...' : 'Register'}
                 </button>
               )
             ) : (
@@ -236,9 +220,18 @@ export function StudentContests() {
           </div>
         </div>
 
-        {loading ? (
-          <div className="flex items-center justify-center py-12 text-on-surface-variant">
-            Loading contests...
+        {isLoading ? (
+          <div className="w-full py-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mt-4 w-full">
+              {[1, 2, 3, 4, 5, 6].map(i => (
+                <div key={i} className="h-48 bg-surface-container-low rounded-xl border border-outline-variant animate-pulse p-6">
+                  <Skeleton className="h-6 w-1/3 mb-4" />
+                  <Skeleton className="h-6 w-2/3 mb-6" />
+                  <Skeleton className="h-4 w-1/2 mb-8" />
+                  <Skeleton className="h-10 w-full rounded-lg mt-auto" />
+                </div>
+              ))}
+            </div>
           </div>
         ) : (
           <div className="flex-1 flex flex-col">

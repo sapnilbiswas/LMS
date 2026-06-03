@@ -1,25 +1,19 @@
-import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
+import { useQuery } from '@tanstack/react-query';
 import { History, Eye } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Skeleton } from '../../components/ui/Skeleton';
 
 export function MySubmissions() {
-  const [submissions, setSubmissions] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchSubmissions() {
-      try {
-        const { data } = await api.get('/submissions?limit=30');
-        setSubmissions(data.data || []);
-      } catch (err) {
-        console.error('Failed to fetch submissions', err);
-      } finally {
-        setLoading(false);
-      }
+  const { data, isLoading } = useQuery({
+    queryKey: ['mySubmissions'],
+    queryFn: async () => {
+      const res = await api.get('/submissions?limit=30');
+      return res.data;
     }
-    fetchSubmissions();
-  }, []);
+  });
+
+  const submissions = data?.data || [];
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-y-auto bg-background text-on-background w-full grid-bg">
@@ -47,7 +41,18 @@ export function MySubmissions() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant/50">
-                {submissions.map((sub) => (
+                {isLoading ? (
+                  Array.from({ length: 10 }).map((_, i) => (
+                    <tr key={i} className="animate-pulse">
+                      <td className="px-6 py-4"><Skeleton className="h-6 w-32" /></td>
+                      <td className="px-6 py-4"><Skeleton className="h-6 w-48" /></td>
+                      <td className="px-6 py-4"><Skeleton className="h-6 w-16" /></td>
+                      <td className="px-6 py-4"><Skeleton className="h-6 w-24" /></td>
+                      <td className="px-6 py-4"><Skeleton className="h-6 w-12" /></td>
+                      <td className="px-6 py-4 text-right"><Skeleton className="h-6 w-12 ml-auto" /></td>
+                    </tr>
+                  ))
+                ) : submissions.map((sub: any) => (
                   <tr key={sub.id} className="hover:bg-surface-container transition-colors group">
                     <td className="px-6 py-4 font-mono text-sm text-on-surface-variant">
                       {new Date(sub.createdAt).toLocaleString()}
@@ -78,7 +83,7 @@ export function MySubmissions() {
                     </td>
                   </tr>
                 ))}
-                {submissions.length === 0 && !loading && (
+                {submissions.length === 0 && !isLoading && (
                   <tr>
                     <td colSpan={6} className="px-6 py-12 text-center text-on-surface-variant font-semibold">
                       No submissions found.

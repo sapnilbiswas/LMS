@@ -2,98 +2,125 @@ import { Request, Response } from 'express';
 
 export class StudentController {
   static async getDashboardStats(req: Request, res: Response) {
+    const startTotal = Date.now();
+    const logFile = require("fs").createWriteStream("latency.log", {flags: "a"});
+    logFile.write(`[Start] Dashboard request\n`);
     try {
       const userId = req.user!.id;
       
       const { redis } = require('../config/redis');
       const cacheKey = `dashboard:stats:${userId}`;
+      const startRedisGet = Date.now();
       const cached = await redis.get(cacheKey);
+      logFile.write(`[Redis Get] took ${Date.now() - startRedisGet}ms\n`);
       if (cached) {
+        console.log(`[Dashboard] Cache HIT for ${userId}`);
+        logFile.write(`[Cache HIT] Total time: ${Date.now() - startTotal}ms\n`);
         return res.json(JSON.parse(cached));
       }
+      console.log(`[Dashboard] Cache MISS for ${userId}`);
 
       const prisma = req.prisma;
 
-      // 1. Total available problems (considering PUBLIC or CONTEST_ONLY active)
-      const grandTotalProblems = await prisma.problem.count({
-        where: {
-          OR: [
-            { visibility: 'PUBLIC' },
-            { 
-              visibility: 'CONTEST_ONLY', 
-              lockedUntil: { lte: new Date() } 
-            }
-          ]
-        }
-      });
+      const globalCacheKey = `dashboard:global_stats`;
+      let globalStats = await redis.get(globalCacheKey);
+      
+      if (!globalStats) {
+        const counts: any = await prisma.$queryRaw`
+          SELECT difficulty, COUNT(*) as count
+          FROM "Problem"
+          WHERE visibility = 'PUBLIC' 
+             OR (visibility = 'CONTEST_ONLY' AND "lockedUntil" <= NOW())
+          GROUP BY difficulty
+        `;
+        let grandTotalProblems = 0, totalEasy = 0, totalMedium = 0, totalHard = 0;
+        counts.forEach((c: any) => {
+          const num = Number(c.count);
+          grandTotalProblems += num;
+          if (c.difficulty === 'EASY') totalEasy = num;
+          if (c.difficulty === 'MEDIUM') totalMedium = num;
+          if (c.difficulty === 'HARD') totalHard = num;
+        });
+        globalStats = JSON.stringify({ grandTotalProblems, totalEasy, totalMedium, totalHard });
+        await redis.setex(globalCacheKey, 600, globalStats); // Cache for 10 minutes globally
+      }
 
-      // We also need total count of easy, medium, hard problems available
-      // Unfortunately Prisma groupBy doesn't work well with OR conditions and enums without multiple queries,
-      // so we do 3 fast counts.
-      const totalEasy = await prisma.problem.count({
-        where: { difficulty: 'EASY', OR: [{ visibility: 'PUBLIC' }, { visibility: 'CONTEST_ONLY', lockedUntil: { lte: new Date() } }] }
-      });
-      const totalMedium = await prisma.problem.count({
-        where: { difficulty: 'MEDIUM', OR: [{ visibility: 'PUBLIC' }, { visibility: 'CONTEST_ONLY', lockedUntil: { lte: new Date() } }] }
-      });
-      const totalHard = await prisma.problem.count({
-        where: { difficulty: 'HARD', OR: [{ visibility: 'PUBLIC' }, { visibility: 'CONTEST_ONLY', lockedUntil: { lte: new Date() } }] }
-      });
+      const { grandTotalProblems, totalEasy: totalEasyCount, totalMedium: totalMediumCount, totalHard: totalHardCount } = JSON.parse(globalStats);
 
-      // 2. Solved problems breakdown
-      // First, get distinct problem IDs the user has solved
-      const solvedSubmissions = await prisma.submission.findMany({
-        where: { userId, verdict: 'AC' },
-        distinct: ['problemId'],
-        select: {
-          problem: {
-            select: { difficulty: true }
-          }
-        }
-      });
+      const startDb = Date.now();
+      const [megaQueryResult] = await Promise.all([
+        prisma.$queryRaw`
+          SELECT
+            (
+              SELECT json_agg(json_build_object('difficulty', difficulty, 'count', count))
+              FROM (
+                SELECT p.difficulty, COUNT(DISTINCT s."problemId") as count
+                FROM "Submission" s
+                JOIN "Problem" p ON s."problemId" = p.id
+                WHERE s."userId" = ${userId} AND s.verdict = 'AC'
+                GROUP BY p.difficulty
+              ) t
+            ) as "solvedStats",
+            (
+              SELECT json_agg(json_build_object('date', date, 'count', count))
+              FROM (
+                SELECT DATE("createdAt") as date, COUNT(*) as count
+                FROM "Submission"
+                WHERE "userId" = ${userId} AND "createdAt" >= NOW() - INTERVAL '1 year'
+                GROUP BY DATE("createdAt")
+              ) t
+            ) as "activityMapRaw",
+            (
+              SELECT json_agg(json_build_object('date', date))
+              FROM (
+                SELECT DISTINCT DATE("createdAt") as date 
+                FROM "Submission" 
+                WHERE "userId" = ${userId} AND verdict = 'AC'
+                ORDER BY date DESC
+              ) t
+            ) as "distinctAcDatesRaw",
+            (
+              SELECT json_agg(json_build_object('id', id, 'createdAt', "createdAt", 'problem', json_build_object('id', "problemId", 'title', title)))
+              FROM (
+                SELECT s.id, s."createdAt", p.id as "problemId", p.title as title
+                FROM "Submission" s
+                JOIN "Problem" p ON s."problemId" = p.id
+                WHERE s."userId" = ${userId} AND s.verdict = 'AC'
+                ORDER BY s."createdAt" DESC
+                LIMIT 15
+              ) t
+            ) as "recentACs",
+            (SELECT COUNT(*) FROM "Submission" WHERE "userId" = ${userId}) as "totalSubmissions",
+            (SELECT COUNT(*) FROM "ContestRegistration" WHERE "userId" = ${userId}) as "contestsJoined"
+        `
+      ]);
+      logFile.write(`[Mega Query] took ${Date.now() - startDb}ms\n`);
+
+      const mega = (megaQueryResult as any[])[0] || {};
+      const recentACs = mega.recentACs || [];
+      const solvedStats = mega.solvedStats || [];
+      const activityMapRaw = mega.activityMapRaw || [];
+      const distinctAcDatesRaw = mega.distinctAcDatesRaw || [];
+      const totalSubmissions = Number(mega.totalSubmissions || 0);
+      const contestsJoined = Number(mega.contestsJoined || 0);
 
       let easySolved = 0, mediumSolved = 0, hardSolved = 0;
-      solvedSubmissions.forEach((sub: any) => {
-        const d = sub.problem?.difficulty;
-        if (d === 'EASY') easySolved++;
-        else if (d === 'MEDIUM') mediumSolved++;
-        else if (d === 'HARD') hardSolved++;
+      solvedStats.forEach((c: any) => {
+        const num = Number(c.count);
+        if (c.difficulty === 'EASY') easySolved = num;
+        if (c.difficulty === 'MEDIUM') mediumSolved = num;
+        if (c.difficulty === 'HARD') hardSolved = num;
       });
       const totalSolved = easySolved + mediumSolved + hardSolved;
 
-      // 3. Total submissions
-      const totalSubmissions = await prisma.submission.count({
-        where: { userId }
-      });
-
-      // 4. Joined Contests
-      const contestsJoined = await prisma.contestRegistration.count({
-        where: { userId }
-      });
-
-      // 5. Activity Map (Last 365 Days)
-      const oneYearAgo = new Date();
-      oneYearAgo.setDate(oneYearAgo.getDate() - 365);
-      oneYearAgo.setHours(0, 0, 0, 0);
-
-      const recentSubmissions = await prisma.submission.findMany({
-        where: { userId, createdAt: { gte: oneYearAgo } },
-        select: { createdAt: true }
-      });
-
       const activityMap: Record<string, number> = {};
-      recentSubmissions.forEach((s: any) => {
-        const dString = new Date(s.createdAt).toDateString();
-        activityMap[dString] = (activityMap[dString] || 0) + 1;
+      activityMapRaw.forEach((row: any) => {
+        const dString = new Date(row.date).toDateString();
+        activityMap[dString] = Number(row.count);
       });
 
-      // 6. Streak Calculation
       let currentStreak = 0;
-      const allAcDates = await prisma.submission.findMany({
-        where: { userId, verdict: 'AC' },
-        select: { createdAt: true }
-      });
-      const uniqueAcDates = new Set(allAcDates.map((s: any) => new Date(s.createdAt).toDateString()));
+      const uniqueAcDates = new Set(distinctAcDatesRaw.map((r: any) => new Date(r.date).toDateString()));
       
       const checkDate = new Date();
       if (!uniqueAcDates.has(checkDate.toDateString())) {
@@ -104,29 +131,15 @@ export class StudentController {
         checkDate.setDate(checkDate.getDate() - 1);
       }
 
-      // 7. Recent ACs (for LeetCode-like problem list)
-      const recentACs = await prisma.submission.findMany({
-        where: { userId, verdict: 'AC' },
-        orderBy: { createdAt: 'desc' },
-        take: 15,
-        select: {
-          id: true,
-          createdAt: true,
-          problem: {
-            select: { id: true, title: true }
-          }
-        }
-      });
-
       const responseData = {
         totalSolved,
         grandTotalProblems,
         easySolved,
-        totalEasyCount: totalEasy,
+        totalEasyCount,
         mediumSolved,
-        totalMediumCount: totalMedium,
+        totalMediumCount,
         hardSolved,
-        totalHardCount: totalHard,
+        totalHardCount,
         totalSubmissions,
         contestsJoined,
         activityMap,
@@ -134,7 +147,10 @@ export class StudentController {
         recentACs
       };
 
-      await redis.setex(cacheKey, 60, JSON.stringify(responseData));
+      const startRedis = Date.now();
+      await redis.setex(cacheKey, 43200, JSON.stringify(responseData));
+      console.log(`[Dashboard] Redis set took ${Date.now() - startRedis}ms`);
+      logFile.write(`[End] Total time: ${Date.now() - startTotal}ms\n`);
       res.json(responseData);
     } catch (err: any) {
       console.error('Dashboard Stats Error:', err);

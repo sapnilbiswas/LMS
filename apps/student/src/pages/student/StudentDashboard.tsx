@@ -1,6 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { api } from '../../api/axios';
+import { useQuery } from '@tanstack/react-query';
 import { 
   Flame, 
   Trophy, 
@@ -16,38 +17,31 @@ import {
   GraduationCap
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Loader } from '../../components/ui/Loader';
+import { Skeleton } from '../../components/ui/Skeleton';
 
 export function StudentDashboard() {
   const { user } = useAuth();
   const [joinCode, setJoinCode] = useState('');
-  const [stats, setStats] = useState<any>(null);
-  const [contests, setContests] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const [statsRes, contestsRes] = await Promise.all([
-          api.get('/student/dashboard'),
-          api.get('/contests')
-        ]);
-        
-        setStats(statsRes.data);
-        const contestsArray = Array.isArray(contestsRes.data) ? contestsRes.data : (contestsRes.data?.data || []);
-        setContests(contestsArray);
-      } catch (err) {
-        console.error('Dashboard error:', err);
-      } finally {
-        setLoading(false);
-      }
+  const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery({
+    queryKey: ['dashboardStats'],
+    queryFn: async () => {
+      const { data } = await api.get('/student/dashboard');
+      return data;
     }
-    fetchData();
-  }, []);
+  });
+
+  const { data: contests = [], isLoading: contestsLoading } = useQuery({
+    queryKey: ['contests'],
+    queryFn: async () => {
+      const { data } = await api.get('/contests');
+      return Array.isArray(data) ? data : (data?.data || []);
+    }
+  });
 
   useEffect(() => {
-    if (scrollRef.current) {
+    if (scrollRef.current && stats) {
       scrollRef.current.scrollLeft = scrollRef.current.scrollWidth;
     }
   }, [stats]);
@@ -79,44 +73,7 @@ export function StudentDashboard() {
   const now = new Date();
   const activeContests = contests.filter(c => new Date(c.endTime) > now);
 
-  if (loading) {
-    // Premium Skeleton Loading Shell
-    return (
-      <div className="flex-1 flex flex-col h-full overflow-y-auto bg-background w-full">
-        <div className="p-8 max-w-7xl mx-auto w-full flex flex-col gap-8">
-          {/* Header Skeleton */}
-          <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-surface-container-low p-6 rounded-2xl border border-outline-variant shadow-sm h-[120px]">
-            <div className="flex flex-col gap-3 w-1/2">
-              <div className="h-8 bg-surface-container-highest rounded-md w-2/3 animate-pulse"></div>
-              <div className="h-4 bg-surface-container-highest rounded-md w-1/2 animate-pulse"></div>
-            </div>
-            <div className="h-10 bg-surface-container-highest rounded-full w-40 animate-pulse"></div>
-          </header>
-
-          {/* Stats Grid Skeleton */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className="h-[140px] bg-surface-container-low rounded-2xl border border-outline-variant animate-pulse flex flex-col p-5 gap-4">
-                <div className="flex justify-between items-center">
-                  <div className="h-5 bg-surface-container-highest rounded w-20"></div>
-                  <div className="w-10 h-10 bg-surface-container-highest rounded-xl"></div>
-                </div>
-                <div className="h-8 bg-surface-container-highest rounded w-16"></div>
-              </div>
-            ))}
-          </div>
-
-          {/* Activity & Contests Skeleton */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 h-[300px] bg-surface-container-low rounded-2xl border border-outline-variant animate-pulse"></div>
-            <div className="h-[300px] bg-surface-container-low rounded-2xl border border-outline-variant animate-pulse"></div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!stats) {
+  if (statsError) {
     return (
       <div className="flex-1 flex items-center justify-center bg-background w-full h-full p-8">
         <div className="bg-error/10 border border-error p-8 rounded-2xl text-center max-w-md">
@@ -126,6 +83,27 @@ export function StudentDashboard() {
       </div>
     );
   }
+
+  const renderStatsSkeleton = () => (
+    <>
+      <div className="lg:col-span-4 bg-surface-container-low rounded-2xl border border-outline-variant p-6 h-[400px]">
+        <Skeleton className="w-48 h-6 mb-6" />
+        <Skeleton className="w-44 h-44 rounded-full mx-auto mb-6" />
+        <div className="space-y-4">
+          <Skeleton className="w-full h-4" />
+          <Skeleton className="w-full h-4" />
+          <Skeleton className="w-full h-4" />
+        </div>
+      </div>
+      <div className="lg:col-span-8 flex flex-col gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Skeleton className="h-[200px] rounded-2xl" />
+          <Skeleton className="h-[200px] rounded-2xl" />
+        </div>
+        <Skeleton className="h-[200px] rounded-2xl" />
+      </div>
+    </>
+  );
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-y-auto bg-background w-full">
@@ -140,18 +118,29 @@ export function StudentDashboard() {
             <p className="text-on-surface-variant mt-1 font-medium">Ready to boost your ratings and conquer today's challenges?</p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 bg-surface-container-highest border border-tertiary px-4 py-2 rounded-full shadow-sm transition-transform hover:scale-105">
-              <Flame className="text-tertiary animate-pulse" size={20} />
-              <span className="font-bold tracking-wide text-tertiary">{stats.currentStreak} DAYS STREAK</span>
-            </div>
-            <div className="flex items-center gap-2 bg-surface-container-highest border border-primary px-4 py-2 rounded-full shadow-sm">
-              <Zap className="text-primary" size={18} />
-              <span className="font-bold text-primary">XP: {xp.toLocaleString()}</span>
-            </div>
+            {statsLoading ? (
+              <>
+                <Skeleton className="h-10 w-32 rounded-full" />
+                <Skeleton className="h-10 w-32 rounded-full" />
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-2 bg-surface-container-highest border border-tertiary px-4 py-2 rounded-full shadow-sm transition-transform hover:scale-105">
+                  <Flame className="text-tertiary animate-pulse" size={20} />
+                  <span className="font-bold tracking-wide text-tertiary">{stats?.currentStreak || 0} DAYS STREAK</span>
+                </div>
+                <div className="flex items-center gap-2 bg-surface-container-highest border border-primary px-4 py-2 rounded-full shadow-sm">
+                  <Zap className="text-primary" size={18} />
+                  <span className="font-bold text-primary">XP: {xp.toLocaleString()}</span>
+                </div>
+              </>
+            )}
           </div>
         </header>
 
-        {/* LeetCode stats grid */}
+        {statsLoading ? renderStatsSkeleton() : (
+          <>
+            {/* LeetCode stats grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
           {/* Solved Stats Circular Progress Card */}
@@ -163,24 +152,44 @@ export function StudentDashboard() {
             <div className="relative w-44 h-44 flex items-center justify-center mb-6">
               {/* Circular SVG Progress */}
               <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="42" stroke="#e2e8f0" strokeWidth="8" fill="transparent" />
-                <circle 
-                  cx="50" 
-                  cy="50" 
-                  r="42" 
-                  stroke="url(#progress-gradient)" 
-                  strokeWidth="8" 
-                  fill="transparent" 
-                  strokeDasharray={`${2 * Math.PI * 42}`}
-                  strokeDashoffset={`${2 * Math.PI * 42 * (1 - (stats.totalSolved || 0) / (stats.grandTotalProblems || 1))}`}
-                  strokeLinecap="round"
-                />
-                <defs>
-                  <linearGradient id="progress-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#0066ff" />
-                    <stop offset="100%" stopColor="#a33200" />
-                  </linearGradient>
-                </defs>
+                {(() => {
+                  const circ = 2 * Math.PI * 42;
+                  const total = stats.grandTotalProblems > 0 ? stats.grandTotalProblems : 1;
+                  
+                  const gap = 12; 
+                  const activeSections = [stats.totalEasyCount, stats.totalMediumCount, stats.totalHardCount].filter(c => c > 0).length;
+                  const totalGaps = Math.max(0, activeSections) * gap;
+                  const availableCirc = Math.max(0, circ - totalGaps);
+                  
+                  const easyBgL = stats.totalEasyCount > 0 ? (stats.totalEasyCount / total) * availableCirc : 0;
+                  const medBgL = stats.totalMediumCount > 0 ? (stats.totalMediumCount / total) * availableCirc : 0;
+                  const hardBgL = stats.totalHardCount > 0 ? (stats.totalHardCount / total) * availableCirc : 0;
+                  
+                  const easyL = stats.totalEasyCount > 0 ? (stats.easySolved / stats.totalEasyCount) * easyBgL : 0;
+                  const medL = stats.totalMediumCount > 0 ? (stats.mediumSolved / stats.totalMediumCount) * medBgL : 0;
+                  const hardL = stats.totalHardCount > 0 ? (stats.hardSolved / stats.totalHardCount) * hardBgL : 0;
+                  
+                  let currentOffset = 0;
+                  const easyOffset = currentOffset;
+                  if (easyBgL > 0) currentOffset -= (easyBgL + gap);
+                  const medOffset = currentOffset;
+                  if (medBgL > 0) currentOffset -= (medBgL + gap);
+                  const hardOffset = currentOffset;
+                  
+                  return (
+                    <>
+                      {/* Background Arcs */}
+                      {easyBgL > 0 && <circle cx="50" cy="50" r="42" stroke="#22c55e" opacity="0.15" strokeWidth="2" fill="transparent" strokeDasharray={`${easyBgL} ${circ}`} strokeDashoffset={easyOffset} strokeLinecap="round" />}
+                      {medBgL > 0 && <circle cx="50" cy="50" r="42" stroke="#eab308" opacity="0.15" strokeWidth="2" fill="transparent" strokeDasharray={`${medBgL} ${circ}`} strokeDashoffset={medOffset} strokeLinecap="round" />}
+                      {hardBgL > 0 && <circle cx="50" cy="50" r="42" stroke="#ef4444" opacity="0.15" strokeWidth="2" fill="transparent" strokeDasharray={`${hardBgL} ${circ}`} strokeDashoffset={hardOffset} strokeLinecap="round" />}
+                      
+                      {/* Foreground Arcs */}
+                      {easyL > 0 && <circle cx="50" cy="50" r="42" stroke="#22c55e" strokeWidth="4" fill="transparent" strokeDasharray={`${easyL} ${circ}`} strokeDashoffset={easyOffset} strokeLinecap="round" />}
+                      {medL > 0 && <circle cx="50" cy="50" r="42" stroke="#eab308" strokeWidth="4" fill="transparent" strokeDasharray={`${medL} ${circ}`} strokeDashoffset={medOffset} strokeLinecap="round" />}
+                      {hardL > 0 && <circle cx="50" cy="50" r="42" stroke="#ef4444" strokeWidth="4" fill="transparent" strokeDasharray={`${hardL} ${circ}`} strokeDashoffset={hardOffset} strokeLinecap="round" />}
+                    </>
+                  );
+                })()}
               </svg>
               <div className="absolute flex flex-col items-center">
                 <span className="text-3xl font-extrabold text-on-surface">{stats.totalSolved}</span>
@@ -282,7 +291,7 @@ export function StudentDashboard() {
                   <Calendar className="text-tertiary" /> 365 Days Activity Map
                 </h3>
                 <span className="text-sm text-on-surface-variant font-medium">
-                  {Object.values(stats?.activityMap || {}).reduce((a: any, b: any) => a + b, 0)} submissions in the past year
+                  {Number(Object.values(stats?.activityMap || {}).reduce((a: number, b: unknown) => a + Number(b), 0))} submissions in the past year
                 </span>
               </div>
               
@@ -367,8 +376,8 @@ export function StudentDashboard() {
               <h3 className="font-bold text-lg mb-4 text-on-surface">Recent AC</h3>
               {stats?.recentACs && stats.recentACs.length > 0 ? (
                 <div className="flex flex-col">
-                  {stats.recentACs.map((sub: any, idx: number) => {
-                    const diff = Date.now() - new Date(sub.createdAt).getTime();
+                  {stats.recentACs.map((sub: { id: string, problem: { id: string, title: string }, createdAt: string }, idx: number) => {
+                    const diff = now.getTime() - new Date(sub.createdAt).getTime();
                     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
                     const hours = Math.floor(diff / (1000 * 60 * 60));
                     const minutes = Math.floor(diff / (1000 * 60));
@@ -411,7 +420,12 @@ export function StudentDashboard() {
             <h3 className="font-bold text-lg flex items-center gap-2 mb-4 text-on-surface">
               <Clock className="text-tertiary" /> Coding Contests Arena
             </h3>
-            {activeContests.length > 0 ? (
+            {contestsLoading ? (
+              <div className="space-y-4 flex-1 mt-4">
+                <Skeleton className="h-24 w-full rounded-2xl" />
+                <Skeleton className="h-24 w-full rounded-2xl" />
+              </div>
+            ) : activeContests.length > 0 ? (
               <div className="space-y-4 flex-1">
                 {activeContests.map((contest: any) => {
                   const isLive = new Date(contest.startTime) <= now && new Date(contest.endTime) > now;
@@ -502,7 +516,8 @@ export function StudentDashboard() {
             </div>
           </div>
         </div>
-
+        </>
+        )}
       </div>
     </div>
   );

@@ -1,16 +1,17 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { api } from '../../api/axios';
 import { 
   ArrowLeft, Clock, ShieldAlert, Play, Send, 
   Code2, Terminal, CheckCircle2, XCircle, CircleDot,
-  Loader2, List, AlertCircle, RotateCcw, Minimize2, Maximize2, Menu
+  Loader2, List, AlertCircle, RotateCcw, Minimize2, Maximize2, Menu, Sun, Moon, X
 } from 'lucide-react';
 import Editor from '@monaco-editor/react';
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels';
 import { pollSubmissionUntilDone } from '../../hooks/useSubmission';
 import { SubmissionVerdictModal } from '../../components/SubmissionVerdictModal';
 import { Loader } from '../../components/ui/Loader';
+import { useTheme } from '../../contexts/ThemeContext';
 
 const LANGUAGE_TEMPLATES: Record<string, { id: number; template: string }> = {
   'cpp': {
@@ -40,13 +41,16 @@ function getRunVerdictSummary(results: any[]) {
 }
 
 export function ContestArena() {
+  const { theme, toggleTheme } = useTheme();
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const initialIndex = parseInt(searchParams.get('problemIndex') || '0', 10);
   const [contest, setContest] = useState<any>(null);
   const [solvedProblemIds, setSolvedProblemIds] = useState<string[]>([]);
   const [problemScores, setProblemScores] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   
-  const [selectedProblemIndex, setSelectedProblemIndex] = useState(0);
+  const [selectedProblemIndex, setSelectedProblemIndex] = useState(initialIndex);
   const [problemLangs, setProblemLangs] = useState<Record<string, string>>({});
   const [problemCodes, setProblemCodes] = useState<Record<string, string>>({});
   
@@ -55,6 +59,19 @@ export function ContestArena() {
   const [isConfirmFinishOpen, setIsConfirmFinishOpen] = useState(false);
   const [verdict, setVerdict] = useState<any>(null);
   const [recentSubmissions, setRecentSubmissions] = useState<any[]>([]);
+  const [viewingSubmission, setViewingSubmission] = useState<any>(null);
+  const [viewingCode, setViewingCode] = useState<string>('');
+  const [activeLeftTab, setActiveLeftTab] = useState<'description' | 'submissions'>('description');
+
+  const handleViewSubmission = async (subId: string) => {
+    try {
+      const res = await api.get(`/submissions/${subId}`);
+      setViewingSubmission(res.data);
+      setViewingCode(res.data.code);
+    } catch (err) {
+      alert('Failed to load submission code');
+    }
+  };
 
   const [isCompiling, setIsCompiling] = useState(false);
   const [runResults, setRunResults] = useState<any[] | null>(null);
@@ -351,21 +368,9 @@ export function ContestArena() {
       const { data } = await api.post('/submissions', payload);
       const result = await pollSubmissionUntilDone(data.id);
       setVerdict(result);
-      if (result.verdict === 'AC' && !solvedProblemIds.includes(currentProblem.id)) {
-        setSolvedProblemIds(prev => [...prev, currentProblem.id]);
+      if (result.verdict === 'AC' || (result.passedCount && result.totalCount)) {
+        fetchContest();
       }
-      
-      const currentContestProblem = contest.contestProblems[selectedProblemIndex];
-      const currentScore = result.verdict === 'AC' 
-        ? currentContestProblem.points 
-        : (result.passedCount && result.totalCount 
-            ? Math.ceil((result.passedCount / result.totalCount) * currentContestProblem.points) 
-            : 0);
-            
-      setProblemScores(prev => ({
-        ...prev,
-        [currentProblem.id]: Math.max(prev[currentProblem.id] || 0, currentScore)
-      }));
       fetchSubmissions(currentProblem.id);
     } catch (err: any) {
       alert(err.response?.data?.error?.message || err.message || 'Failed to submit code');
@@ -387,20 +392,20 @@ export function ContestArena() {
   };
 
   if (loading) return (
-    <div className="flex-1 flex flex-col items-center justify-center bg-background text-white">
+    <div className="flex-1 flex flex-col items-center justify-center bg-background text-on-surface">
       <Loader fullScreen={false} message="Loading Contest Arena..." />
     </div>
   );
 
   if (isTerminated || contest?.registration?.isTerminated) return (
-    <div className="flex-1 flex flex-col items-center justify-center bg-[#0a0f1d] text-white p-8">
+    <div className="flex-1 flex flex-col items-center justify-center bg-background text-on-surface p-8">
       <ShieldAlert size={80} className="text-red-500 mb-6" />
       <h1 className="text-3xl font-bold text-red-500 mb-4">Session Terminated</h1>
-      <p className="text-xl text-gray-300 text-center max-w-lg leading-relaxed">
+      <p className="text-xl text-on-surface-variant text-center max-w-lg leading-relaxed">
         {terminationMessage || 'Your contest session has been terminated due to proctoring violations.'}
       </p>
       <div className="flex gap-4 mt-8">
-        <button onClick={() => fetchContest()} className="px-6 py-3 bg-surface hover:bg-surface-variant text-white font-bold rounded-lg transition-colors border border-outline-variant">
+        <button onClick={() => fetchContest()} className="px-6 py-3 bg-surface hover:bg-surface-variant text-on-surface font-bold rounded-lg transition-colors border border-outline-variant">
           Refresh Status
         </button>
         <div className="flex items-center gap-4">
@@ -425,14 +430,14 @@ export function ContestArena() {
   );
 
   if (timeLeft === 'ENDED') return (
-    <div className="flex-1 flex flex-col items-center justify-center bg-[#0a0f1d] text-white p-8">
-      <Clock size={80} className="text-gray-500 mb-6" />
-      <h1 className="text-3xl font-bold text-white mb-4">Time's Up!</h1>
-      <p className="text-xl text-gray-300 text-center max-w-lg leading-relaxed">
+    <div className="flex-1 flex flex-col items-center justify-center bg-background text-on-surface p-8">
+      <Clock size={80} className="text-outline mb-6" />
+      <h1 className="text-3xl font-bold text-on-surface mb-4">Time's Up!</h1>
+      <p className="text-xl text-on-surface-variant text-center max-w-lg leading-relaxed">
         The contest has ended or your personal time limit has expired due to penalties.
       </p>
       <div className="flex gap-4 mt-8">
-        <button onClick={() => fetchContest()} className="px-6 py-3 bg-surface hover:bg-surface-variant text-white font-bold rounded-lg transition-colors border border-outline-variant">
+        <button onClick={() => fetchContest()} className="px-6 py-3 bg-surface hover:bg-surface-variant text-on-surface font-bold rounded-lg transition-colors border border-outline-variant">
           Refresh Status
         </button>
         <Link to="/app/contests" className="px-6 py-3 bg-primary hover:bg-primary/90 text-on-primary font-bold rounded-lg transition-colors">
@@ -446,18 +451,18 @@ export function ContestArena() {
 
   const currentProblem = contest.contestProblems[selectedProblemIndex]?.problem;
 
-  const maxScore = contest?.contestProblems.reduce((a: number, p: any) => a + p.points, 0) || 0;
-  const rawScore = Object.values(problemScores).reduce((a: number, b: number) => a + b, 0);
+  const maxScore = contest?.contestProblems?.reduce((a: number, p: any) => a + Number(p.points || 0), 0) || 0;
+  const rawScore = Number(Object.values(problemScores || {}).reduce((a: number, b: any) => a + Number(b), 0));
   const totalScore = Math.max(0, rawScore - (contest?.registration?.scorePenalty || 0));
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-background relative">
       {/* Proctoring Overlays */}
       {isFullScreenWarningOpen && contest.isProctored && (
-        <div className="absolute inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-8 backdrop-blur-sm">
+        <div className="absolute inset-0 z-50 bg-background/90 flex flex-col items-center justify-center p-8 backdrop-blur-sm">
           <ShieldAlert size={64} className="text-red-500 mb-6 animate-pulse" />
-          <h2 className="text-3xl font-bold text-white mb-4">Fullscreen Required</h2>
-          <p className="text-xl text-gray-300 mb-8 text-center max-w-lg">
+          <h2 className="text-3xl font-bold text-on-surface mb-4">Fullscreen Required</h2>
+          <p className="text-xl text-on-surface-variant mb-8 text-center max-w-lg">
             This is a proctored contest. You must remain in fullscreen mode. Exiting fullscreen will result in a time and score penalty.
           </p>
           <button
@@ -489,22 +494,22 @@ export function ContestArena() {
 
       {/* Confirm Finish Modal */}
       {isConfirmFinishOpen && (
-        <div className="absolute inset-0 z-[60] bg-black/80 flex items-center justify-center p-8 backdrop-blur-sm">
-          <div className="bg-[#1e293b] border border-[#334155] p-8 rounded-2xl max-w-md w-full shadow-2xl relative overflow-hidden">
+        <div className="absolute inset-0 z-[60] bg-background/80 flex items-center justify-center p-8 backdrop-blur-sm">
+          <div className="bg-surface-variant border border-outline-variant p-8 rounded-2xl max-w-md w-full shadow-2xl relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-500 to-red-800" />
             <div className="flex items-center gap-4 mb-6">
               <div className="p-3 bg-red-500/10 rounded-full">
                 <AlertCircle size={32} className="text-red-500" />
               </div>
-              <h2 className="text-2xl font-bold text-white font-display">Finish Contest?</h2>
+              <h2 className="text-2xl font-bold text-on-surface font-display">Finish Contest?</h2>
             </div>
-            <p className="text-gray-300 mb-8 leading-relaxed">
+            <p className="text-on-surface-variant mb-8 leading-relaxed">
               Are you sure you want to finish and submit the contest? You will not be able to return to it later.
             </p>
             <div className="flex justify-end gap-4">
               <button
                 onClick={() => setIsConfirmFinishOpen(false)}
-                className="px-6 py-2.5 bg-[#334155] hover:bg-[#475569] text-white font-semibold rounded-lg transition-colors border border-outline-variant"
+                className="px-6 py-2.5 bg-surface hover:bg-surface-container text-on-surface font-semibold rounded-lg transition-colors border border-outline-variant"
               >
                 Cancel
               </button>
@@ -519,11 +524,18 @@ export function ContestArena() {
         </div>
       )}
 
-      <header className="shrink-0 p-4 border-b border-outline-variant bg-[#111827] flex justify-between items-center text-white">
+      <header className="shrink-0 p-4 border-b border-outline-variant bg-surface flex justify-between items-center text-on-surface">
         <div className="flex items-center gap-4">
-          <h1 className="font-headline-sm font-bold text-white">{contest.title}</h1>
+          <h1 className="font-headline-sm font-bold text-on-surface">{contest.title}</h1>
         </div>
         <div className="flex items-center gap-6">
+          <button 
+            onClick={toggleTheme} 
+            className="p-2 text-outline hover:text-on-surface transition-colors bg-surface-variant/50 hover:bg-surface-variant rounded-full"
+            title="Toggle Theme"
+          >
+            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
           <div className="flex items-center gap-2 text-primary font-bold text-sm bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/20" title="Your Total Marks">
             Score: {totalScore} / {maxScore}
           </div>
@@ -551,7 +563,7 @@ export function ContestArena() {
                 }
               }}
               disabled={isRunning}
-              className="bg-[#1e293b] text-white border border-[#334155] rounded-xl px-4 py-2 text-sm font-semibold outline-none focus:border-primary-container disabled:opacity-50"
+              className="bg-surface-variant text-on-surface border border-outline-variant rounded-xl px-4 py-2 text-sm font-semibold outline-none focus:border-primary-container disabled:opacity-50"
             >
               <option value="cpp">C++ (GCC 9.2.0)</option>
               <option value="python">Python (3.8.1)</option>
@@ -560,7 +572,7 @@ export function ContestArena() {
             <button
               onClick={handleRun}
               disabled={isRunning || isCompiling}
-              className="px-4 py-2 bg-surface-container-high border border-outline-variant text-white rounded-xl font-label-caps flex items-center gap-2 hover:bg-surface-variant transition-colors disabled:opacity-50"
+              className="px-4 py-2 bg-surface-container-high border border-outline-variant text-on-surface rounded-xl font-label-caps flex items-center gap-2 hover:bg-surface-variant transition-colors disabled:opacity-50"
             >
               {isCompiling ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />} Run
             </button>
@@ -588,11 +600,11 @@ export function ContestArena() {
       <PanelGroup orientation="horizontal" className="flex-1 overflow-hidden relative min-h-0">
         {/* Left pane: Problem Selector & Description */}
         {!isFullScreen && (
-        <Panel defaultSize={45} minSize={20} className="flex flex-row bg-[#0b0f19] min-h-0 text-white">
+        <Panel defaultSize={45} minSize={20} className="flex flex-row bg-background min-h-0 text-on-surface">
           
           {/* Problem Tabs Sidebar */}
           {isSidebarOpen && (
-          <div className="flex flex-col overflow-y-auto border-r border-[#2d3748] bg-[#111827] shrink-0 w-64">
+          <div className="flex flex-col overflow-y-auto border-r border-outline-variant bg-surface shrink-0 w-64">
             {contest.contestProblems.map((cp: any, index: number) => {
               const maxPoints = cp.points || 0;
               const currentScore = problemScores[cp.problem.id] || 0;
@@ -606,7 +618,7 @@ export function ContestArena() {
                   className={`px-4 py-4 font-bold text-sm text-left transition-colors flex flex-col gap-2 border-l-4 ${
                     selectedProblemIndex === index 
                       ? 'border-primary text-primary bg-primary/10' 
-                      : 'border-transparent text-gray-400 hover:text-gray-200 hover:bg-white/5'
+                      : 'border-transparent text-outline hover:text-on-surface hover:bg-surface-variant/50'
                   }`}
                 >
                   <div className="leading-snug break-words">
@@ -631,36 +643,64 @@ export function ContestArena() {
           <div className="p-6 overflow-y-auto scrollbar-thin flex-1">
             {currentProblem ? (
               <div className="max-w-none flex flex-col gap-6">
-                <div className="flex flex-wrap gap-2 items-center">
+                {/* Tabs for Description & Submissions */}
+                <div className="flex border-b border-outline-variant pb-0 gap-6">
+                  <button
+                    onClick={() => setActiveLeftTab('description')}
+                    className={`pb-3 font-bold text-sm transition-colors border-b-2 ${
+                      activeLeftTab === 'description' 
+                        ? 'border-primary text-primary' 
+                        : 'border-transparent text-outline hover:text-on-surface'
+                    }`}
+                  >
+                    Description
+                  </button>
+                  {contest.type === 'ASSIGNMENT' && (
+                    <button
+                      onClick={() => setActiveLeftTab('submissions')}
+                      className={`pb-3 font-bold text-sm transition-colors border-b-2 ${
+                        activeLeftTab === 'submissions' 
+                          ? 'border-primary text-primary' 
+                          : 'border-transparent text-outline hover:text-on-surface'
+                      }`}
+                    >
+                      Submissions
+                    </button>
+                  )}
+                </div>
+
+                {activeLeftTab === 'description' ? (
+                  <>
+                    <div className="flex flex-wrap gap-2 items-center">
                   <button 
                     onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                    className="p-1 hover:bg-white/10 rounded mr-1 text-gray-400 hover:text-white transition-colors"
+                    className="p-1 hover:bg-surface-variant rounded mr-1 text-outline hover:text-on-surface transition-colors"
                     title={isSidebarOpen ? "Hide question panel" : "Show question panel"}
                   >
                     <Menu size={18} />
                   </button>
                   <span className={`inline-flex items-center px-3 py-1 rounded-full font-bold text-xs tracking-wider border ${
-                    currentProblem.difficulty === 'EASY' ? 'bg-green-500/10 text-green-400 border-green-500/20' :
+                    currentProblem.difficulty === 'EASY' ? 'bg-green-500/10 text-green-500 border-green-500/20' :
                     currentProblem.difficulty === 'MEDIUM' ? 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' :
-                    'bg-red-500/10 text-red-400 border-red-500/20'
+                    'bg-red-500/10 text-red-500 border-red-500/20'
                   }`}>
                     {currentProblem.difficulty}
                   </span>
-                  <span className="text-xs text-gray-500 font-mono">Time Limit: {currentProblem.cpuTimeLimit || 2}s</span>
-                  <span className="text-xs text-gray-500 font-mono">Memory Limit: {currentProblem.memoryLimit || 256000} KB</span>
+                  <span className="text-xs text-outline font-mono">Time Limit: {currentProblem.cpuTimeLimit || 2}s</span>
+                  <span className="text-xs text-outline font-mono">Memory Limit: {currentProblem.memoryLimit || 256000} KB</span>
                   <span className="text-xs text-primary font-mono ml-auto">{contest.contestProblems[selectedProblemIndex].points} Points</span>
                 </div>
 
-                <div className="border-b border-[#2d3748] pb-4">
+                <div className="border-b border-outline-variant pb-4">
                   <h2 className="text-2xl font-extrabold tracking-tight mb-4">{currentProblem.title}</h2>
-                  <div className="whitespace-pre-wrap text-gray-300 leading-relaxed text-sm mb-6">
+                  <div className="whitespace-pre-wrap text-on-surface-variant leading-relaxed text-sm mb-6">
                     {currentProblem.statementMd || currentProblem.description}
                   </div>
 
                   {currentProblem.inputFormat && (
                     <div className="mb-6">
-                      <h3 className="text-lg font-bold text-white mb-2">Input Format</h3>
-                      <div className="text-gray-300 leading-relaxed text-sm whitespace-pre-wrap">
+                      <h3 className="text-lg font-bold text-on-surface mb-2">Input Format</h3>
+                      <div className="text-on-surface-variant leading-relaxed text-sm whitespace-pre-wrap">
                         {currentProblem.inputFormat}
                       </div>
                     </div>
@@ -668,8 +708,8 @@ export function ContestArena() {
 
                   {currentProblem.outputFormat && (
                     <div className="mb-6">
-                      <h3 className="text-lg font-bold text-white mb-2">Output Format</h3>
-                      <div className="text-gray-300 leading-relaxed text-sm whitespace-pre-wrap">
+                      <h3 className="text-lg font-bold text-on-surface mb-2">Output Format</h3>
+                      <div className="text-on-surface-variant leading-relaxed text-sm whitespace-pre-wrap">
                         {currentProblem.outputFormat}
                       </div>
                     </div>
@@ -677,8 +717,8 @@ export function ContestArena() {
 
                   {currentProblem.constraints && (
                     <div className="mb-6">
-                      <h3 className="text-sm font-bold text-gray-400 mb-2">Constraints</h3>
-                      <div className="bg-[#1e293b] text-gray-300 p-4 rounded-xl border border-[#334155] font-mono text-sm whitespace-pre-wrap">
+                      <h3 className="text-sm font-bold text-outline mb-2">Constraints</h3>
+                      <div className="bg-surface-variant text-on-surface-variant p-4 rounded-xl border border-outline-variant font-mono text-sm whitespace-pre-wrap">
                         {currentProblem.constraints}
                       </div>
                     </div>
@@ -688,54 +728,67 @@ export function ContestArena() {
 
                   {currentProblem.explanation && (
                     <div className="mb-6">
-                      <h3 className="text-sm font-bold text-gray-400 mb-2">Explanation</h3>
-                      <div className="bg-[#1e293b] text-gray-300 p-4 rounded-xl border border-[#334155] text-sm whitespace-pre-wrap leading-relaxed">
+                      <h3 className="text-sm font-bold text-outline mb-2">Explanation</h3>
+                      <div className="bg-surface-variant text-on-surface-variant p-4 rounded-xl border border-outline-variant text-sm whitespace-pre-wrap leading-relaxed">
                         {currentProblem.explanation}
                       </div>
                     </div>
                   )}
                 </div>
-
-                {/* Submissions History */}
-                {recentSubmissions.length > 0 && (
-                  <div className="mt-8 border-t border-[#2d3748] pt-6 space-y-4">
-                    <h3 className="font-bold text-lg">Submissions for {currentProblem.title}</h3>
-                    <div className="space-y-2">
-                      {recentSubmissions.map((sub: any) => (
-                        <div key={sub.id} className="flex justify-between items-center p-3 bg-[#111827] rounded-xl border border-[#2d3748] text-xs">
-                          <div className="flex items-center gap-3">
-                            <span className={`font-bold px-2 py-0.5 rounded ${
-                              sub.verdict === 'AC' ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'
-                            }`}>
-                              {sub.verdict}
-                            </span>
-                            <span className="text-gray-400 font-mono">{sub.language}</span>
+                  </>
+                ) : (
+                  <div className="space-y-4">
+                    <h3 className="font-bold text-lg mb-4">Submissions for {currentProblem.title}</h3>
+                    {recentSubmissions.length > 0 ? (
+                      <div className="space-y-2">
+                        {recentSubmissions.map((sub: any) => (
+                          <div key={sub.id} className="flex justify-between items-center p-3 bg-surface rounded-xl border border-outline-variant text-xs">
+                            <div className="flex items-center gap-3">
+                              <span className={`font-bold px-2 py-0.5 rounded ${
+                                sub.verdict === 'AC' ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'
+                              }`}>
+                                {sub.verdict}
+                              </span>
+                              <span className="text-outline font-mono">{sub.language}</span>
+                            </div>
+                            <div className="flex items-center gap-4">
+                              <div className="text-outline flex items-center gap-2">
+                                {sub.runtimeMs && <span>{sub.runtimeMs}ms</span>}
+                                <span>{new Date(sub.createdAt).toLocaleTimeString()}</span>
+                              </div>
+                              {contest.type === 'ASSIGNMENT' && (
+                                <button
+                                  onClick={() => handleViewSubmission(sub.id)}
+                                  className="text-primary hover:underline font-semibold text-xs"
+                                >
+                                  View Code
+                                </button>
+                              )}
+                            </div>
                           </div>
-                          <div className="text-gray-500 flex items-center gap-2">
-                            {sub.runtimeMs && <span>{sub.runtimeMs}ms</span>}
-                            <span>{new Date(sub.createdAt).toLocaleTimeString()}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-outline text-sm">No submissions yet for this problem.</div>
+                    )}
                   </div>
                 )}
               </div>
             ) : (
-              <div className="text-gray-500">Select a problem to start coding.</div>
+              <div className="text-outline">Select a problem to start coding.</div>
             )}
           </div>
         </Panel>
         )}
 
         {!isFullScreen && (
-        <PanelResizeHandle className="w-2 bg-[#2d3748] hover:bg-primary-container transition-colors cursor-col-resize flex items-center justify-center relative z-20">
-          <div className="w-0.5 h-8 bg-gray-500 rounded" />
+        <PanelResizeHandle className="w-2 bg-outline-variant hover:bg-primary-container transition-colors cursor-col-resize flex items-center justify-center relative z-20">
+          <div className="w-0.5 h-8 bg-outline rounded" />
         </PanelResizeHandle>
         )}
 
         {/* Right pane: Monaco Editor */}
-        <Panel defaultSize={isFullScreen ? 100 : 55} minSize={20} className="flex flex-col bg-[#0f1424] relative text-white min-h-0 overflow-hidden">
+        <Panel defaultSize={isFullScreen ? 100 : 55} minSize={20} className="flex flex-col bg-background relative text-on-surface min-h-0 overflow-hidden">
           
           {verdict && (
             <SubmissionVerdictModal
@@ -746,18 +799,18 @@ export function ContestArena() {
           )}
 
           {isRunning && (
-            <div className="absolute inset-0 bg-[#070b16]/70 z-20 flex flex-col items-center justify-center p-8 backdrop-blur-sm">
-              <div className="flex flex-col items-center gap-4 bg-[#111827] border border-[#2d3748] px-8 py-6 rounded-2xl shadow-xl">
+            <div className="absolute inset-0 bg-background/80 z-20 flex flex-col items-center justify-center p-8 backdrop-blur-sm">
+              <div className="flex flex-col items-center gap-4 bg-surface border border-outline-variant px-8 py-6 rounded-2xl shadow-xl">
                 <Loader2 className="animate-spin text-primary-container" size={36} />
                 <div>
-                  <h4 className="font-bold text-center">Evaluating Solution</h4>
-                  <p className="text-xs text-gray-400 mt-1">Compiling and running on Judge0 cluster...</p>
+                  <h4 className="font-bold text-center text-on-surface">Evaluating Solution</h4>
+                  <p className="text-xs text-outline mt-1">Compiling and running on Judge0 cluster...</p>
                 </div>
               </div>
             </div>
           )}
 
-          <div className="flex items-center justify-between p-3 bg-[#111827] border-b border-[#2d3748] text-xs font-semibold text-gray-400">
+          <div className="flex items-center justify-between p-3 bg-surface border-b border-outline-variant text-xs font-semibold text-outline">
             <div className="flex items-center gap-2">
               <span className="text-primary-container">Source Editor</span>
               <span>•</span>
@@ -766,14 +819,14 @@ export function ContestArena() {
             <div className="flex items-center gap-3">
               <button 
                 onClick={handleResetCode}
-                className="hover:text-white transition-colors flex items-center gap-1"
+                className="hover:text-on-surface transition-colors flex items-center gap-1"
                 title="Reset to default code"
               >
                 <RotateCcw size={14} />
               </button>
               <button 
                 onClick={() => setIsFullScreen(!isFullScreen)}
-                className="hover:text-white transition-colors flex items-center gap-1"
+                className="hover:text-on-surface transition-colors flex items-center gap-1"
                 title="Toggle Full Screen"
               >
                 {isFullScreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
@@ -781,14 +834,14 @@ export function ContestArena() {
             </div>
           </div>
 
-          <div className="flex-1 w-full bg-[#0d111d] relative flex flex-col min-h-0 overflow-hidden">
+          <div className="flex-1 w-full bg-background relative flex flex-col min-h-0 overflow-hidden">
             <PanelGroup orientation="vertical">
               <Panel defaultSize={isRunPanelOpen ? 60 : 100} minSize={10} className="flex flex-col min-h-0 relative">
                 <div ref={editorContainerRef} className="flex-1 min-h-0 relative">
               <Editor
                 height="100%"
                 language={problemLangs[currentProblem.id] === 'cpp' ? 'cpp' : (problemLangs[currentProblem.id] === 'python' ? 'python' : 'java')}
-                theme="vs-dark"
+                theme={theme === 'light' ? 'light' : 'vs-dark'}
                 value={problemCodes[currentProblem.id] !== undefined ? problemCodes[currentProblem.id] : LANGUAGE_TEMPLATES[problemLangs[currentProblem.id] || 'cpp'].template}
                 onChange={(value) => setProblemCodes(prev => ({ ...prev, [currentProblem.id]: value || '' }))}
                 options={{
@@ -807,35 +860,35 @@ export function ContestArena() {
             {/* Run Panel */}
             {isRunPanelOpen && (
               <>
-                <PanelResizeHandle className="h-2 bg-[#1e1e1e] border-t border-[#333] hover:bg-primary-container transition-colors cursor-row-resize flex items-center justify-center relative z-20">
-                  <div className="h-0.5 w-8 bg-gray-500 rounded" />
+                <PanelResizeHandle className="h-2 bg-surface border-t border-outline-variant hover:bg-primary-container transition-colors cursor-row-resize flex items-center justify-center relative z-20">
+                  <div className="h-0.5 w-8 bg-outline rounded" />
                 </PanelResizeHandle>
-                <Panel defaultSize={40} minSize={10} className="flex flex-col relative z-10 font-sans shadow-[0_-8px_30px_rgba(0,0,0,0.5)] bg-[#1e1e1e]">
+                <Panel defaultSize={40} minSize={10} className="flex flex-col relative z-10 font-sans shadow-[0_-8px_30px_rgba(0,0,0,0.5)] bg-surface-container">
                   
                   {/* Header Tabs */}
-                <div className="flex items-center gap-1 px-4 pt-2 border-b border-[#333] bg-[#1e1e1e] text-sm">
+                <div className="flex items-center gap-1 px-4 pt-2 border-b border-outline-variant bg-surface-container text-sm">
                   <button 
                     onClick={() => setActiveRunTab('testcase')}
-                    className={`px-4 py-2 flex items-center gap-2 border-b-2 transition-colors ${activeRunTab === 'testcase' ? 'border-primary-container text-white font-medium' : 'border-transparent text-gray-400 hover:text-gray-200'}`}
+                    className={`px-4 py-2 flex items-center gap-2 border-b-2 transition-colors ${activeRunTab === 'testcase' ? 'border-primary-container text-on-surface font-medium' : 'border-transparent text-outline hover:text-on-surface'}`}
                   >
                     <CheckCircle2 size={16} /> Testcase
                   </button>
                   <button 
                     onClick={() => setActiveRunTab('result')}
-                    className={`px-4 py-2 flex items-center gap-2 border-b-2 transition-colors ${activeRunTab === 'result' ? 'border-primary-container text-white font-medium' : 'border-transparent text-gray-400 hover:text-gray-200'}`}
+                    className={`px-4 py-2 flex items-center gap-2 border-b-2 transition-colors ${activeRunTab === 'result' ? 'border-primary-container text-on-surface font-medium' : 'border-transparent text-outline hover:text-on-surface'}`}
                   >
                     <Terminal size={16} /> Test Result
                   </button>
                   <div className="flex-1" />
-                  <button onClick={() => setIsRunPanelOpen(false)} className="text-gray-400 hover:text-white pb-2">
+                  <button onClick={() => setIsRunPanelOpen(false)} className="text-outline hover:text-on-surface pb-2">
                     <XCircle size={18} />
                   </button>
                 </div>
 
                 {/* Content Area */}
-                <div className="flex-1 overflow-y-auto p-4 scrollbar-thin bg-[#1e1e1e]">
+                <div className="flex-1 overflow-y-auto p-4 scrollbar-thin bg-surface-container">
                   {isCompiling ? (
-                    <div className="h-full flex flex-col items-center justify-center text-gray-400">
+                    <div className="h-full flex flex-col items-center justify-center text-outline">
                       <Loader2 className="animate-spin mb-2" size={24} />
                       <span className="text-sm">Judging on testcases...</span>
                     </div>
@@ -848,7 +901,7 @@ export function ContestArena() {
                             key={idx}
                             onClick={() => setActiveTestCaseIndex(idx)}
                             className={`px-4 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors ${
-                              activeTestCaseIndex === idx ? 'bg-[#333] text-white' : 'bg-[#1e1e1e] text-gray-400 hover:bg-[#2a2a2a]'
+                              activeTestCaseIndex === idx ? 'bg-surface-container-highest text-on-surface' : 'bg-surface-container text-outline hover:bg-surface-container-high'
                             }`}
                           >
                             Case {idx + 1}
@@ -860,20 +913,20 @@ export function ContestArena() {
                       {currentProblem?.testcases && currentProblem.testcases[activeTestCaseIndex] ? (
                         <div className="space-y-4">
                           <div>
-                            <span className="text-xs text-gray-500 mb-1 block">Input</span>
-                            <pre className="bg-[#2a2a2a] p-3 rounded-lg text-gray-200 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                            <span className="text-xs text-outline mb-1 block">Input</span>
+                            <pre className="bg-surface-container-high p-3 rounded-lg text-on-surface-variant text-sm font-mono overflow-x-auto whitespace-pre-wrap">
                               {currentProblem.testcases[activeTestCaseIndex].input}
                             </pre>
                           </div>
                           <div>
-                            <span className="text-xs text-gray-500 mb-1 block">Expected Output</span>
-                            <pre className="bg-[#2a2a2a] p-3 rounded-lg text-gray-400 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                            <span className="text-xs text-outline mb-1 block">Expected Output</span>
+                            <pre className="bg-surface-container-high p-3 rounded-lg text-on-surface-variant text-sm font-mono overflow-x-auto whitespace-pre-wrap">
                               {currentProblem.testcases[activeTestCaseIndex].expectedOutput}
                             </pre>
                           </div>
                         </div>
                       ) : (
-                        <div className="text-gray-500">No sample testcases available.</div>
+                        <div className="text-outline">No sample testcases available.</div>
                       )}
                     </div>
                   ) : activeRunTab === 'result' && runResults ? (
@@ -888,10 +941,10 @@ export function ContestArena() {
                         <h2 className={`text-2xl font-semibold ${summary.className}`}>
                           {summary.label}
                         </h2>
-                        <span className="text-gray-400 text-sm mt-1">
+                        <span className="text-outline text-sm mt-1">
                           {runResults.filter(isCasePassed).length}/{runResults.length} testcases passed
                         </span>
-                        <span className="text-gray-400 text-sm mt-1">
+                        <span className="text-outline text-sm mt-1">
                           Runtime: {runResults.length > 0 ? (Math.max(...runResults.map((r: any) => parseFloat(r.time || '0'))) * 1000).toFixed(0) : 0} ms
                         </span>
                       </div>
@@ -902,7 +955,7 @@ export function ContestArena() {
                             key={idx}
                             onClick={() => setActiveTestCaseIndex(idx)}
                             className={`px-4 py-1.5 rounded-lg text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors ${
-                              activeTestCaseIndex === idx ? 'bg-[#333] text-white' : 'bg-[#1e1e1e] text-gray-400 hover:bg-[#2a2a2a]'
+                              activeTestCaseIndex === idx ? 'bg-surface-container-highest text-on-surface' : 'bg-surface-container text-outline hover:bg-surface-container-high'
                             }`}
                           >
                             {isCasePassed(res) ? (
@@ -926,31 +979,31 @@ export function ContestArena() {
 
                           {activeResult.compile_output && (
                             <div>
-                              <span className="text-xs text-gray-500 mb-1 block">Compiler Output</span>
-                              <pre className="bg-[#2a2a2a] p-3 rounded-lg text-red-400 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                              <span className="text-xs text-outline mb-1 block">Compiler Output</span>
+                              <pre className="bg-surface-container-high p-3 rounded-lg text-red-400 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
                                 {activeResult.compile_output}
                               </pre>
                             </div>
                           )}
 
                           <div>
-                            <span className="text-xs text-gray-500 mb-1 block">Input</span>
-                            <pre className="bg-[#2a2a2a] p-3 rounded-lg text-gray-200 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                            <span className="text-xs text-outline mb-1 block">Input</span>
+                            <pre className="bg-surface-container-high p-3 rounded-lg text-on-surface-variant text-sm font-mono overflow-x-auto whitespace-pre-wrap">
                               {activeResult.input}
                             </pre>
                           </div>
                           <div>
-                            <span className="text-xs text-gray-500 mb-1 block">Output</span>
-                            <pre className={`bg-[#2a2a2a] p-3 rounded-lg text-sm font-mono overflow-x-auto whitespace-pre-wrap ${
-                              activePassed ? 'text-green-400' : 'text-red-400'
+                            <span className="text-xs text-outline mb-1 block">Output</span>
+                            <pre className={`bg-surface-container-high p-3 rounded-lg text-sm font-mono overflow-x-auto whitespace-pre-wrap ${
+                              activePassed ? 'text-green-500' : 'text-red-500'
                             }`}>
                               {activeResult.stdout?.trim() || '(no output)'}
                             </pre>
                           </div>
                           {!activeResult.isCustom && (
                             <div>
-                              <span className="text-xs text-gray-500 mb-1 block">Expected</span>
-                              <pre className="bg-[#2a2a2a] p-3 rounded-lg text-green-400 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
+                              <span className="text-xs text-outline mb-1 block">Expected</span>
+                              <pre className="bg-surface-container-high p-3 rounded-lg text-green-500 text-sm font-mono overflow-x-auto whitespace-pre-wrap">
                                 {activeResult.expectedOutput}
                               </pre>
                             </div>
@@ -962,7 +1015,7 @@ export function ContestArena() {
                       })()}
                     </div>
                   ) : (
-                    <div className="h-full flex items-center justify-center text-gray-500 text-sm">
+                    <div className="h-full flex items-center justify-center text-outline text-sm">
                       Run your code to see results here.
                     </div>
                   )}
@@ -974,6 +1027,27 @@ export function ContestArena() {
           </div>
         </Panel>
       </PanelGroup>
+
+      {viewingSubmission && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-surface border border-outline-variant rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="p-4 border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
+              <h3 className="font-bold text-lg text-on-surface">Submission Code</h3>
+              <button 
+                onClick={() => setViewingSubmission(null)}
+                className="p-2 text-outline hover:text-on-surface transition-colors rounded-lg hover:bg-surface-variant"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <div className="p-4 flex-1 overflow-auto bg-[#1e1e1e]">
+              <pre className="text-sm font-mono text-gray-300">
+                <code>{viewingCode}</code>
+              </pre>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
