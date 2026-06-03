@@ -1,31 +1,24 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { api } from '../../api/axios';
+import { useQuery } from '@tanstack/react-query';
 import { Trophy, Award, Search, Users, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Loader } from '../../components/ui/Loader';
 
 export function GlobalLeaderboard() {
-  const [leaderboard, setLeaderboard] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const limit = 10;
 
-  useEffect(() => {
-    async function loadLeaderboard() {
-      try {
-        setLoading(true);
-        const { data } = await api.get(`/leaderboard?page=${page}&limit=${limit}`);
-        setLeaderboard(data?.data || []);
-        setTotalPages(data?.meta?.totalPages || 1);
-      } catch (err) {
-        console.error('Failed to load global leaderboard', err);
-      } finally {
-        setLoading(false);
-      }
+  const { data, isLoading: loading } = useQuery({
+    queryKey: ['globalLeaderboard', page, limit],
+    queryFn: async () => {
+      const res = await api.get(`/leaderboard?page=${page}&limit=${limit}`);
+      return res.data;
     }
-    loadLeaderboard();
-  }, [page]);
+  });
+
+  const leaderboard = data?.data || [];
+  const totalPages = data?.meta?.totalPages || 1;
 
   const filteredLeaderboard = leaderboard.filter(entry => 
     entry.name.toLowerCase().includes(searchTerm.toLowerCase()) ||

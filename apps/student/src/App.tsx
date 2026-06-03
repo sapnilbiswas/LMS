@@ -30,40 +30,53 @@ function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode,
 }
 
 import { ThemeProvider } from './contexts/ThemeContext';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: 1,
+      staleTime: 5 * 60 * 1000,
+    },
+  },
+});
 
 function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <Router>
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/auth" element={<AuthLayout />}>
-              <Route path="login" element={<StudentLogin />} />
-              <Route path="signup" element={<Signup />} />
-            </Route>
-            <Route path="/app" element={
-              <ProtectedRoute allowedRoles={['STUDENT', 'ADMIN', 'SUPER_ADMIN']}>
-                <StudentLayout />
-              </ProtectedRoute>
-            }>
-              <Route index element={<StudentDashboard />} />
-              <Route path="contests" element={<StudentContests />} />
-              <Route path="contests/:id/overview" element={<ContestOverview />} />
-              <Route path="contests/:id/arena" element={<ContestArena />} />
-              <Route path="contests/:id/leaderboard" element={<LiveLeaderboard />} />
-              <Route path="practice" element={<PracticeArchive />} />
-              <Route path="practice/:id" element={<PracticeSolve />} />
-              <Route path="submissions" element={<MySubmissions />} />
-              <Route path="submissions/:id" element={<SubmissionDetail />} />
-              <Route path="leaderboard" element={<GlobalLeaderboard />} />
-              <Route path="profile" element={<StudentProfile />} />
-            </Route>
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Router>
-      </AuthProvider>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <AuthProvider>
+          <Router>
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/auth" element={<AuthLayout />}>
+                <Route path="login" element={<StudentLogin />} />
+                <Route path="signup" element={<Signup />} />
+              </Route>
+              <Route path="/app" element={
+                <ProtectedRoute allowedRoles={['STUDENT', 'ADMIN', 'SUPER_ADMIN']}>
+                  <StudentLayout />
+                </ProtectedRoute>
+              }>
+                <Route index element={<StudentDashboard />} />
+                <Route path="contests" element={<StudentContests />} />
+                <Route path="contests/:id/overview" element={<ContestOverview />} />
+                <Route path="contests/:id/arena" element={<ContestArena />} />
+                <Route path="contests/:id/leaderboard" element={<LiveLeaderboard />} />
+                <Route path="practice" element={<PracticeArchive />} />
+                <Route path="practice/:id" element={<PracticeSolve />} />
+                <Route path="submissions" element={<MySubmissions />} />
+                <Route path="submissions/:id" element={<SubmissionDetail />} />
+                <Route path="leaderboard" element={<GlobalLeaderboard />} />
+                <Route path="profile" element={<StudentProfile />} />
+              </Route>
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Router>
+        </AuthProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }
 

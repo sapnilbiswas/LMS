@@ -1,61 +1,56 @@
-import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { Trophy, ArrowLeft } from 'lucide-react';
 import { api } from '../../api/axios';
+import { Skeleton } from '../../components/ui/Skeleton';
 
 export function LiveLeaderboard() {
   const { id } = useParams();
-  const [leaderboard, setLeaderboard] = useState<any[]>([]);
-  const [contestTitle, setContestTitle] = useState<string>('');
 
-  useEffect(() => {
-    async function loadLeaderboard() {
+  const { data, isLoading } = useQuery({
+    queryKey: ['liveLeaderboard', id],
+    queryFn: async () => {
+      let title = '';
+      let scoringMode = 'ICPC'; // default
+
+      // Fetch metadata
       try {
-        let title = '';
-        let scoringMode = 'ICPC'; // default
-        try {
-          const contestRes = await api.get(`/contests/${id}/metadata`);
-          if (contestRes.data) {
-            if (contestRes.data.title) {
-              title = contestRes.data.title;
-              setContestTitle(title);
-            }
-            if (contestRes.data.scoringMode) {
-              scoringMode = contestRes.data.scoringMode;
-            }
-          }
-        } catch (e) {
-          // Ignore error (user might be terminated, but can still see leaderboard)
+        const contestRes = await api.get(`/contests/${id}/metadata`);
+        if (contestRes.data) {
+          if (contestRes.data.title) title = contestRes.data.title;
+          if (contestRes.data.scoringMode) scoringMode = contestRes.data.scoringMode;
+        }
+      } catch (e) {
+        // Ignore error (user might be terminated, but can still see leaderboard)
+      }
+
+      // Fetch leaderboard
+      const lbRes = await api.get(`/contests/${id}/leaderboard`);
+      const formatted = lbRes.data.map((entry: any, index: number) => {
+        let displayScore = entry.score;
+        let displayTime = '--';
+        
+        if (scoringMode === 'ICPC') {
+          const solved = Math.ceil(entry.score / 100000);
+          const penalty = (solved * 100000) - entry.score;
+          displayScore = solved; 
+          displayTime = `${penalty}m`; 
         }
 
-        const lbRes = await api.get(`/contests/${id}/leaderboard`);
-        const data = lbRes.data;
-        // Format the backend data to match the UI requirements
-        const formatted = data.map((entry: any, index: number) => {
-          let displayScore = entry.score;
-          let displayTime = '--';
-          
-          if (scoringMode === 'ICPC') {
-            const solved = Math.ceil(entry.score / 100000);
-            const penalty = (solved * 100000) - entry.score;
-            displayScore = solved; 
-            displayTime = `${penalty}m`; 
-          }
+        return {
+          rank: index + 1,
+          user: entry.name || entry.userId,
+          score: displayScore,
+          time: displayTime
+        };
+      });
 
-          return {
-            rank: index + 1,
-            user: entry.name || entry.userId, // Use name from backend
-            score: displayScore,
-            time: displayTime
-          };
-        });
-        setLeaderboard(formatted);
-      } catch (err) {
-        console.error('Failed to load leaderboard', err);
-      }
+      return { title, leaderboard: formatted };
     }
-    loadLeaderboard();
-  }, [id]);
+  });
+
+  const contestTitle = data?.title || '';
+  const leaderboard = data?.leaderboard || [];
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-y-auto bg-background w-full">
@@ -83,7 +78,16 @@ export function LiveLeaderboard() {
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant">
-              {leaderboard.map((entry) => (
+              {isLoading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <tr key={i} className="animate-pulse">
+                    <td className="px-6 py-4"><Skeleton className="h-6 w-12" /></td>
+                    <td className="px-6 py-4"><Skeleton className="h-6 w-32" /></td>
+                    <td className="px-6 py-4"><Skeleton className="h-6 w-16" /></td>
+                    <td className="px-6 py-4"><Skeleton className="h-6 w-16" /></td>
+                  </tr>
+                ))
+              ) : leaderboard.map((entry: any) => (
                 <tr key={entry.rank} className="hover:bg-surface-container-lowest transition-colors">
                   <td className="px-6 py-4 font-headline-sm font-bold">
                     {entry.rank === 1 ? <span className="text-[#ff9900]">#1</span> :
@@ -96,6 +100,13 @@ export function LiveLeaderboard() {
                   <td className="px-6 py-4 font-code-sm text-on-surface-variant">{entry.time}</td>
                 </tr>
               ))}
+              {!isLoading && leaderboard.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="px-6 py-12 text-center text-on-surface-variant font-body-md">
+                    No participants yet.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

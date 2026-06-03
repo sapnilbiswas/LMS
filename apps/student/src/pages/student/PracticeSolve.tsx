@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/axios';
 import ReactMarkdown from 'react-markdown';
 import { 
@@ -64,16 +65,32 @@ function getRunVerdictSummary(results: any[]) {
 export function PracticeSolve() {
   const { theme } = useTheme();
   const { id } = useParams();
-  const [problem, setProblem] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [selectedLang, setSelectedLang] = useState('cpp');
   const [code, setCode] = useState('');
   const [isRunning, setIsRunning] = useState(false);
   const [verdict, setVerdict] = useState<any>(null);
-  const [recentSubmissions, setRecentSubmissions] = useState<any[]>([]);
 
   const [isCompiling, setIsCompiling] = useState(false);
   
+  const { data: problem, isLoading: loading } = useQuery({
+    queryKey: ['problem', id],
+    queryFn: async () => {
+      const { data } = await api.get(`/problems/${id}`);
+      return data;
+    },
+    enabled: !!id
+  });
+
+  const { data: recentSubmissions = [] } = useQuery({
+    queryKey: ['recentSubmissions', id],
+    queryFn: async () => {
+      const { data } = await api.get(`/submissions?problemId=${id}`);
+      return data;
+    },
+    enabled: !!id
+  });
+
   const hasMarkdownSections = problem?.description?.includes('## ') || problem?.statementMd?.includes('## ');
 
   const [runResults, setRunResults] = useState<any[] | null>(null);
@@ -85,22 +102,22 @@ export function PracticeSolve() {
   const editorContainerRef = useRef<HTMLDivElement>(null);
 
   const [isProblemListOpen, setIsProblemListOpen] = useState(false);
-  const [allProblems, setAllProblems] = useState<any[]>([]);
   const [problemSearch, setProblemSearch] = useState('');
   const [problemListPage, setProblemListPage] = useState(1);
   const PROBLEMS_PER_PAGE = 10;
 
+  const { data: allProblems = [] } = useQuery({
+    queryKey: ['allProblems'],
+    queryFn: async () => {
+      const res = await api.get('/problems?limit=1000');
+      return res.data?.data || [];
+    },
+    enabled: isProblemListOpen
+  });
+
   useEffect(() => {
     setProblemListPage(1);
   }, [problemSearch]);
-
-  useEffect(() => {
-    if (isProblemListOpen && allProblems.length === 0) {
-      api.get('/problems?limit=1000').then((res) => {
-        setAllProblems(res.data?.data || []);
-      });
-    }
-  }, [isProblemListOpen]);
 
 
   const [activeLeftTab, setActiveLeftTab] = useState<'description' | 'submissions' | 'submission_detail'>('description');
@@ -130,11 +147,6 @@ export function PracticeSolve() {
 
 
   useEffect(() => {
-    fetchProblem();
-    fetchSubmissions();
-  }, [id]);
-
-  useEffect(() => {
     if (problem && id) {
       const storageKey = `code_${id}_${selectedLang}`;
       const savedCode = localStorage.getItem(storageKey);
@@ -145,27 +157,6 @@ export function PracticeSolve() {
       }
     }
   }, [selectedLang, problem, id]);
-
-  const fetchProblem = async () => {
-    setLoading(true);
-    try {
-      const { data } = await api.get(`/problems/${id}`);
-      setProblem(data);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchSubmissions = async () => {
-    try {
-      const { data } = await api.get(`/submissions?problemId=${id}`);
-      setRecentSubmissions(data || []);
-    } catch (err) {
-      console.error(err);
-    }
-  };
 
   const handleResetCode = () => {
     if (window.confirm('Are you sure you want to reset your code? This will erase your current work.')) {
@@ -221,7 +212,7 @@ export function PracticeSolve() {
       const result = await pollSubmissionUntilDone(data.id);
       setVerdict(result);
       setActiveLeftTab('submission_detail');
-      fetchSubmissions();
+      queryClient.invalidateQueries({ queryKey: ['recentSubmissions', id] });
     } catch (err: any) {
       alert(err.response?.data?.error?.message || err.message || 'Failed to submit code');
     } finally {

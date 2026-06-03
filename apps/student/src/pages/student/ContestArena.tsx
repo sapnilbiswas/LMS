@@ -368,21 +368,9 @@ export function ContestArena() {
       const { data } = await api.post('/submissions', payload);
       const result = await pollSubmissionUntilDone(data.id);
       setVerdict(result);
-      if (result.verdict === 'AC' && !solvedProblemIds.includes(currentProblem.id)) {
-        setSolvedProblemIds(prev => [...prev, currentProblem.id]);
+      if (result.verdict === 'AC' || (result.passedCount && result.totalCount)) {
+        fetchContest();
       }
-      
-      const currentContestProblem = contest.contestProblems[selectedProblemIndex];
-      const currentScore = result.verdict === 'AC' 
-        ? currentContestProblem.points 
-        : (result.passedCount && result.totalCount 
-            ? Math.ceil((result.passedCount / result.totalCount) * currentContestProblem.points) 
-            : 0);
-            
-      setProblemScores(prev => ({
-        ...prev,
-        [currentProblem.id]: Math.max(prev[currentProblem.id] || 0, currentScore)
-      }));
       fetchSubmissions(currentProblem.id);
     } catch (err: any) {
       alert(err.response?.data?.error?.message || err.message || 'Failed to submit code');
@@ -463,8 +451,8 @@ export function ContestArena() {
 
   const currentProblem = contest.contestProblems[selectedProblemIndex]?.problem;
 
-  const maxScore = contest?.contestProblems.reduce((a: number, p: any) => a + p.points, 0) || 0;
-  const rawScore = Object.values(problemScores).reduce((a: number, b: number) => a + b, 0);
+  const maxScore = contest?.contestProblems?.reduce((a: number, p: any) => a + Number(p.points || 0), 0) || 0;
+  const rawScore = Number(Object.values(problemScores || {}).reduce((a: number, b: any) => a + Number(b), 0));
   const totalScore = Math.max(0, rawScore - (contest?.registration?.scorePenalty || 0));
 
   return (

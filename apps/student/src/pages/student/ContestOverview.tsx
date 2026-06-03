@@ -1,65 +1,75 @@
-import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Trophy, Play, Bookmark } from 'lucide-react';
 import { api } from '../../api/axios';
-import { Loader } from '../../components/ui/Loader';
+import { Skeleton } from '../../components/ui/Skeleton';
 
 export function ContestOverview() {
   const { id } = useParams();
-  const [contest, setContest] = useState<any>(null);
-  const [leaderboard, setLeaderboard] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    async function loadData() {
-      setLoading(true);
-      try {
-        // Fetch contest and problems
-        const contestRes = await api.get(`/contests/${id}?arena=true`);
-        setContest(contestRes.data);
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['contestOverview', id],
+    queryFn: async () => {
+      // Fetch contest and leaderboard in parallel
+      const [contestRes, lbRes] = await Promise.allSettled([
+        api.get(`/contests/${id}?arena=true`),
+        api.get(`/contests/${id}/leaderboard`)
+      ]);
 
-        // Fetch leaderboard
-        try {
-          const lbRes = await api.get(`/contests/${id}/leaderboard`);
-          const formatted = lbRes.data.map((entry: any, index: number) => {
-            let displayScore = entry.score;
-            let displayTime = '--';
-            if (contestRes.data.scoringMode === 'ICPC') {
-              const solved = Math.ceil(entry.score / 100000);
-              const penalty = (solved * 100000) - entry.score;
-              displayScore = solved;
-              displayTime = `${penalty}m`;
-            }
-            return {
-              rank: index + 1,
-              user: entry.name || entry.userId,
-              score: displayScore,
-              time: displayTime
-            };
-          });
-          setLeaderboard(formatted);
-        } catch (e) {
-          // Ignore leaderboard errors
-        }
-      } catch (err: any) {
-        console.error('Failed to load contest overview', err);
-        alert(err.response?.data?.error?.message || 'Failed to load contest overview');
-      } finally {
-        setLoading(false);
+      if (contestRes.status === 'rejected') {
+        throw contestRes.reason;
       }
-    }
-    loadData();
-  }, [id]);
 
-  if (loading) {
+      const contest = contestRes.value.data;
+      let leaderboard = [];
+
+      if (lbRes.status === 'fulfilled') {
+        leaderboard = lbRes.value.data.map((entry: any, index: number) => {
+          let displayScore = entry.score;
+          let displayTime = '--';
+          if (contest.scoringMode === 'ICPC') {
+            const solved = Math.ceil(entry.score / 100000);
+            const penalty = (solved * 100000) - entry.score;
+            displayScore = solved;
+            displayTime = `${penalty}m`;
+          }
+          return {
+            rank: index + 1,
+            user: entry.name || entry.userId,
+            score: displayScore,
+            time: displayTime
+          };
+        });
+      }
+
+      return { contest, leaderboard };
+    }
+  });
+
+  const contest = data?.contest;
+  const leaderboard = data?.leaderboard || [];
+
+  if (isLoading) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-background text-on-surface">
-        <Loader fullScreen={false} message="Loading Overview..." />
+      <div className="flex-1 flex flex-col h-full overflow-y-auto bg-background w-full">
+        <div className="p-8 max-w-7xl mx-auto w-full flex flex-col gap-8">
+          <Skeleton className="h-20 w-3/4 rounded-xl" />
+          <div className="flex flex-col lg:flex-row gap-8 items-start">
+            <div className="flex-1 w-full bg-surface border border-outline-variant rounded-xl overflow-hidden p-6 space-y-4">
+              <Skeleton className="h-8 w-1/4 mb-4" />
+              {[1,2,3].map(i => <Skeleton key={i} className="h-24 w-full rounded-xl" />)}
+            </div>
+            <div className="w-full lg:w-[400px] bg-surface border border-outline-variant rounded-xl overflow-hidden p-6 space-y-4">
+               <Skeleton className="h-8 w-1/3 mb-4" />
+               {[1,2,3,4,5].map(i => <Skeleton key={i} className="h-12 w-full rounded-lg" />)}
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
-  if (!contest) {
+  if (isError || !contest) {
     return <div className="p-8 text-on-surface">Contest Not Found</div>;
   }
 

@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
+import { useQuery } from '@tanstack/react-query';
 import { Code2, Search, Play, Check, Clock, Filter, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Skeleton } from '../../components/ui/Skeleton';
 
 const AVAILABLE_TOPICS = [
   'Array', 'String', 'Hash Table', 'Math', 'Dynamic Programming', 
@@ -9,14 +11,13 @@ const AVAILABLE_TOPICS = [
 ];
 
 export function PracticeArchive() {
-  const [problems, setProblems] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [difficulty, setDifficulty] = useState('');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+
+  const [debouncedParams, setDebouncedParams] = useState({ searchQuery, difficulty, selectedTags, page });
 
   // Reset page to 1 when filters change
   useEffect(() => {
@@ -25,28 +26,27 @@ export function PracticeArchive() {
 
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
-      fetchProblems();
+      setDebouncedParams({ searchQuery, difficulty, selectedTags, page });
     }, 300);
     return () => clearTimeout(delayDebounceFn);
   }, [searchQuery, difficulty, selectedTags, page]);
 
-  const fetchProblems = async () => {
-    try {
+  const { data, isLoading } = useQuery({
+    queryKey: ['problems', debouncedParams],
+    queryFn: async () => {
       const params: any = {};
-      if (searchQuery) params.q = searchQuery;
-      if (difficulty && difficulty !== 'All Difficulties') params.difficulty = difficulty;
-      if (selectedTags.length > 0) params.tags = selectedTags.join(',');
-      if (page > 1) params.page = page;
+      if (debouncedParams.searchQuery) params.q = debouncedParams.searchQuery;
+      if (debouncedParams.difficulty && debouncedParams.difficulty !== 'All Difficulties') params.difficulty = debouncedParams.difficulty;
+      if (debouncedParams.selectedTags.length > 0) params.tags = debouncedParams.selectedTags.join(',');
+      if (debouncedParams.page > 1) params.page = debouncedParams.page;
 
-      const { data } = await api.get('/problems', { params });
-      setProblems(data.data || []);
-      setTotalPages(data.meta?.totalPages || 1);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
+      const res = await api.get('/problems', { params });
+      return res.data;
     }
-  };
+  });
+
+  const problems = data?.data || [];
+  const totalPages = data?.meta?.totalPages || 1;
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-y-auto bg-background w-full">
@@ -171,7 +171,16 @@ export function PracticeArchive() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
-                {problems.map((prob) => (
+                {isLoading ? (
+                  Array.from({ length: 10 }).map((_, i) => (
+                    <tr key={i} className="animate-pulse">
+                      <td className="px-6 py-4"><Skeleton className="h-6 w-48" /></td>
+                      <td className="px-6 py-4"><Skeleton className="h-6 w-16" /></td>
+                      <td className="px-6 py-4"><Skeleton className="h-6 w-24" /></td>
+                      <td className="px-6 py-4 text-right"><Skeleton className="h-6 w-16 ml-auto" /></td>
+                    </tr>
+                  ))
+                ) : problems.map((prob: any) => (
                   <tr key={prob.id} className="hover:bg-surface-container-lowest transition-colors group">
                     <td className="px-6 py-4">
                       <div className="font-body-md font-semibold text-on-surface">
@@ -215,7 +224,7 @@ export function PracticeArchive() {
                     </td>
                   </tr>
                 ))}
-                {problems.length === 0 && !loading && (
+                {problems.length === 0 && !isLoading && (
                   <tr>
                     <td colSpan={4} className="px-6 py-12 text-center text-on-surface-variant">
                       No practice problems available yet.
