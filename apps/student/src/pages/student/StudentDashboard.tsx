@@ -26,7 +26,12 @@ export function StudentDashboard() {
   const [loading, setLoading] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  const hasFetched = useRef(false);
+
   useEffect(() => {
+    if (hasFetched.current) return;
+    hasFetched.current = true;
+
     async function fetchData() {
       try {
         const [statsRes, contestsRes] = await Promise.all([
