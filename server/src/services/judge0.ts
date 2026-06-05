@@ -138,6 +138,28 @@ export class Judge0Service {
     const firstSub = submissions[0];
     const languageId = firstSub.language_id;
     const sourceCode = firstSub.source_code;
+
+    // Security Check: Block dangerous keywords in local fallback to prevent host RCE
+    const dangerousKeywords = [
+      'system(', 'popen(', 'execl(', 'execle(', 'execlp(', 'execv(', 'execvp(', 'execvpe(',
+      'os.system', 'subprocess', 'os.popen', 'pty.spawn',
+      'Runtime.getRuntime().exec', 'ProcessBuilder',
+      'require("child_process")', "require('child_process')", 'require(`child_process`)',
+      'execSync', 'spawnSync'
+    ];
+
+    for (const kw of dangerousKeywords) {
+      if (sourceCode.includes(kw)) {
+        return submissions.map((sub, i) => ({
+          token: tokens[i],
+          status: { id: 11, description: 'Security Violation' },
+          time: '0.000',
+          memory: 0,
+          stdout: `Execution rejected: Unsafe function call '${kw}' detected. Host execution blocked.`,
+          expected_output: sub.expected_output
+        }));
+      }
+    }
     
     // Preparation/Compilation Phase (Run Once per batch)
     let precompiled = false;

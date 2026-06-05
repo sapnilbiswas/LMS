@@ -854,3 +854,13 @@
 [Start] Dashboard request
 [Redis Get] took 3ms
 [Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 703ms
+[End] Total time: 1529ms
+[Start] Dashboard request
+[Redis Get] took 4ms
+[Cache HIT] Total time: 5ms

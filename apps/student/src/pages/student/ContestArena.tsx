@@ -291,6 +291,7 @@ export function ContestArena() {
   useEffect(() => {
     setRunResults(null);
     setVerdict(null);
+    setActiveLeftTab('description');
   }, [selectedProblemIndex]);
 
   const fetchContest = async () => {
