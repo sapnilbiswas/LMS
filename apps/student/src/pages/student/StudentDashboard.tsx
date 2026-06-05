@@ -2,27 +2,120 @@ import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { api } from '../../api/axios';
 import { useQuery } from '@tanstack/react-query';
-import { 
-  Flame, 
-  Trophy, 
-  CheckCircle2, 
-  Target, 
-  TrendingUp, 
-  Code2, 
-  Calendar, 
-  ArrowRight, 
-  Clock, 
+import {
+  Trophy,
+  CheckCircle2,
+  TrendingUp,
+  Code2,
+  ArrowRight,
+  Clock,
+  GraduationCap,
+  Camera,
+  Edit2,
+  Save,
+  Loader2,
+  Target,
+  User,
+  Mail,
   Sparkles,
-  Zap,
-  GraduationCap
+  BookOpen
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import React from 'react';
 import { Skeleton } from '../../components/ui/Skeleton';
 
+class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean, error: any }> {
+  constructor(props: any) { super(props); this.state = { hasError: false, error: null }; }
+  static getDerivedStateFromError(error: any) { return { hasError: true, error }; }
+  render() {
+    if (this.state.hasError) {
+      return <div className="p-8 text-red-500 bg-black h-screen w-full font-mono text-xs overflow-auto"><h1>ERROR</h1><pre>{this.state.error?.message}</pre><pre>{this.state.error?.stack}</pre></div>;
+    }
+    return this.props.children;
+  }
+}
+
 export function StudentDashboard() {
-  const { user } = useAuth();
+  return <ErrorBoundary><StudentDashboardContent /></ErrorBoundary>;
+}
+
+function StudentDashboardContent() {
+  const { user, setUser } = useAuth();
   const [joinCode, setJoinCode] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Profile State
+  const [isEditing, setIsEditing] = useState(false);
+  const [bio, setBio] = useState(user?.bio || '');
+  const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || '');
+  const [githubUrl, setGithubUrl] = useState(user?.githubUrl || '');
+  const [linkedinUrl, setLinkedinUrl] = useState(user?.linkedinUrl || '');
+  const [personalSiteUrl, setPersonalSiteUrl] = useState(user?.personalSiteUrl || '');
+  const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const getDicebearAvatar = (name: string) => {
+    return `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`;
+  };
+  const currentAvatar = user?.avatarUrl || getDicebearAvatar(user?.name || 'Student');
+
+  // Profile Handlers
+  const handleSaveProfile = async () => {
+    setIsSaving(true);
+    try {
+      const { data } = await api.put('/auth/me', {
+        bio,
+        avatarUrl: avatarUrl.trim() === '' ? undefined : avatarUrl,
+        githubUrl: githubUrl.trim() === '' ? undefined : githubUrl,
+        linkedinUrl: linkedinUrl.trim() === '' ? undefined : linkedinUrl,
+        personalSiteUrl: personalSiteUrl.trim() === '' ? undefined : personalSiteUrl
+      });
+      setUser(data.user);
+      setIsEditing(false);
+    } catch (err: any) {
+      alert(err.response?.data?.error?.message || 'Failed to update profile');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setBio(user?.bio || '');
+    setAvatarUrl(user?.avatarUrl || '');
+    setGithubUrl(user?.githubUrl || '');
+    setLinkedinUrl(user?.linkedinUrl || '');
+    setPersonalSiteUrl(user?.personalSiteUrl || '');
+    setIsEditing(false);
+  };
+
+  const handleAvatarClick = () => {
+    if (isEditing && !isUploadingAvatar) {
+      fileInputRef.current?.click();
+    }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingAvatar(true);
+    const formData = new FormData();
+    formData.append('avatar', file);
+
+    try {
+      const { data } = await api.post('/auth/upload-avatar', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      setUser(data.user);
+      setAvatarUrl(data.user.avatarUrl || '');
+    } catch (err: any) {
+      alert(err.response?.data?.error?.message || 'Failed to upload image');
+    } finally {
+      setIsUploadingAvatar(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery({
     queryKey: ['dashboardStats'],
@@ -58,9 +151,6 @@ export function StudentDashboard() {
     }
   };
 
-  // Dynamic XP Calculation
-  const xp = stats ? (stats.easySolved * 10) + (stats.mediumSolved * 20) + (stats.hardSolved * 30) : 0;
-
   const getSubmissionsForDay = (daysAgo: number) => {
     if (!stats || !stats.activityMap) return 0;
     const d = new Date();
@@ -68,475 +158,495 @@ export function StudentDashboard() {
     return stats.activityMap[d.toDateString()] || 0;
   };
 
-  // Active Contests
-  const joinedContestsCount = contests.filter(c => c.isRegistered).length;
   const now = new Date();
-  const activeContests = contests.filter(c => new Date(c.endTime) > now);
+  const activeContests = contests.filter((c: any) => new Date(c.endTime) > now);
 
   if (statsError) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-background w-full h-full p-8">
-        <div className="bg-error/10 border border-error p-8 rounded-2xl text-center max-w-md">
-          <h2 className="text-xl font-bold text-error mb-2">Could not load dashboard</h2>
-          <p className="text-on-surface-variant text-sm">There was a problem communicating with the server. Please check your connection and try again.</p>
+      <div className="flex-1 flex items-center justify-center bg-[#1a1a1a] w-full h-full p-8 text-[#f0f0f0]">
+        <div className="bg-red-900/20 border border-red-500/50 p-8 rounded-xl text-center max-w-md">
+          <h2 className="text-xl font-bold text-red-400 mb-2">Could not load dashboard</h2>
+          <p className="text-sm text-gray-400">There was a problem communicating with the server. Please check your connection and try again.</p>
         </div>
       </div>
     );
   }
 
   const renderStatsSkeleton = () => (
-    <>
-      <div className="lg:col-span-4 bg-surface-container-low rounded-2xl border border-outline-variant p-6 h-[400px]">
-        <Skeleton className="w-48 h-6 mb-6" />
-        <Skeleton className="w-44 h-44 rounded-full mx-auto mb-6" />
-        <div className="space-y-4">
-          <Skeleton className="w-full h-4" />
-          <Skeleton className="w-full h-4" />
-          <Skeleton className="w-full h-4" />
-        </div>
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 mt-4">
+      <div className="lg:col-span-3 lg:col-start-1">
+        <Skeleton className="w-full h-[600px] rounded-xl bg-[#282828]" />
       </div>
-      <div className="lg:col-span-8 flex flex-col gap-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Skeleton className="h-[200px] rounded-2xl" />
-          <Skeleton className="h-[200px] rounded-2xl" />
+      <div className="lg:col-span-9 lg:col-start-4 flex flex-col gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Skeleton className="h-[200px] rounded-xl bg-[#282828]" />
+          <Skeleton className="h-[200px] rounded-xl bg-[#282828]" />
         </div>
-        <Skeleton className="h-[200px] rounded-2xl" />
+        <Skeleton className="h-[200px] rounded-xl bg-[#282828]" />
+        <Skeleton className="h-[300px] rounded-xl bg-[#282828]" />
       </div>
-    </>
+    </div>
   );
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-background w-full">
-      <div className="p-8 max-w-7xl mx-auto w-full flex flex-col gap-8">
-        
-        {/* Header */}
-        <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-r from-surface-container-highest to-transparent p-6 rounded-2xl border border-primary shadow-sm">
-          <div className="flex flex-col">
-            <h1 className="text-3xl font-extrabold flex items-center gap-2 tracking-tight text-on-surface">
-              Welcome back, <span className="text-primary">{user?.name || 'Developer'}</span> <Sparkles className="text-tertiary" size={24} />
-            </h1>
-            <p className="text-on-surface-variant mt-1 font-medium">Ready to boost your ratings and conquer today's challenges?</p>
-          </div>
-          <div className="flex items-center gap-3">
-            {statsLoading ? (
-              <>
-                <Skeleton className="h-10 w-32 rounded-full" />
-                <Skeleton className="h-10 w-32 rounded-full" />
-              </>
-            ) : (
-              <>
-                <div className="flex items-center gap-2 bg-surface-container-highest border border-tertiary px-4 py-2 rounded-full shadow-sm transition-transform hover:scale-105">
-                  <Flame className="text-tertiary animate-pulse" size={20} />
-                  <span className="font-bold tracking-wide text-tertiary">{stats?.currentStreak || 0} DAYS STREAK</span>
-                </div>
-                <div className="flex items-center gap-2 bg-surface-container-highest border border-primary px-4 py-2 rounded-full shadow-sm">
-                  <Zap className="text-primary" size={18} />
-                  <span className="font-bold text-primary">XP: {xp.toLocaleString()}</span>
-                </div>
-              </>
-            )}
-          </div>
-        </header>
+    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-[#1a1a1a] w-full text-[#eff2f699]">
+      <div className="p-4 md:p-6 lg:p-8 max-w-[1200px] mx-auto w-full flex flex-col">
 
-        {statsLoading ? renderStatsSkeleton() : (
-          <>
-            {/* LeetCode stats grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          
-          {/* Solved Stats Circular Progress Card */}
-          <div className="lg:col-span-4 bg-surface border border-outline-variant rounded-2xl p-6 flex flex-col items-center shadow-sm">
-            <h2 className="text-lg font-bold self-start mb-6 flex items-center gap-2 text-on-surface">
-              <Target className="text-primary" size={20} /> Progress Overview
-            </h2>
-            
-            <div className="relative w-44 h-44 flex items-center justify-center mb-6">
-              {/* Circular SVG Progress */}
-              <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                {(() => {
-                  const circ = 2 * Math.PI * 42;
-                  const total = stats.grandTotalProblems > 0 ? stats.grandTotalProblems : 1;
-                  
-                  const gap = 12; 
-                  const activeSections = [stats.totalEasyCount, stats.totalMediumCount, stats.totalHardCount].filter(c => c > 0).length;
-                  const totalGaps = Math.max(0, activeSections) * gap;
-                  const availableCirc = Math.max(0, circ - totalGaps);
-                  
-                  const easyBgL = stats.totalEasyCount > 0 ? (stats.totalEasyCount / total) * availableCirc : 0;
-                  const medBgL = stats.totalMediumCount > 0 ? (stats.totalMediumCount / total) * availableCirc : 0;
-                  const hardBgL = stats.totalHardCount > 0 ? (stats.totalHardCount / total) * availableCirc : 0;
-                  
-                  const easyL = stats.totalEasyCount > 0 ? (stats.easySolved / stats.totalEasyCount) * easyBgL : 0;
-                  const medL = stats.totalMediumCount > 0 ? (stats.mediumSolved / stats.totalMediumCount) * medBgL : 0;
-                  const hardL = stats.totalHardCount > 0 ? (stats.hardSolved / stats.totalHardCount) * hardBgL : 0;
-                  
-                  let currentOffset = 0;
-                  const easyOffset = currentOffset;
-                  if (easyBgL > 0) currentOffset -= (easyBgL + gap);
-                  const medOffset = currentOffset;
-                  if (medBgL > 0) currentOffset -= (medBgL + gap);
-                  const hardOffset = currentOffset;
-                  
-                  return (
-                    <>
-                      {/* Background Arcs */}
-                      {easyBgL > 0 && <circle cx="50" cy="50" r="42" stroke="#22c55e" opacity="0.15" strokeWidth="2" fill="transparent" strokeDasharray={`${easyBgL} ${circ}`} strokeDashoffset={easyOffset} strokeLinecap="round" />}
-                      {medBgL > 0 && <circle cx="50" cy="50" r="42" stroke="#eab308" opacity="0.15" strokeWidth="2" fill="transparent" strokeDasharray={`${medBgL} ${circ}`} strokeDashoffset={medOffset} strokeLinecap="round" />}
-                      {hardBgL > 0 && <circle cx="50" cy="50" r="42" stroke="#ef4444" opacity="0.15" strokeWidth="2" fill="transparent" strokeDasharray={`${hardBgL} ${circ}`} strokeDashoffset={hardOffset} strokeLinecap="round" />}
-                      
-                      {/* Foreground Arcs */}
-                      {easyL > 0 && <circle cx="50" cy="50" r="42" stroke="#22c55e" strokeWidth="4" fill="transparent" strokeDasharray={`${easyL} ${circ}`} strokeDashoffset={easyOffset} strokeLinecap="round" />}
-                      {medL > 0 && <circle cx="50" cy="50" r="42" stroke="#eab308" strokeWidth="4" fill="transparent" strokeDasharray={`${medL} ${circ}`} strokeDashoffset={medOffset} strokeLinecap="round" />}
-                      {hardL > 0 && <circle cx="50" cy="50" r="42" stroke="#ef4444" strokeWidth="4" fill="transparent" strokeDasharray={`${hardL} ${circ}`} strokeDashoffset={hardOffset} strokeLinecap="round" />}
-                    </>
-                  );
-                })()}
-              </svg>
-              <div className="absolute flex flex-col items-center">
-                <span className="text-3xl font-extrabold text-on-surface">{stats.totalSolved}</span>
-                <span className="text-xs text-on-surface-variant font-bold uppercase tracking-widest">Solved</span>
-                <span className="text-[10px] text-outline mt-0.5">/ {stats.grandTotalProblems}</span>
-              </div>
-            </div>
+        {statsLoading ? renderStatsSkeleton() : !stats ? null : (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
 
-            {/* Difficulty breakdown */}
-            <div className="w-full space-y-4">
-              <div>
-                <div className="flex justify-between text-sm mb-1">
-                  <span className="text-green-600 font-semibold flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-green-500"></span> Easy
-                  </span>
-                  <span className="font-mono text-on-surface-variant">{stats.easySolved} <span className="text-xs">/ {stats.totalEasyCount}</span></span>
-                </div>
-                <div className="h-2 w-full bg-surface-container-high rounded-full overflow-hidden">
-                  <div className="h-full bg-green-500 rounded-full" style={{ width: `${(stats.easySolved / (stats.totalEasyCount || 1)) * 100}%` }}></div>
-                </div>
-              </div>
+            {/* Left Column: Profile Card (LeetCode Style) */}
+            <div className="lg:col-span-3 flex flex-col gap-6">
 
-              <div>
-                <div className="flex justify-between text-sm mb-1">
-                  <span className="text-yellow-600 font-semibold flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-yellow-500"></span> Medium
-                  </span>
-                  <span className="font-mono text-on-surface-variant">{stats.mediumSolved} <span className="text-xs">/ {stats.totalMediumCount}</span></span>
-                </div>
-                <div className="h-2 w-full bg-surface-container-high rounded-full overflow-hidden">
-                  <div className="h-full bg-yellow-500 rounded-full" style={{ width: `${(stats.mediumSolved / (stats.totalMediumCount || 1)) * 100}%` }}></div>
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-sm mb-1">
-                  <span className="text-red-600 font-semibold flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-red-500"></span> Hard
-                  </span>
-                  <span className="font-mono text-on-surface-variant">{stats.hardSolved} <span className="text-xs">/ {stats.totalHardCount}</span></span>
-                </div>
-                <div className="h-2 w-full bg-surface-container-high rounded-full overflow-hidden">
-                  <div className="h-full bg-red-500 rounded-full" style={{ width: `${(stats.hardSolved / (stats.totalHardCount || 1)) * 100}%` }}></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Performance & Activities Grid */}
-          <div className="lg:col-span-8 flex flex-col gap-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Contest Performance Card */}
-              <div className="bg-surface border border-outline-variant rounded-2xl p-6 flex flex-col justify-between shadow-sm hover:border-primary transition-colors">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <span className="text-xs text-on-surface-variant font-bold uppercase tracking-wider">PROBLEMS SOLVED</span>
-                    <h3 className="text-4xl font-extrabold mt-1 text-primary">{stats.totalSolved}</h3>
+              <div className="flex flex-col">
+                <div className="flex items-center gap-4 mb-4">
+                  <div
+                    className={`relative group ${isEditing ? 'cursor-pointer' : ''}`}
+                    onClick={handleAvatarClick}
+                  >
+                    <img
+                      src={isEditing && avatarUrl ? avatarUrl : currentAvatar}
+                      alt="Profile"
+                      className="w-20 h-20 rounded-xl object-cover bg-[#282828]"
+                      referrerPolicy="no-referrer"
+                    />
+                    {isEditing && (
+                      <div className={`absolute inset-0 flex items-center justify-center bg-black/60 rounded-xl transition-opacity ${isUploadingAvatar ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+                        {isUploadingAvatar ? <Loader2 className="text-white animate-spin" size={20} /> : <Camera className="text-white" size={20} />}
+                      </div>
+                    )}
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      onChange={handleFileChange}
+                      className="hidden"
+                      accept="image/*"
+                    />
                   </div>
-                  <div className="bg-surface-container-highest border border-primary px-3 py-1 rounded text-primary text-xs font-extrabold uppercase">
-                    {stats.totalSolved >= 50 ? 'Expert' : stats.totalSolved >= 20 ? 'Intermediate' : 'Beginner'}
+                  <div className="flex flex-col">
+                    <h1 className="text-xl font-bold text-[#f0f0f0] leading-tight">{user?.name}</h1>
+                    <span className="text-sm text-[#eff2f699]">@{user?.name?.toLowerCase().replace(/\s+/g, '') || 'student'}</span>
+                    <span className="text-xs font-semibold text-[#ffa116] mt-1 flex items-center gap-1">
+                      Rank {stats.totalSolved >= 50 ? 'Expert' : stats.totalSolved >= 20 ? 'Intermediate' : 'Beginner'}
+                    </span>
                   </div>
                 </div>
-                <div className="mt-4 flex items-center gap-2 text-sm text-on-surface-variant font-medium">
-                  <Trophy className="text-yellow-600" size={16} />
-                  <span>Contests Joined: <strong className="text-on-surface">{stats.contestsJoined}</strong></span>
-                </div>
-                <div className="mt-2 flex items-center gap-2 text-sm text-on-surface-variant font-medium">
-                  <TrendingUp className="text-green-600" size={16} />
-                  <span>Total Submissions: <strong className="text-on-surface">{stats.totalSubmissions}</strong></span>
-                </div>
-              </div>
 
-              {/* Classroom Code Card */}
-              <div className="bg-surface border border-outline-variant rounded-2xl p-6 flex flex-col justify-between shadow-sm hover:border-primary-container transition-colors">
-                <div>
-                  <h3 className="font-bold text-lg flex items-center gap-2 text-on-surface"><GraduationCap className="text-primary" /> Classroom Sync</h3>
-                  <p className="text-sm text-on-surface-variant mt-1 leading-snug">Enroll in private classrooms assigned by your college instructors.</p>
-                </div>
-                
-                <form onSubmit={handleJoinClassroom} className="mt-6 flex gap-2 w-full">
-                  <input 
-                    type="text" 
-                    value={joinCode}
-                    onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                    placeholder="ENTER INVITE CODE"
-                    className="flex-1 bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2 text-on-surface font-mono text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary uppercase shadow-inner"
-                  />
-                  <button type="submit" className="bg-primary hover:bg-surface-container-highest text-on-primary px-5 py-2 rounded-xl font-bold transition-all shadow-md active:scale-95">
-                    Sync
+                {!isEditing ? (
+                  <button
+                    onClick={() => setIsEditing(true)}
+                    className="w-full bg-[#2cbb5d]/10 text-[#2cbb5d] hover:bg-[#2cbb5d]/20 border border-[#2cbb5d]/30 font-semibold py-2 rounded-lg text-sm transition-colors mb-4 flex items-center justify-center gap-2"
+                  >
+                    Edit Profile
                   </button>
-                </form>
+                ) : (
+                  <div className="flex flex-col gap-3 mb-4">
+                    <textarea
+                      value={bio}
+                      onChange={(e) => setBio(e.target.value)}
+                      placeholder="Add a bio..."
+                      rows={3}
+                      className="w-full bg-[#282828] border border-[#3e3e3e] focus:border-[#ffa116] rounded-lg p-2.5 text-sm text-[#f0f0f0] transition-all resize-none outline-none"
+                    />
+                    <div className="flex gap-2">
+                      <button onClick={handleCancelEdit} disabled={isSaving} className="flex-1 py-2 rounded-lg text-sm font-semibold bg-[#3e3e3e] hover:bg-[#4a4a4a] text-white transition-colors">
+                        Cancel
+                      </button>
+                      <button onClick={handleSaveProfile} disabled={isSaving} className="flex-1 py-2 rounded-lg text-sm font-semibold bg-[#2cbb5d] hover:bg-[#25a04e] text-white transition-colors flex items-center justify-center gap-2">
+                        {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {!isEditing && (
+                  <p className="text-sm text-[#eff2f699] mb-6 whitespace-pre-wrap leading-relaxed">
+                    {user?.bio || <span className="italic text-[#8a8a8a]">No bio provided.</span>}
+                  </p>
+                )}
+
+                {/* Social Links */}
+                {isEditing ? (
+                  <div className="flex flex-col gap-3 text-xs mb-8 pb-6 border-b border-[#3e3e3e]">
+                    <div className="flex items-center gap-3"><Target size={14} className="text-[#8a8a8a]" /> Earth</div>
+                    <div className="flex items-center gap-3">
+                      <Code2 size={14} className="text-[#8a8a8a]" />
+                      <input type="text" value={githubUrl} onChange={e => setGithubUrl(e.target.value)} placeholder="github.com/username" className="flex-1 bg-[#282828] border border-[#3e3e3e] focus:border-[#ffa116] rounded p-1.5 text-xs text-[#f0f0f0] outline-none" />
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <User size={14} className="text-[#8a8a8a]" />
+                      <input type="text" value={linkedinUrl} onChange={e => setLinkedinUrl(e.target.value)} placeholder="linkedin.com/in/username" className="flex-1 bg-[#282828] border border-[#3e3e3e] focus:border-[#ffa116] rounded p-1.5 text-xs text-[#f0f0f0] outline-none" />
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <ArrowRight size={14} className="text-[#8a8a8a] -rotate-45 transform" />
+                      <input type="text" value={personalSiteUrl} onChange={e => setPersonalSiteUrl(e.target.value)} placeholder="personal-site.com" className="flex-1 bg-[#282828] border border-[#3e3e3e] focus:border-[#ffa116] rounded p-1.5 text-xs text-[#f0f0f0] outline-none" />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-3 text-xs mb-8 pb-6 border-b border-[#3e3e3e]">
+                    <div className="flex items-center gap-3"><Target size={14} className="text-[#8a8a8a]" /> Earth</div>
+                    {(githubUrl || !isEditing) && (
+                      <a href={githubUrl.startsWith('http') ? githubUrl : `https://${githubUrl || 'github.com'}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-[#f0f0f0] hover:text-[#ffa116] transition-colors">
+                        <Code2 size={14} className="text-[#8a8a8a]" /> {githubUrl ? githubUrl.replace(/^https?:\/\//, '').replace(/\/$/, '') : 'github.com'}
+                      </a>
+                    )}
+                    {(linkedinUrl || !isEditing) && (
+                      <a href={linkedinUrl.startsWith('http') ? linkedinUrl : `https://${linkedinUrl || 'linkedin.com'}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-[#f0f0f0] hover:text-[#ffa116] transition-colors">
+                        <User size={14} className="text-[#8a8a8a]" /> {linkedinUrl ? linkedinUrl.replace(/^https?:\/\//, '').replace(/\/$/, '') : 'linkedin.com'}
+                      </a>
+                    )}
+                    {(personalSiteUrl || !isEditing) && (
+                      <a href={personalSiteUrl.startsWith('http') ? personalSiteUrl : `https://${personalSiteUrl || 'personal-site.com'}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-[#f0f0f0] hover:text-[#ffa116] transition-colors">
+                        <ArrowRight size={14} className="text-[#8a8a8a] -rotate-45 transform" /> {personalSiteUrl ? personalSiteUrl.replace(/^https?:\/\//, '').replace(/\/$/, '') : 'personal-site.com'}
+                      </a>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-4">
+                  <h3 className="text-sm font-bold text-[#f0f0f0]">Community Stats</h3>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="flex items-center gap-2"><CheckCircle2 size={14} className="text-[#3ea8ff]" /> Solutions</span>
+                    <span className="font-semibold text-[#f0f0f0]">{stats?.totalSubmissions || 0}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="flex items-center gap-2"><Trophy size={14} className="text-[#ffa116]" /> Contests</span>
+                    <span className="font-semibold text-[#f0f0f0]">{stats?.contestsJoined || 0}</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-4 mt-8">
+                  <div className="bg-[#282828] rounded-xl overflow-hidden shadow-sm">
+                    <div className="bg-[#3e3e3e]/30 px-4 py-3 flex justify-between items-center cursor-pointer hover:bg-[#3e3e3e]/50 transition-colors">
+                      <span className="text-sm font-bold text-[#f0f0f0]">Platform Profiles</span>
+                      <ArrowRight size={16} className="text-[#8a8a8a] transform rotate-90" />
+                    </div>
+                    <div className="p-4 flex flex-col gap-4">
+                      <div className="flex items-center justify-between group">
+                        <div className="flex items-center gap-3">
+                          <div className="w-6 h-6 bg-[#ffa116]/20 rounded flex items-center justify-center text-[#ffa116] font-bold text-xs">L</div>
+                          <span className="text-sm font-semibold text-[#f0f0f0]">LeetCode</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-[10px] bg-[#ffa116]/10 text-[#ffa116] px-2 py-0.5 rounded-full font-bold">Action Needed</span>
+                          <a href="#" className="text-[#8a8a8a] hover:text-[#f0f0f0]"><ArrowRight size={14} className="-rotate-45 transform" /></a>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between group">
+                        <div className="flex items-center gap-3">
+                          <div className="w-6 h-6 bg-[#8B4513]/20 rounded flex items-center justify-center text-[#8B4513] font-bold text-xs">C</div>
+                          <span className="text-sm font-semibold text-[#f0f0f0]">CodeChef</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-[10px] bg-[#ffa116]/10 text-[#ffa116] px-2 py-0.5 rounded-full font-bold">Action Needed</span>
+                          <a href="#" className="text-[#8a8a8a] hover:text-[#f0f0f0]"><ArrowRight size={14} className="-rotate-45 transform" /></a>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between group">
+                        <div className="flex items-center gap-3">
+                          <div className="w-6 h-6 bg-blue-500/20 rounded flex items-center justify-center text-blue-500 font-bold text-xs">C</div>
+                          <span className="text-sm font-semibold text-[#f0f0f0]">CodeForces</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-[10px] bg-[#ffa116]/10 text-[#ffa116] px-2 py-0.5 rounded-full font-bold">Action Needed</span>
+                          <a href="#" className="text-[#8a8a8a] hover:text-[#f0f0f0]"><ArrowRight size={14} className="-rotate-45 transform" /></a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
+
             </div>
 
-            {/* LeetCode Solved Contribution Map */}
-            <div className="bg-surface border border-outline-variant rounded-2xl p-6 shadow-sm overflow-hidden flex flex-col items-center sm:items-start">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full mb-4 gap-2 pr-4">
-                <h3 className="font-bold text-lg flex items-center gap-2 text-on-surface">
-                  <Calendar className="text-tertiary" /> 365 Days Activity Map
-                </h3>
-                <span className="text-sm text-on-surface-variant font-medium">
-                  {Number(Object.values(stats?.activityMap || {}).reduce((a: number, b: unknown) => a + Number(b), 0))} submissions in the past year
-                </span>
+            {/* Right Column: Main Content */}
+            <div className="lg:col-span-9 flex flex-col gap-4 lg:gap-6">
+
+              {/* Top Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
+
+                {/* Contest Rating & Classroom Card (Styled to look like LeetCode Rating Card) */}
+                <div className="bg-[#282828] rounded-xl p-4 flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
+                  <div>
+                    <div className="flex justify-between items-start text-xs text-[#eff2f699] mb-4">
+                      <div>
+                        <div className="mb-1 text-sm font-medium">Contest Rating</div>
+                        <div className="text-2xl font-bold text-[#f0f0f0]">1,668</div>
+                      </div>
+                      <div>
+                        <div className="mb-1">Global Ranking</div>
+                        <div className="text-[#f0f0f0] font-bold">138,903 <span className="text-[#eff2f699] font-normal">/874,213</span></div>
+                      </div>
+                      <div>
+                        <div className="mb-1">Attended</div>
+                        <div className="text-[#f0f0f0] font-bold">{stats.contestsJoined}</div>
+                      </div>
+                    </div>
+
+                    <h3 className="text-sm font-bold text-[#f0f0f0] mb-3 mt-6"><GraduationCap className="inline mr-1" size={16} /> Classroom Sync</h3>
+                    <form onSubmit={handleJoinClassroom} className="flex gap-2 w-full">
+                      <input
+                        type="text"
+                        value={joinCode}
+                        onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                        placeholder="ENTER INVITE CODE"
+                        className="flex-1 bg-[#1a1a1a] border border-[#3e3e3e] rounded-lg px-3 py-1.5 text-[#f0f0f0] font-mono text-sm outline-none focus:border-[#ffa116]"
+                      />
+                      <button type="submit" className="bg-[#ffa116] hover:bg-[#ffb03a] text-black px-4 py-1.5 rounded-lg font-bold text-sm transition-all">
+                        Sync
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                {/* Problem Solving Circular Progress Card (Exact match to screenshot) */}
+                <div className="bg-[#282828] rounded-xl p-4 flex items-center shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
+                  <div className="flex flex-1 items-center justify-center relative w-32 h-32">
+                    <svg className="w-28 h-28 transform -rotate-90" viewBox="0 0 100 100">
+                      {(() => {
+                        const circ = 2 * Math.PI * 42;
+                        const total = stats.grandTotalProblems > 0 ? stats.grandTotalProblems : 1;
+
+                        const gap = 6;
+                        const activeSections = [stats.totalEasyCount, stats.totalMediumCount, stats.totalHardCount].filter(c => c > 0).length;
+                        const totalGaps = Math.max(0, activeSections) * gap;
+                        const availableCirc = Math.max(0, circ - totalGaps);
+
+                        const easyBgL = stats.totalEasyCount > 0 ? (stats.totalEasyCount / total) * availableCirc : 0;
+                        const medBgL = stats.totalMediumCount > 0 ? (stats.totalMediumCount / total) * availableCirc : 0;
+                        const hardBgL = stats.totalHardCount > 0 ? (stats.totalHardCount / total) * availableCirc : 0;
+
+                        const easyL = stats.totalEasyCount > 0 ? (stats.easySolved / stats.totalEasyCount) * easyBgL : 0;
+                        const medL = stats.totalMediumCount > 0 ? (stats.mediumSolved / stats.totalMediumCount) * medBgL : 0;
+                        const hardL = stats.totalHardCount > 0 ? (stats.hardSolved / stats.totalHardCount) * hardBgL : 0;
+
+                        let currentOffset = 0;
+                        const easyOffset = currentOffset;
+                        if (easyBgL > 0) currentOffset -= (easyBgL + gap);
+                        const medOffset = currentOffset;
+                        if (medBgL > 0) currentOffset -= (medBgL + gap);
+                        const hardOffset = currentOffset;
+
+                        return (
+                          <>
+                            {/* Background Arcs */}
+                            {easyBgL > 0 && <circle cx="50" cy="50" r="42" stroke="#2cbb5d" opacity="0.15" strokeWidth="3" fill="transparent" strokeDasharray={`${easyBgL} ${circ}`} strokeDashoffset={easyOffset} strokeLinecap="round" />}
+                            {medBgL > 0 && <circle cx="50" cy="50" r="42" stroke="#ffc01e" opacity="0.15" strokeWidth="3" fill="transparent" strokeDasharray={`${medBgL} ${circ}`} strokeDashoffset={medOffset} strokeLinecap="round" />}
+                            {hardBgL > 0 && <circle cx="50" cy="50" r="42" stroke="#ef4743" opacity="0.15" strokeWidth="3" fill="transparent" strokeDasharray={`${hardBgL} ${circ}`} strokeDashoffset={hardOffset} strokeLinecap="round" />}
+
+                            {/* Foreground Arcs */}
+                            {easyL > 0 && <circle cx="50" cy="50" r="42" stroke="#2cbb5d" strokeWidth="4" fill="transparent" strokeDasharray={`${easyL} ${circ}`} strokeDashoffset={easyOffset} strokeLinecap="round" />}
+                            {medL > 0 && <circle cx="50" cy="50" r="42" stroke="#ffc01e" strokeWidth="4" fill="transparent" strokeDasharray={`${medL} ${circ}`} strokeDashoffset={medOffset} strokeLinecap="round" />}
+                            {hardL > 0 && <circle cx="50" cy="50" r="42" stroke="#ef4743" strokeWidth="4" fill="transparent" strokeDasharray={`${hardL} ${circ}`} strokeDashoffset={hardOffset} strokeLinecap="round" />}
+                          </>
+                        );
+                      })()}
+                    </svg>
+                    <div className="absolute flex flex-col items-center justify-center">
+                      <span className="text-2xl font-bold text-[#f0f0f0] leading-none">{stats.totalSolved}</span>
+                      <span className="text-[10px] text-[#eff2f699] mt-0.5 border-t border-[#3e3e3e] pt-0.5 px-1 font-medium">/{stats.grandTotalProblems}</span>
+                    </div>
+                  </div>
+
+                  {/* Difficulty breakdown */}
+                  <div className="flex-1 flex flex-col gap-3 justify-center text-xs px-2">
+                    <div className="flex flex-col gap-1 w-full">
+                      <div className="flex justify-between font-medium">
+                        <span className="text-[#2cbb5d]">Easy</span>
+                        <span><span className="text-[#f0f0f0] font-bold">{stats.easySolved}</span><span className="text-[#8a8a8a]">/{stats.totalEasyCount}</span></span>
+                      </div>
+                      <div className="h-1.5 w-full bg-[#1a1a1a] rounded-full overflow-hidden">
+                        <div className="h-full bg-[#2cbb5d] rounded-full" style={{ width: `${(stats.easySolved / (stats.totalEasyCount || 1)) * 100}%` }}></div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1 w-full">
+                      <div className="flex justify-between font-medium">
+                        <span className="text-[#ffc01e]">Med.</span>
+                        <span><span className="text-[#f0f0f0] font-bold">{stats.mediumSolved}</span><span className="text-[#8a8a8a]">/{stats.totalMediumCount}</span></span>
+                      </div>
+                      <div className="h-1.5 w-full bg-[#1a1a1a] rounded-full overflow-hidden">
+                        <div className="h-full bg-[#ffc01e] rounded-full" style={{ width: `${(stats.mediumSolved / (stats.totalMediumCount || 1)) * 100}%` }}></div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1 w-full">
+                      <div className="flex justify-between font-medium">
+                        <span className="text-[#ef4743]">Hard</span>
+                        <span><span className="text-[#f0f0f0] font-bold">{stats.hardSolved}</span><span className="text-[#8a8a8a]">/{stats.totalHardCount}</span></span>
+                      </div>
+                      <div className="h-1.5 w-full bg-[#1a1a1a] rounded-full overflow-hidden">
+                        <div className="h-full bg-[#ef4743] rounded-full" style={{ width: `${(stats.hardSolved / (stats.totalHardCount || 1)) * 100}%` }}></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
               </div>
-              
-              <div className="w-full overflow-x-auto pb-2 scrollbar-thin" ref={scrollRef}>
-                <div className="min-w-max pr-2">
-                  {/* Month Labels */}
-                  <div className="flex gap-[6px] mb-1 ml-[32px]">
-                    {Array.from({ length: 53 }).map((_, w) => {
-                      const todayDayOfWeek = new Date().getDay();
-                      // Use Wednesday (3) as the representative day of the week for month checks
-                      const daysAgo = (52 - w) * 7 + (todayDayOfWeek - 3);
-                      const d = new Date();
-                      d.setDate(d.getDate() - daysAgo);
-                      
-                      const prevWeekDaysAgo = (52 - (w - 1)) * 7 + (todayDayOfWeek - 3);
-                      const prevD = new Date();
-                      prevD.setDate(prevD.getDate() - prevWeekDaysAgo);
-                      
-                      // Show month label if it's the first column or if the month changed from the previous week
-                      const isNewMonth = w === 0 || d.getMonth() !== prevD.getMonth();
-                      
+
+              {/* 365 Days Activity Map */}
+              <div className="bg-[#282828] rounded-xl p-5 shadow-[0_1px_3px_rgba(0,0,0,0.3)] flex flex-col">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full mb-6 gap-2 text-sm">
+                  <span className="text-[#f0f0f0]">
+                    <span className="font-bold">{Number(Object.values(stats?.activityMap || {}).reduce((a: number, b: unknown) => a + Number(b), 0))}</span> submissions in the past one year
+                  </span>
+                  <span className="text-[#8a8a8a] text-xs font-medium">
+                    Total active days: <span className="text-[#f0f0f0]">{Object.values(stats?.activityMap || {}).filter(v => Number(v) > 0).length}</span> &nbsp;&nbsp;|&nbsp;&nbsp; Max streak: <span className="text-[#f0f0f0]">{stats?.currentStreak || 0}</span>
+                  </span>
+                </div>
+
+                <div className="w-full overflow-x-auto pb-2 scrollbar-thin" ref={scrollRef}>
+                  <div className="min-w-max pr-2">
+                    <div className="flex gap-[6px] mb-1 ml-[32px]">
+                      {Array.from({ length: 53 }).map((_, w) => {
+                        const todayDayOfWeek = new Date().getDay();
+                        const daysAgo = (52 - w) * 7 + (todayDayOfWeek - 3);
+                        const d = new Date();
+                        d.setDate(d.getDate() - daysAgo);
+
+                        const prevWeekDaysAgo = (52 - (w - 1)) * 7 + (todayDayOfWeek - 3);
+                        const prevD = new Date();
+                        prevD.setDate(prevD.getDate() - prevWeekDaysAgo);
+
+                        const isNewMonth = w === 0 || d.getMonth() !== prevD.getMonth();
+
+                        return (
+                          <div key={w} className="w-[14px] text-[10px] text-[#8a8a8a] font-medium overflow-visible whitespace-nowrap">
+                            {isNewMonth ? d.toLocaleString('default', { month: 'short' }) : ''}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex gap-[6px]">
+                      <div className="flex flex-col gap-[6px] text-[10px] text-[#8a8a8a] font-medium pr-2">
+                        {['', 'Mon', '', 'Wed', '', 'Fri', ''].map((day, i) => (
+                          <div key={i} className="h-[14px] flex items-center justify-end leading-none w-6">{day}</div>
+                        ))}
+                      </div>
+
+                      {Array.from({ length: 53 }).map((_, weekIndex) => (
+                        <div key={weekIndex} className="flex flex-col gap-[6px]">
+                          {Array.from({ length: 7 }).map((_, dayIndex) => {
+                            const todayDayOfWeek = new Date().getDay();
+                            const daysAgo = (52 - weekIndex) * 7 + (todayDayOfWeek - dayIndex);
+                            if (daysAgo < 0 || daysAgo >= 365) return <div key={dayIndex} className="w-[14px] h-[14px]" />;
+
+                            const val = getSubmissionsForDay(daysAgo);
+                            let color = 'bg-[#3e3e3e]';
+                            if (val >= 1 && val <= 2) color = 'bg-[#00441b]';
+                            else if (val >= 3 && val <= 5) color = 'bg-[#006d2c]';
+                            else if (val >= 6 && val <= 9) color = 'bg-[#2ca25f]';
+                            else if (val >= 10) color = 'bg-[#2cbb5d]';
+
+                            const d = new Date();
+                            d.setDate(d.getDate() - daysAgo);
+                            return (
+                              <div
+                                key={dayIndex}
+                                className={`w-[14px] h-[14px] rounded-[3px] ${color} hover:ring-1 hover:ring-[#f0f0f0] transition-all cursor-pointer`}
+                                title={`${val} submissions on ${d.toDateString()}`}
+                              />
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex justify-between w-full gap-2 items-center text-[10px] mt-4 text-[#8a8a8a] min-w-max pr-4">
+                  <div className="flex items-center gap-1">
+                    <span>Less</span>
+                    <div className="w-3 h-3 rounded-[2px] bg-[#3e3e3e]" />
+                    <div className="w-3 h-3 rounded-[2px] bg-[#00441b]" />
+                    <div className="w-3 h-3 rounded-[2px] bg-[#006d2c]" />
+                    <div className="w-3 h-3 rounded-[2px] bg-[#2ca25f]" />
+                    <div className="w-3 h-3 rounded-[2px] bg-[#2cbb5d]" />
+                    <span>More</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Recent AC & Actions */}
+              <div className="bg-[#282828] rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.3)] flex flex-col overflow-hidden">
+                <div className="flex border-b border-[#3e3e3e] px-2 pt-2 bg-[#2a2a2a]">
+                  <div className="flex items-center gap-2 px-4 py-2 border-b-2 border-[#f0f0f0] text-[#f0f0f0] text-sm font-semibold cursor-pointer">
+                    <CheckCircle2 size={16} /> Recent AC
+                  </div>
+                  <Link to="/app/practice" className="flex items-center gap-2 px-4 py-2 text-[#eff2f699] hover:text-[#f0f0f0] text-sm font-medium cursor-pointer transition-colors">
+                    <BookOpen size={16} /> Practice Hub
+                  </Link>
+                  <Link to="/app/contests" className="flex items-center gap-2 px-4 py-2 text-[#eff2f699] hover:text-[#f0f0f0] text-sm font-medium cursor-pointer transition-colors">
+                    <Trophy size={16} /> Contests
+                  </Link>
+                </div>
+
+                {stats?.recentACs && stats.recentACs.length > 0 ? (
+                  <div className="flex flex-col p-2">
+                    {stats.recentACs.slice(0, 5).map((sub: { id: string, problem: { id: string, title: string }, createdAt: string }, idx: number) => {
+                      const diff = now.getTime() - new Date(sub.createdAt).getTime();
+                      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                      const hours = Math.floor(diff / (1000 * 60 * 60));
+                      const minutes = Math.floor(diff / (1000 * 60));
+
+                      let timeAgoStr = 'Just now';
+                      if (days > 0) timeAgoStr = `${days} day${days > 1 ? 's' : ''} ago`;
+                      else if (hours > 0) timeAgoStr = `${hours} hour${hours > 1 ? 's' : ''} ago`;
+                      else if (minutes > 0) timeAgoStr = `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+
                       return (
-                        <div key={w} className="w-3 text-[10px] text-on-surface-variant font-medium overflow-visible whitespace-nowrap">
-                          {isNewMonth ? d.toLocaleString('default', { month: 'short' }) : ''}
+                        <Link
+                          key={sub.id}
+                          to={`/app/practice/${sub.problem.id}`}
+                          className={`flex items-center justify-between py-3.5 px-4 hover:bg-[#3e3e3e]/30 transition-colors rounded-lg ${idx !== 4 ? 'border-b border-[#3e3e3e]/50' : ''}`}
+                        >
+                          <span className="font-medium text-sm text-[#f0f0f0] hover:text-[#ffa116] transition-colors">
+                            {sub.problem.title}
+                          </span>
+                          <span className="text-xs text-[#8a8a8a]">
+                            {timeAgoStr}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="text-center py-10 text-sm text-[#8a8a8a]">
+                    No recent successful submissions.
+                  </div>
+                )}
+              </div>
+
+              {/* Active Contests (if any) */}
+              {activeContests.length > 0 && (
+                <div className="bg-[#282828] rounded-xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.3)] mt-2">
+                  <h3 className="text-sm font-bold text-[#f0f0f0] mb-3"><Clock className="inline mr-1 text-[#ffa116]" size={16} /> Active Contests</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {activeContests.map((contest: any) => {
+                      const isLive = new Date(contest.startTime) <= now && new Date(contest.endTime) > now;
+                      return (
+                        <div key={contest.id} className="flex justify-between items-center p-3 bg-[#1a1a1a] rounded-lg border border-[#3e3e3e]">
+                          <div className="flex flex-col">
+                            <span className="text-sm font-bold text-[#f0f0f0]">{contest.title}</span>
+                            <span className="text-[10px] text-[#8a8a8a] flex items-center gap-1 mt-1">
+                              {isLive ? <span className="text-red-500 flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" /> LIVE</span> : 'UPCOMING'} • {new Date(contest.startTime).toLocaleDateString()}
+                            </span>
+                          </div>
+                          <Link to={`/app/contests/${contest.id}/arena`} className="bg-[#ffa116]/10 text-[#ffa116] hover:bg-[#ffa116]/20 px-3 py-1.5 rounded-md text-xs font-bold transition-colors">
+                            Enter
+                          </Link>
                         </div>
                       );
                     })}
                   </div>
-
-                  <div className="flex gap-[6px]">
-                    {/* Day Labels */}
-                    <div className="flex flex-col gap-[6px] text-[10px] text-on-surface-variant font-medium pr-2">
-                      {['', 'Mon', '', 'Wed', '', 'Fri', ''].map((day, i) => (
-                        <div key={i} className="h-3 flex items-center justify-end leading-none w-6">{day}</div>
-                      ))}
-                    </div>
-
-                    {/* Grid */}
-                    {Array.from({ length: 53 }).map((_, weekIndex) => (
-                      <div key={weekIndex} className="flex flex-col gap-[6px]">
-                        {Array.from({ length: 7 }).map((_, dayIndex) => {
-                          const todayDayOfWeek = new Date().getDay();
-                          const daysAgo = (52 - weekIndex) * 7 + (todayDayOfWeek - dayIndex);
-                          if (daysAgo < 0 || daysAgo >= 365) return <div key={dayIndex} className="w-3 h-3" />;
-                          
-                          const val = getSubmissionsForDay(daysAgo);
-                          let color = 'bg-surface-container-high';
-                          if (val >= 1 && val <= 2) color = 'bg-green-300 dark:bg-green-900';
-                          else if (val >= 3 && val <= 5) color = 'bg-green-400 dark:bg-green-700';
-                          else if (val >= 6 && val <= 9) color = 'bg-green-500 dark:bg-green-500';
-                          else if (val >= 10) color = 'bg-green-700 dark:bg-green-400';
-                          
-                          const d = new Date();
-                          d.setDate(d.getDate() - daysAgo);
-                          return (
-                            <div 
-                              key={dayIndex} 
-                              className={`w-3 h-3 rounded-[2px] ${color} hover:ring-2 hover:ring-outline transition-all cursor-pointer`}
-                              title={`${val} submissions on ${d.toDateString()}`}
-                            />
-                          );
-                        })}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              
-              <div className="flex justify-end w-full gap-2 items-center text-xs mt-3 text-on-surface-variant font-medium min-w-max pr-4">
-                <span>Less</span>
-                <div className="w-3 h-3 rounded-[2px] bg-surface-container-high" />
-                <div className="w-3 h-3 rounded-[2px] bg-green-300 dark:bg-green-900" />
-                <div className="w-3 h-3 rounded-[2px] bg-green-400 dark:bg-green-700" />
-                <div className="w-3 h-3 rounded-[2px] bg-green-500 dark:bg-green-500" />
-                <div className="w-3 h-3 rounded-[2px] bg-green-700 dark:bg-green-400" />
-                <span>More</span>
-              </div>
-            </div>
-
-            {/* Recent AC List (LeetCode Style) */}
-            <div className="bg-surface border border-outline-variant rounded-2xl p-6 shadow-sm">
-              <h3 className="font-bold text-lg mb-4 text-on-surface">Recent AC</h3>
-              {stats?.recentACs && stats.recentACs.length > 0 ? (
-                <div className="flex flex-col">
-                  {stats.recentACs.map((sub: { id: string, problem: { id: string, title: string }, createdAt: string }, idx: number) => {
-                    const diff = now.getTime() - new Date(sub.createdAt).getTime();
-                    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-                    const hours = Math.floor(diff / (1000 * 60 * 60));
-                    const minutes = Math.floor(diff / (1000 * 60));
-                    
-                    let timeAgoStr = 'Just now';
-                    if (days > 0) timeAgoStr = `${days} day${days > 1 ? 's' : ''} ago`;
-                    else if (hours > 0) timeAgoStr = `${hours} hour${hours > 1 ? 's' : ''} ago`;
-                    else if (minutes > 0) timeAgoStr = `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
-
-                    return (
-                      <Link
-                        key={sub.id}
-                        to={`/app/practice/${sub.problem.id}`}
-                        className={`flex items-center justify-between py-3 px-2 hover:bg-surface-container-low transition-colors ${idx !== stats.recentACs.length - 1 ? 'border-b border-outline-variant/50' : ''}`}
-                      >
-                        <span className="font-semibold text-sm text-on-surface hover:text-primary transition-colors">
-                          {sub.problem.title}
-                        </span>
-                        <span className="text-xs text-on-surface-variant">
-                          {timeAgoStr}
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="text-center py-6 text-sm text-on-surface-variant">
-                  No recent successful submissions.
                 </div>
               )}
-            </div>
 
-          </div>
-        </div>
-
-        {/* Bottom Contest & Quick actions */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4">
-          {/* Ongoing / Next Contests */}
-          <div className="bg-surface border border-outline-variant rounded-2xl p-6 flex flex-col justify-between shadow-sm">
-            <h3 className="font-bold text-lg flex items-center gap-2 mb-4 text-on-surface">
-              <Clock className="text-tertiary" /> Coding Contests Arena
-            </h3>
-            {contestsLoading ? (
-              <div className="space-y-4 flex-1 mt-4">
-                <Skeleton className="h-24 w-full rounded-2xl" />
-                <Skeleton className="h-24 w-full rounded-2xl" />
-              </div>
-            ) : activeContests.length > 0 ? (
-              <div className="space-y-4 flex-1">
-                {activeContests.map((contest: any) => {
-                  const isLive = new Date(contest.startTime) <= now && new Date(contest.endTime) > now;
-                  return (
-                    <div 
-                      key={contest.id} 
-                      className="group flex justify-between items-center p-5 bg-surface-container-lowest hover:bg-surface-container-low rounded-2xl border border-outline-variant hover:border-primary/50 transition-all duration-300 shadow-sm hover:shadow-md relative overflow-hidden"
-                    >
-                      {/* Subtle background glow for live contests */}
-                      {isLive && (
-                        <div className="absolute -left-10 -top-10 w-32 h-32 bg-error/10 rounded-full blur-2xl opacity-60 pointer-events-none" />
-                      )}
-                      
-                      <div className="relative z-10 flex flex-col gap-1.5">
-                        <h4 className="font-extrabold text-lg text-on-surface tracking-tight group-hover:text-primary transition-colors">
-                          {contest.title}
-                        </h4>
-                        <div className="flex items-center gap-3">
-                          <span className={`flex items-center gap-1.5 text-[10px] px-2.5 py-1 rounded-full font-black uppercase tracking-wider ${
-                            isLive 
-                              ? 'bg-error/10 text-error border border-error/20 animate-pulse' 
-                              : 'bg-primary/10 text-primary border border-primary/20'
-                          }`}>
-                            {isLive && <span className="w-1.5 h-1.5 rounded-full bg-error" />}
-                            {isLive ? 'LIVE NOW' : 'UPCOMING'}
-                          </span>
-                          
-                          <span className="text-xs text-on-surface-variant font-medium flex items-center gap-1">
-                            <Clock size={12} />
-                            {isLive ? 'Ends soon' : new Date(contest.startTime).toLocaleDateString()}
-                          </span>
-                        </div>
-                      </div>
-                      {contest.isSubmitted || contest.isTerminated ? (
-                        <Link 
-                          to={`/app/contests/${contest.id}/leaderboard`}
-                          className="relative z-10 flex items-center gap-2 text-sm bg-surface-variant hover:bg-surface-container-high text-on-surface font-bold px-5 py-2.5 rounded-xl transition-all duration-300 shadow-sm active:scale-95"
-                        >
-                          Results <Trophy size={16} className="group-hover:translate-x-1 transition-transform" />
-                        </Link>
-                      ) : (
-                        <Link 
-                          to={`/app/contests/${contest.id}/arena`}
-                          className="relative z-10 flex items-center gap-2 text-sm bg-primary hover:bg-primary/90 text-on-primary font-bold px-5 py-2.5 rounded-xl transition-all duration-300 shadow-sm active:scale-95 hover:shadow-primary/20 hover:shadow-lg"
-                        >
-                          Enter <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-                        </Link>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="flex-1 py-8 flex flex-col items-center justify-center text-center border border-dashed border-outline-variant rounded-xl bg-surface-container-lowest">
-                <Sparkles className="text-outline mb-2" size={32} />
-                <p className="text-on-surface-variant font-medium">No live contests at the moment</p>
-                <Link to="/app/contests" className="text-primary hover:underline text-sm font-bold mt-2 flex items-center gap-1">
-                  View Full Schedule <ArrowRight size={14} />
-                </Link>
-              </div>
-            )}
-          </div>
-
-          {/* Practice Hub Quick Links */}
-          <div className="bg-surface border border-outline-variant rounded-2xl p-6 flex flex-col justify-between shadow-sm">
-            <div>
-              <h3 className="font-bold text-lg flex items-center gap-2 mb-2 text-on-surface">
-                <Code2 className="text-primary" /> Practice & Submissions Hub
-              </h3>
-              <p className="text-sm text-on-surface-variant">Unlock your potential by solving our curated problems bank, reviewing test cases, and viewing details of past submissions.</p>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4 mt-6">
-              <Link 
-                to="/app/practice" 
-                className="flex flex-col items-center gap-2 p-4 bg-surface-container-low border border-outline-variant rounded-xl hover:bg-surface-container-highest hover:border-primary transition-all text-center group shadow-sm"
-              >
-                <Code2 className="text-primary group-hover:scale-110 transition-transform" size={24} />
-                <span className="font-bold text-sm text-on-surface">LeetCode Practice</span>
-              </Link>
-              <Link 
-                to="/app/submissions" 
-                className="flex flex-col items-center gap-2 p-4 bg-surface-container-low border border-outline-variant rounded-xl hover:bg-surface-container-highest hover:border-tertiary transition-all text-center group shadow-sm"
-              >
-                <CheckCircle2 className="text-tertiary group-hover:scale-110 transition-transform" size={24} />
-                <span className="font-bold text-sm text-on-surface">Past Submissions</span>
-              </Link>
             </div>
           </div>
-        </div>
-        </>
         )}
       </div>
     </div>
   );
-}
-
-// Add simple hashCode function to string prototype for coloring
-declare global {
-  interface String {
-    hashCode(): number;
-  }
-}
-if (!String.prototype.hashCode) {
-  String.prototype.hashCode = function() {
-    let hash = 0;
-    for (let i = 0; i < this.length; i++) {
-      const char = this.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
-      hash |= 0;
-    }
-    return hash;
-  };
 }

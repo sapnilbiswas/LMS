@@ -123,20 +123,6 @@ export function StudentLayout() {
             {!isCollapsed && <span className="truncate">My Submissions</span>}
           </NavLink>
 
-          <NavLink 
-            to="/app/profile" 
-            title={isCollapsed ? "My Profile" : undefined}
-            className={({ isActive }) => 
-              `flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-body-md ${
-                isActive 
-                  ? 'bg-primary text-on-primary font-bold shadow-md shadow-primary/20' 
-                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'
-              } ${isCollapsed ? 'justify-center' : ''}`
-            }
-          >
-            <User size={20} className="shrink-0" />
-            {!isCollapsed && <span className="truncate">My Profile</span>}
-          </NavLink>
         </nav>
 
         {/* Bottom Actions & User Card */}

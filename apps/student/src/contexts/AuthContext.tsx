@@ -11,6 +11,9 @@ export interface User {
   collegeId?: string;
   bio?: string;
   avatarUrl?: string;
+  githubUrl?: string;
+  linkedinUrl?: string;
+  personalSiteUrl?: string;
 }
 
 interface AuthContextType {

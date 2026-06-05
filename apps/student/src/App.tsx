@@ -16,7 +16,7 @@ import { PracticeSolve } from './pages/student/PracticeSolve';
 import { MySubmissions } from './pages/student/MySubmissions';
 import { SubmissionDetail } from './pages/student/SubmissionDetail';
 import { GlobalLeaderboard } from './pages/student/GlobalLeaderboard';
-import { StudentProfile } from './pages/student/StudentProfile';
+
 
 const NotFound = () => (
   <div className="flex-1 flex flex-col items-center justify-center p-8 text-center h-full min-h-[60vh]">
@@ -82,7 +82,6 @@ function App() {
                 <Route path="submissions" element={<MySubmissions />} />
                 <Route path="submissions/:id" element={<SubmissionDetail />} />
                 <Route path="leaderboard" element={<GlobalLeaderboard />} />
-                <Route path="profile" element={<StudentProfile />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
               <Route path="*" element={<NotFound />} />
