@@ -65,21 +65,32 @@ export class SubmissionController {
         if (!registration) {
           return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'You are not registered for this contest' } });
         }
-        if (registration.isTerminated) {
+        const now = new Date();
+        const isGloballyEnded = now >= contest.endTime;
+
+        if (registration.isTerminated && !isGloballyEnded) {
           return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Your contest session has been terminated' } });
         }
 
-        const now = new Date();
         const personalEndTime = new Date(contest.endTime.getTime() - ((registration?.timePenaltySeconds || 0) * 1000));
         
-        if (now < contest.startTime || now > personalEndTime) {
-          return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Contest is not active or your personal time has ended' } });
+        if (now < contest.startTime) {
+          return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Contest has not started yet' } });
+        }
+        
+        if (!isGloballyEnded && now > personalEndTime) {
+          return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Your personal time limit has ended due to penalties' } });
         }
 
         // Check if problem is in contest
         const isProblemInContest = contest.contestProblems.some((cp: any) => cp.problemId === data.problemId);
         if (!isProblemInContest) {
           return res.status(400).json({ error: { code: 'BAD_REQUEST', message: 'Problem is not part of this contest' } });
+        }
+
+        // Check if language is allowed
+        if (contest.allowedLanguages && contest.allowedLanguages.length > 0 && !contest.allowedLanguages.includes(data.language.toLowerCase())) {
+          return res.status(400).json({ error: { code: 'BAD_REQUEST', message: `Language ${data.language} is not allowed for this contest` } });
         }
 
       } else {

@@ -122,6 +122,8 @@ model Contest {
   isGlobal        Boolean               @default(false)
   type            ContestType           @default(CONTEST)
   isProctored     Boolean               @default(false)
+  allowedLanguages String[]             @default(["cpp", "python", "java", "javascript"])
+  allowPaste      Boolean               @default(true)
   classroom       Classroom?            @relation(fields: [classroomId], references: [id])
   college         College               @relation(fields: [collegeId], references: [id], onDelete: Cascade)
   contestProblems ContestProblem[]

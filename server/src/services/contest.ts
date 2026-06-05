@@ -13,6 +13,8 @@ export class ContestService {
     isGlobal?: boolean;
     isProctored?: boolean;
     classroomId?: string;
+    allowedLanguages?: string[];
+    allowPaste?: boolean;
     createdById: string;
   }) {
     return prisma.contest.create({
@@ -28,6 +30,8 @@ export class ContestService {
         isGlobal: data.isGlobal ?? false,
         isProctored: data.isProctored ?? false,
         classroomId: data.classroomId,
+        allowedLanguages: data.allowedLanguages ?? ['cpp', 'python', 'java', 'javascript'],
+        allowPaste: data.allowPaste ?? true,
         createdById: data.createdById
       }
     });
@@ -44,6 +48,8 @@ export class ContestService {
     isGlobal?: boolean;
     isProctored?: boolean;
     classroomId?: string;
+    allowedLanguages?: string[];
+    allowPaste?: boolean;
   }) {
     return prisma.contest.update({
       where: { id: contestId },
@@ -58,6 +64,8 @@ export class ContestService {
         ...(data.isGlobal !== undefined && { isGlobal: data.isGlobal }),
         ...(data.isProctored !== undefined && { isProctored: data.isProctored }),
         ...(data.classroomId !== undefined && { classroomId: data.classroomId }),
+        ...(data.allowedLanguages !== undefined && { allowedLanguages: data.allowedLanguages }),
+        ...(data.allowPaste !== undefined && { allowPaste: data.allowPaste }),
       }
     });
   }

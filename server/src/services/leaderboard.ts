@@ -14,15 +14,17 @@ export class LeaderboardService {
 
     if (!contest) return;
 
-    const submissions = await prisma.submission.findMany({
+    const allSubmissions = await prisma.submission.findMany({
       where: { contestId, userId },
       orderBy: { createdAt: 'asc' }
     });
 
+    const submissions = allSubmissions.filter(sub => sub.createdAt <= contest.endTime);
+
     let finalScore = 0;
 
     if (contest.scoringMode === 'POINTS') {
-      const problemMaxScores = new Map<string, number>();
+      const problemMaxScores = new Map<string, {score: number, timeMs: number}>();
       
       for (const sub of submissions) {
         const cp = contest.contestProblems.find(p => p.problemId === sub.problemId);
@@ -35,15 +37,24 @@ export class LeaderboardService {
           subScore = Math.ceil((sub.passedCount / sub.totalCount) * cp.points);
         }
 
-        const currentMax = problemMaxScores.get(sub.problemId) || 0;
+        const currentMax = problemMaxScores.get(sub.problemId)?.score || 0;
         if (subScore > currentMax) {
-          problemMaxScores.set(sub.problemId, subScore);
+          const timestamp = sub.judgedAt ? sub.judgedAt.getTime() : sub.createdAt.getTime();
+          const timeMs = Math.max(0, timestamp - contest.startTime.getTime());
+          problemMaxScores.set(sub.problemId, { score: subScore, timeMs });
         }
       }
 
-      for (const score of problemMaxScores.values()) {
-        finalScore += score;
+      let maxScoreTimeMs = 0;
+      for (const data of problemMaxScores.values()) {
+        finalScore += data.score;
+        maxScoreTimeMs = Math.max(maxScoreTimeMs, data.timeMs);
       }
+      
+      // Break ties by time: smaller maxScoreTimeMs should give a higher score.
+      // We subtract a tiny fraction based on the time taken to not affect the integer score display.
+      // Divide by 100 billion to ensure it's safely < 1 even for long contests.
+      finalScore -= (maxScoreTimeMs / 100000000000);
     } else if (contest.scoringMode === 'ICPC') {
       let solvedCount = 0;
       let totalPenalty = 0;
@@ -113,28 +124,53 @@ export class LeaderboardService {
     // WITHSCORES returns [userId1, score1, userId2, score2, ...]
     const data = await redisConnection.zrevrange(key, 0, limit - 1, 'WITHSCORES');
     
-    const leaderboard = [];
+    const leaderboard: any[] = [];
     for (let i = 0; i < data.length; i += 2) {
       leaderboard.push({
         userId: data[i],
-        score: parseInt(data[i + 1], 10)
+        score: Math.round(parseFloat(data[i + 1]))
       });
     }
 
-    // Hydrate user names from DB (in a real app, you might cache this mapping)
-    if (leaderboard.length > 0) {
-      const userIds = leaderboard.map(l => l.userId);
-      const users = await prisma.user.findMany({
-        where: { id: { in: userIds } },
+    // Get all registered users and their names
+    const registrations = await prisma.contestRegistration.findMany({
+      where: { contestId },
+      include: { user: { select: { id: true, name: true } } }
+    });
+
+    const userMap = new Map();
+    registrations.forEach(r => userMap.set(r.user.id, r.user.name));
+
+    // Fetch names for users in Redis that weren't in registrations (e.g. admins or unregistered)
+    const missingNameIds = leaderboard.filter(l => !userMap.has(l.userId)).map(l => l.userId);
+    if (missingNameIds.length > 0) {
+      const extraUsers = await prisma.user.findMany({
+        where: { id: { in: missingNameIds } },
         select: { id: true, name: true }
       });
-      
-      const userMap = new Map(users.map(u => [u.id, u.name]));
-      for (const entry of leaderboard) {
-        (entry as any).name = userMap.get(entry.userId) || 'Unknown User';
+      extraUsers.forEach(u => userMap.set(u.id, u.name));
+    }
+
+    // Hydrate names for users in Redis
+    for (const entry of leaderboard) {
+      entry.name = userMap.get(entry.userId) || 'Unknown User';
+    }
+
+    // Find users who registered but are not in Redis (score = 0)
+    const redisUserIds = new Set(leaderboard.map(l => l.userId));
+    for (const reg of registrations) {
+      if (!redisUserIds.has(reg.userId)) {
+        leaderboard.push({
+          userId: reg.userId,
+          score: 0,
+          name: reg.user.name || 'Unknown User'
+        });
       }
     }
 
-    return leaderboard;
+    // Sort to ensure users with 0 score are properly ordered at the bottom
+    leaderboard.sort((a, b) => b.score - a.score);
+
+    return leaderboard.slice(0, limit);
   }
 }

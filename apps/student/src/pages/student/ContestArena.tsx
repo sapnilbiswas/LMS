@@ -4,7 +4,7 @@ import { api } from '../../api/axios';
 import { 
   ArrowLeft, Clock, ShieldAlert, Play, Send, 
   Code2, Terminal, CheckCircle2, XCircle, CircleDot,
-  Loader2, List, AlertCircle, RotateCcw, Minimize2, Maximize2, Menu, Sun, Moon, X
+  Loader2, List, AlertCircle, RotateCcw, Minimize2, Maximize2, Menu, Sun, Moon, X, Sparkles, Cpu
 } from 'lucide-react';
 import Editor from '@monaco-editor/react';
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels';
@@ -25,6 +25,10 @@ const LANGUAGE_TEMPLATES: Record<string, { id: number; template: string }> = {
   'java': {
     id: 62, // Java (OpenJDK 13)
     template: `import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your code here\n        Scanner sc = new Scanner(System.in);\n        if (sc.hasNextInt()) {\n            int n = sc.nextInt();\n            System.out.println(n * 2);\n        }\n    }\n}`
+  },
+  'javascript': {
+    id: 63,
+    template: `const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf-8').trim().split('\\n');\n\nfunction main() {\n    // Write your code here\n    if (input.length > 0 && input[0] !== '') {\n        console.log(parseInt(input[0]) * 2);\n    }\n}\n\nmain();`
   }
 };
 
@@ -61,7 +65,7 @@ export function ContestArena() {
   const [recentSubmissions, setRecentSubmissions] = useState<any[]>([]);
   const [viewingSubmission, setViewingSubmission] = useState<any>(null);
   const [viewingCode, setViewingCode] = useState<string>('');
-  const [activeLeftTab, setActiveLeftTab] = useState<'description' | 'submissions'>('description');
+  const [activeLeftTab, setActiveLeftTab] = useState<'description' | 'submissions' | 'submission_detail'>('description');
 
   const handleViewSubmission = async (subId: string) => {
     try {
@@ -93,6 +97,8 @@ export function ContestArena() {
   const [violationCount, setViolationCount] = useState(0);
   const [isFullScreenWarningOpen, setIsFullScreenWarningOpen] = useState(false);
 
+  const isGloballyEnded = contest?.endTime ? new Date(contest.endTime).getTime() <= new Date().getTime() : false;
+
   useEffect(() => {
     if (!contest || !contest.endTime) return;
     const endTime = new Date(contest.endTime).getTime();
@@ -100,6 +106,12 @@ export function ContestArena() {
     
     const updateTime = () => {
       const now = new Date().getTime();
+      
+      if (endTime <= now) {
+        setTimeLeft('PRACTICE MODE');
+        return;
+      }
+
       const diff = endTime - now - penaltyMs;
       if (diff <= 0) {
         setTimeLeft('ENDED');
@@ -141,7 +153,7 @@ export function ContestArena() {
   }, [contest]);
 
   useEffect(() => {
-    if (!contest || !contest.isProctored || isTerminated || contest.registration?.isTerminated) return;
+    if (!contest || !contest.isProctored || isTerminated || contest.registration?.isTerminated || isGloballyEnded) return;
 
     if (!document.fullscreenElement) {
       setIsFullScreenWarningOpen(true);
@@ -240,7 +252,7 @@ export function ContestArena() {
       cancelAnimationFrame(rafId);
       if (blurTimeout) clearTimeout(blurTimeout);
     };
-  }, [contest, isTerminated]);
+  }, [contest, isTerminated, isGloballyEnded]);
 
   const logViolation = async (type: string) => {
     try {
@@ -273,13 +285,16 @@ export function ContestArena() {
   useEffect(() => {
     if (contest && contest.contestProblems.length > 0) {
       fetchSubmissions(contest.contestProblems[selectedProblemIndex].problem.id);
-      setRunResults(null);
-      setVerdict(null);
     }
   }, [selectedProblemIndex, contest]);
 
+  useEffect(() => {
+    setRunResults(null);
+    setVerdict(null);
+  }, [selectedProblemIndex]);
+
   const fetchContest = async () => {
-    setLoading(true);
+    if (!contest) setLoading(true);
     try {
       const { data } = await api.get(`/contests/${id}?arena=true`);
       setContest(data);
@@ -313,11 +328,19 @@ export function ContestArena() {
     }
   };
 
+  const getCurrentLang = (problemId: string) => {
+    const selected = problemLangs[problemId];
+    if (selected && (!contest?.allowedLanguages || contest.allowedLanguages.includes(selected))) {
+      return selected;
+    }
+    return contest?.allowedLanguages?.[0] || 'cpp';
+  };
+
   const handleResetCode = () => {
     if (window.confirm('Are you sure you want to reset your code? This will erase your current work.')) {
       const currentProblem = contest.contestProblems[selectedProblemIndex].problem;
-      const lang = problemLangs[currentProblem.id] || 'cpp';
-      setProblemCodes(prev => ({ ...prev, [currentProblem.id]: LANGUAGE_TEMPLATES[lang].template }));
+      const lang = getCurrentLang(currentProblem.id);
+      setProblemCodes(prev => ({ ...prev, [`${currentProblem.id}_${lang}`]: LANGUAGE_TEMPLATES[lang].template }));
     }
   };
 
@@ -329,11 +352,12 @@ export function ContestArena() {
     setRunResults(null);
     setIsRunPanelOpen(true);
 
+    const lang = getCurrentLang(currentProblem.id);
     const payload = {
       problemId: currentProblem.id,
-      language: (problemLangs[currentProblem.id] || 'cpp').toUpperCase(),
-      judge0LangId: LANGUAGE_TEMPLATES[problemLangs[currentProblem.id] || 'cpp'].id,
-      code: problemCodes[currentProblem.id] || LANGUAGE_TEMPLATES[problemLangs[currentProblem.id] || 'cpp'].template
+      language: lang.toUpperCase(),
+      judge0LangId: LANGUAGE_TEMPLATES[lang].id,
+      code: problemCodes[`${currentProblem.id}_${lang}`] !== undefined ? problemCodes[`${currentProblem.id}_${lang}`] : LANGUAGE_TEMPLATES[lang].template
     };
 
     try {
@@ -355,19 +379,22 @@ export function ContestArena() {
     
     setIsRunning(true);
     setVerdict(null);
+    setActiveLeftTab('submission_detail');
 
+    const lang = getCurrentLang(currentProblem.id);
     const payload = {
       problemId: currentProblem.id,
       contestId: id,
-      language: (problemLangs[currentProblem.id] || 'cpp').toUpperCase(),
-      judge0LangId: LANGUAGE_TEMPLATES[problemLangs[currentProblem.id] || 'cpp'].id,
-      code: problemCodes[currentProblem.id] || LANGUAGE_TEMPLATES[problemLangs[currentProblem.id] || 'cpp'].template
+      language: lang.toUpperCase(),
+      judge0LangId: LANGUAGE_TEMPLATES[lang].id,
+      code: problemCodes[`${currentProblem.id}_${lang}`] !== undefined ? problemCodes[`${currentProblem.id}_${lang}`] : LANGUAGE_TEMPLATES[lang].template
     };
 
     try {
       const { data } = await api.post('/submissions', payload);
       const result = await pollSubmissionUntilDone(data.id);
       setVerdict(result);
+      setActiveLeftTab('submission_detail');
       if (result.verdict === 'AC' || (result.passedCount && result.totalCount)) {
         fetchContest();
       }
@@ -397,7 +424,7 @@ export function ContestArena() {
     </div>
   );
 
-  if (isTerminated || contest?.registration?.isTerminated) return (
+  if ((isTerminated || contest?.registration?.isTerminated) && !isGloballyEnded) return (
     <div className="flex-1 flex flex-col items-center justify-center bg-background text-on-surface p-8">
       <ShieldAlert size={80} className="text-red-500 mb-6" />
       <h1 className="text-3xl font-bold text-red-500 mb-4">Session Terminated</h1>
@@ -429,7 +456,7 @@ export function ContestArena() {
     </div>
   );
 
-  if (timeLeft === 'ENDED') return (
+  if (timeLeft === 'ENDED' && !isGloballyEnded) return (
     <div className="flex-1 flex flex-col items-center justify-center bg-background text-on-surface p-8">
       <Clock size={80} className="text-outline mb-6" />
       <h1 className="text-3xl font-bold text-on-surface mb-4">Time's Up!</h1>
@@ -451,12 +478,35 @@ export function ContestArena() {
 
   const currentProblem = contest.contestProblems[selectedProblemIndex]?.problem;
 
+  if (!currentProblem) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center bg-background text-on-surface p-8 h-full">
+        <AlertCircle size={80} className="text-outline mb-6" />
+        <h1 className="text-3xl font-bold text-on-surface mb-4">No Problems Available</h1>
+        <p className="text-xl text-on-surface-variant text-center max-w-lg leading-relaxed">
+          This contest does not have any problems yet or the selected problem is invalid.
+        </p>
+        <Link to="/app/contests" className="mt-8 px-6 py-3 bg-primary hover:bg-primary/90 text-on-primary font-bold rounded-lg transition-colors">
+          Return to Dashboard
+        </Link>
+      </div>
+    );
+  }
+
   const maxScore = contest?.contestProblems?.reduce((a: number, p: any) => a + Number(p.points || 0), 0) || 0;
   const rawScore = Number(Object.values(problemScores || {}).reduce((a: number, b: any) => a + Number(b), 0));
   const totalScore = Math.max(0, rawScore - (contest?.registration?.scorePenalty || 0));
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-background relative">
+      {isGloballyEnded && (
+        <div className="w-full bg-blue-500/10 border-b border-blue-500/20 px-4 py-2 flex items-center justify-center gap-2">
+          <AlertCircle size={16} className="text-blue-500" />
+          <span className="text-sm font-semibold text-blue-500">
+            Contest has ended. Practice mode is active. Submissions will not affect your score.
+          </span>
+        </div>
+      )}
       {/* Proctoring Overlays */}
       {isFullScreenWarningOpen && contest.isProctored && (
         <div className="absolute inset-0 z-50 bg-background/90 flex flex-col items-center justify-center p-8 backdrop-blur-sm">
@@ -526,6 +576,11 @@ export function ContestArena() {
 
       <header className="shrink-0 p-4 border-b border-outline-variant bg-surface flex justify-between items-center text-on-surface">
         <div className="flex items-center gap-4">
+          {contest.type === 'ASSIGNMENT' && (
+            <Link to={`/app/contests/${contest.id}/overview`} className="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant rounded-full transition-all" title="Back to Overview">
+              <ArrowLeft size={20} />
+            </Link>
+          )}
           <h1 className="font-headline-sm font-bold text-on-surface">{contest.title}</h1>
         </div>
         <div className="flex items-center gap-6">
@@ -539,35 +594,36 @@ export function ContestArena() {
           <div className="flex items-center gap-2 text-primary font-bold text-sm bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/20" title="Your Total Marks">
             Score: {totalScore} / {maxScore}
           </div>
-          <div className="flex items-center gap-2 text-error font-code-md font-bold min-w-[100px]">
+          <div className={`flex items-center gap-2 font-code-md font-bold min-w-[100px] ${isGloballyEnded ? 'text-blue-500' : 'text-error'}`}>
             <Clock size={18} /> {timeLeft || (contest.type === 'ASSIGNMENT' ? 'Assignment Active' : 'Active')}
           </div>
-          {contest.type !== 'ASSIGNMENT' && contest.isProctored && (
+          {contest.type !== 'ASSIGNMENT' && contest.isProctored && !isGloballyEnded && (
             <div className="flex items-center gap-2 text-tertiary text-sm px-3 py-1 bg-tertiary/10 border border-tertiary/20 rounded-full">
               <ShieldAlert size={14} /> Proctoring Active
             </div>
           )}
-          {contest.type !== 'ASSIGNMENT' && contest.isProctored && (
+          {contest.type !== 'ASSIGNMENT' && contest.isProctored && !isGloballyEnded && (
             <div className="flex items-center gap-2 text-red-500 font-bold text-sm bg-red-500/10 px-3 py-1.5 rounded-lg border border-red-500/20" title="Proctor Violations">
               Penalties: {contest.registration?.proctorViolations || 0}
             </div>
           )}
           <div className="flex items-center gap-3">
             <select 
-              value={problemLangs[currentProblem.id] || 'cpp'}
+              value={getCurrentLang(currentProblem.id)}
               onChange={(e) => {
                 const newLang = e.target.value;
                 setProblemLangs(prev => ({ ...prev, [currentProblem.id]: newLang }));
-                if (!problemCodes[currentProblem.id]) {
-                  setProblemCodes(prev => ({ ...prev, [currentProblem.id]: LANGUAGE_TEMPLATES[newLang].template }));
+                if (problemCodes[`${currentProblem.id}_${newLang}`] === undefined) {
+                  setProblemCodes(prev => ({ ...prev, [`${currentProblem.id}_${newLang}`]: LANGUAGE_TEMPLATES[newLang].template }));
                 }
               }}
               disabled={isRunning}
               className="bg-surface-variant text-on-surface border border-outline-variant rounded-xl px-4 py-2 text-sm font-semibold outline-none focus:border-primary-container disabled:opacity-50"
             >
-              <option value="cpp">C++ (GCC 9.2.0)</option>
-              <option value="python">Python (3.8.1)</option>
-              <option value="java">Java (OpenJDK 13)</option>
+              {(!contest.allowedLanguages || contest.allowedLanguages.includes('cpp')) && <option value="cpp">C++ 17 (GCC)</option>}
+              {(!contest.allowedLanguages || contest.allowedLanguages.includes('python')) && <option value="python">Python (3.8.1)</option>}
+              {(!contest.allowedLanguages || contest.allowedLanguages.includes('java')) && <option value="java">Java (OpenJDK 17)</option>}
+              {(!contest.allowedLanguages || contest.allowedLanguages.includes('javascript')) && <option value="javascript">JavaScript (Node.js)</option>}
             </select>
             <button
               onClick={handleRun}
@@ -583,7 +639,7 @@ export function ContestArena() {
             >
               {isRunning ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Submit
             </button>
-            {contest.type !== 'ASSIGNMENT' && (
+            {contest.type !== 'ASSIGNMENT' && !isGloballyEnded && (
               <button
                 onClick={() => setIsConfirmFinishOpen(true)}
                 disabled={isSubmittingContest}
@@ -667,6 +723,36 @@ export function ContestArena() {
                       Submissions
                     </button>
                   )}
+                  {(verdict || isRunning) && (
+                    <button 
+                      onClick={() => setActiveLeftTab('submission_detail')}
+                      className={`pb-3 font-bold text-sm transition-colors border-b-2 flex items-center gap-2 ${activeLeftTab === 'submission_detail' ? 'border-primary text-primary' : 'border-transparent text-outline hover:text-on-surface'}`}
+                    >
+                      <div className="flex items-center gap-1.5 font-bold">
+                        {isRunning ? (
+                          <span className="text-primary flex items-center gap-2">
+                            <Loader2 size={14} className="animate-spin" /> Evaluating
+                          </span>
+                        ) : (
+                          <>
+                            <span className={verdict?.verdict === 'AC' ? 'text-green-500' : 'text-red-500'}>
+                              {verdict?.verdict === 'AC' ? 'Accepted' : verdict?.verdict}
+                            </span>
+                            <div 
+                              className="ml-1 hover:bg-surface-variant rounded p-0.5" 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setVerdict(null);
+                                setActiveLeftTab('description');
+                              }}
+                            >
+                              <XCircle size={14} />
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </button>
+                  )}
                 </div>
 
                 {activeLeftTab === 'description' ? (
@@ -736,7 +822,7 @@ export function ContestArena() {
                   )}
                 </div>
                   </>
-                ) : (
+                ) : activeLeftTab === 'submissions' ? (
                   <div className="space-y-4">
                     <h3 className="font-bold text-lg mb-4">Submissions for {currentProblem.title}</h3>
                     {recentSubmissions.length > 0 ? (
@@ -772,7 +858,61 @@ export function ContestArena() {
                       <div className="text-outline text-sm">No submissions yet for this problem.</div>
                     )}
                   </div>
-                )}
+                ) : activeLeftTab === 'submission_detail' ? (
+                  <div className="flex flex-col h-full text-center items-center justify-center py-12">
+                    {isRunning ? (
+                      <>
+                        <Loader2 className="animate-spin text-primary mb-4" size={48} />
+                        <h3 className="text-2xl font-extrabold mb-2 text-on-surface">Evaluating Solution</h3>
+                        <p className="text-sm text-on-surface-variant">Compiling and running on Judge0 cluster...</p>
+                      </>
+                    ) : verdict ? (
+                      <>
+                        {verdict.verdict === 'AC' ? (
+                          <>
+                            <div className="w-16 h-16 rounded-full bg-green-500/10 border border-green-500/30 flex items-center justify-center mb-4">
+                              <CheckCircle2 size={36} className="text-green-400" />
+                            </div>
+                            <h3 className="text-2xl font-extrabold text-green-400 mb-1 flex items-center gap-1.5 justify-center">
+                              Accepted <Sparkles className="text-yellow-500" size={18} />
+                            </h3>
+                            <p className="text-sm text-on-surface-variant mb-8">
+                              Passed all {verdict.totalCount ?? ''} testcases.
+                            </p>
+                          </>
+                        ) : (
+                          <>
+                            <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center mb-4">
+                              <XCircle size={36} className="text-red-400" />
+                            </div>
+                            <h3 className="text-2xl font-extrabold text-red-400 mb-1">
+                              {verdict.verdict}
+                            </h3>
+                            <p className="text-sm text-on-surface-variant mb-8">
+                              {verdict.passedCount != null && verdict.totalCount != null
+                                ? `Passed ${verdict.passedCount} of ${verdict.totalCount} testcases.`
+                                : 'Your solution did not pass all testcases.'}
+                            </p>
+                          </>
+                        )}
+                        <div className="grid grid-cols-2 gap-6 w-full max-w-sm p-5 bg-surface rounded-2xl border border-outline-variant shadow-lg mb-6 text-sm font-mono mx-auto">
+                          <div className="text-left">
+                            <span className="text-on-surface-variant text-xs block mb-1">RUNTIME</span>
+                            <span className="text-lg font-bold flex items-center gap-1.5 text-on-surface">
+                              <Cpu size={16} className="text-primary" /> {verdict.runtimeMs ?? '—'} <span className="text-sm font-normal text-on-surface-variant">ms</span>
+                            </span>
+                          </div>
+                          <div className="text-left">
+                            <span className="text-on-surface-variant text-xs block mb-1">MEMORY</span>
+                            <span className="text-lg font-bold flex items-center gap-1.5 text-on-surface">
+                              <Terminal size={16} className="text-tertiary" /> {verdict.memoryKb ?? '—'} <span className="text-sm font-normal text-on-surface-variant">KB</span>
+                            </span>
+                          </div>
+                        </div>
+                      </>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             ) : (
               <div className="text-outline">Select a problem to start coding.</div>
@@ -790,26 +930,6 @@ export function ContestArena() {
         {/* Right pane: Monaco Editor */}
         <Panel defaultSize={isFullScreen ? 100 : 55} minSize={20} className="flex flex-col bg-background relative text-on-surface min-h-0 overflow-hidden">
           
-          {verdict && (
-            <SubmissionVerdictModal
-              verdict={verdict}
-              onClose={() => setVerdict(null)}
-              closeLabel="Continue Coding"
-            />
-          )}
-
-          {isRunning && (
-            <div className="absolute inset-0 bg-background/80 z-20 flex flex-col items-center justify-center p-8 backdrop-blur-sm">
-              <div className="flex flex-col items-center gap-4 bg-surface border border-outline-variant px-8 py-6 rounded-2xl shadow-xl">
-                <Loader2 className="animate-spin text-primary-container" size={36} />
-                <div>
-                  <h4 className="font-bold text-center text-on-surface">Evaluating Solution</h4>
-                  <p className="text-xs text-outline mt-1">Compiling and running on Judge0 cluster...</p>
-                </div>
-              </div>
-            </div>
-          )}
-
           <div className="flex items-center justify-between p-3 bg-surface border-b border-outline-variant text-xs font-semibold text-outline">
             <div className="flex items-center gap-2">
               <span className="text-primary-container">Source Editor</span>
@@ -837,13 +957,18 @@ export function ContestArena() {
           <div className="flex-1 w-full bg-background relative flex flex-col min-h-0 overflow-hidden">
             <PanelGroup orientation="vertical">
               <Panel defaultSize={isRunPanelOpen ? 60 : 100} minSize={10} className="flex flex-col min-h-0 relative">
-                <div ref={editorContainerRef} className="flex-1 min-h-0 relative">
+                <div ref={editorContainerRef} className="flex-1 min-h-0 relative" onPaste={(e) => {
+                  if (contest.allowPaste === false) {
+                    e.preventDefault();
+                    alert('Pasting code is disabled for this contest.');
+                  }
+                }}>
               <Editor
                 height="100%"
-                language={problemLangs[currentProblem.id] === 'cpp' ? 'cpp' : (problemLangs[currentProblem.id] === 'python' ? 'python' : 'java')}
+                language={getCurrentLang(currentProblem.id)}
                 theme={theme === 'light' ? 'light' : 'vs-dark'}
-                value={problemCodes[currentProblem.id] !== undefined ? problemCodes[currentProblem.id] : LANGUAGE_TEMPLATES[problemLangs[currentProblem.id] || 'cpp'].template}
-                onChange={(value) => setProblemCodes(prev => ({ ...prev, [currentProblem.id]: value || '' }))}
+                value={problemCodes[`${currentProblem.id}_${getCurrentLang(currentProblem.id)}`] !== undefined ? problemCodes[`${currentProblem.id}_${getCurrentLang(currentProblem.id)}`] : LANGUAGE_TEMPLATES[getCurrentLang(currentProblem.id)].template}
+                onChange={(value) => setProblemCodes(prev => ({ ...prev, [`${currentProblem.id}_${getCurrentLang(currentProblem.id)}`]: value || '' }))}
                 options={{
                   minimap: { enabled: false },
                   fontSize: 14,

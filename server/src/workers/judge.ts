@@ -128,7 +128,7 @@ export const judgeWorker = new Worker('judge', async (job) => {
 
     throw error;
   }
-}, { connection: redisConnection as any });
+}, { connection: redisConnection as any, concurrency: 3 });
 
 judgeWorker.on('failed', (job, err) => {
   logger.error(`Job ${job?.id} failed with error ${err.message}`);

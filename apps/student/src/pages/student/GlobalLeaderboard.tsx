@@ -77,7 +77,7 @@ export function GlobalLeaderboard() {
               <div className="h-8 bg-surface-container-highest rounded w-12 mt-2"></div>
             </div>
           </div>
-        ) : filteredLeaderboard.length >= 3 && searchTerm === '' && (
+        ) : page === 1 && filteredLeaderboard.length >= 3 && searchTerm === '' && (
           <div className="grid grid-cols-3 gap-6 items-end max-w-3xl mx-auto w-full pt-8 pb-4">
             
             {/* Rank 2 */}

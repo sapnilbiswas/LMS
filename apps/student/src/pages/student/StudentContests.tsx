@@ -130,7 +130,7 @@ export function StudentContests() {
               )
             ) : (
               <Link 
-                to={`/app/contests/${contest.id}/leaderboard`}
+                to={`/app/contests/${contest.id}/overview`}
                 className="flex-1 text-center py-2 bg-surface-variant text-on-surface hover:bg-surface-container-high rounded-lg font-body-sm font-semibold transition-colors"
               >
                 View Results

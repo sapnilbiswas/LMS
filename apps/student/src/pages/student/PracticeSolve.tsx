@@ -47,6 +47,10 @@ const LANGUAGE_TEMPLATES: Record<string, { id: number; template: string }> = {
   'java': {
     id: 62,
     template: `import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your code here\n        Scanner sc = new Scanner(System.in);\n        if (sc.hasNextInt()) {\n            int n = sc.nextInt();\n            System.out.println(n * 2);\n        }\n    }\n}`
+  },
+  'javascript': {
+    id: 63,
+    template: `const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf-8').trim().split('\\n');\n\nfunction main() {\n    // Write your code here\n    if (input.length > 0 && input[0] !== '') {\n        console.log(parseInt(input[0]) * 2);\n    }\n}\n\nmain();`
   }
 };
 
@@ -86,7 +90,7 @@ export function PracticeSolve() {
     queryKey: ['recentSubmissions', id],
     queryFn: async () => {
       const { data } = await api.get(`/submissions?problemId=${id}`);
-      return data;
+      return data?.data || [];
     },
     enabled: !!id
   });
@@ -273,9 +277,10 @@ export function PracticeSolve() {
             disabled={isRunning}
             className="bg-surface-container text-on-surface border border-outline-variant rounded-xl px-4 py-2 text-sm font-semibold outline-none focus:border-primary-container disabled:opacity-50"
           >
-            <option value="cpp">C++ (GCC 9.2.0)</option>
+            <option value="cpp">C++ 17 (GCC)</option>
             <option value="python">Python (3.8.1)</option>
-            <option value="java">Java (OpenJDK 13)</option>
+            <option value="java">Java (OpenJDK 17)</option>
+            <option value="javascript">JavaScript (Node.js)</option>
           </select>
 
           <button 

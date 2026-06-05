@@ -177,9 +177,13 @@ export function LandingPage() {
                     onBlur={() => setTimeout(() => setShowProfileDropdown(false), 200)}
                     className="flex items-center gap-2 bg-[#0b1329] border border-gray-800 hover:border-gray-700 px-3 py-1.5 rounded-lg transition-all"
                   >
-                    <div className="w-6 h-6 bg-gradient-to-br from-[#00d8ff] to-[#0077b6] rounded-full flex items-center justify-center font-bold text-black text-xs uppercase">
-                      {user.name.substring(0, 2)}
-                    </div>
+                    {user.avatarUrl ? (
+                      <img src={user.avatarUrl} alt="Avatar" className="w-6 h-6 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" />
+                    ) : (
+                      <div className="w-6 h-6 bg-gradient-to-br from-[#00d8ff] to-[#0077b6] rounded-full flex items-center justify-center font-bold text-black text-xs uppercase shrink-0">
+                        {user.name.substring(0, 2)}
+                      </div>
+                    )}
                     <span className="text-xs font-semibold hidden md:inline text-gray-300">{user.name}</span>
                     <ChevronDown size={14} className="text-gray-500" />
                   </button>

@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { z } from 'zod';
 import { prisma as unscopedPrisma } from '../config/prisma';
 import { ContestService } from '../services/contest';
+import { LeaderboardService } from '../services/leaderboard';
 import { getS3Text } from '../config/s3';
 
 export class AdminContestController {
@@ -83,7 +84,9 @@ export class AdminContestController {
         isPublic: z.boolean().default(false),
         isGlobal: z.boolean().default(false),
         isProctored: z.boolean().default(false),
-        classroomId: z.string().optional()
+        classroomId: z.string().optional(),
+        allowedLanguages: z.array(z.string()).default(['cpp', 'python', 'java', 'javascript']),
+        allowPaste: z.boolean().default(true)
       });
       const data = schema.parse(req.body);
       const contest = await ContestService.createContest(
@@ -100,6 +103,8 @@ export class AdminContestController {
           isGlobal: data.isGlobal,
           isProctored: data.isProctored,
           classroomId: data.classroomId,
+          allowedLanguages: data.allowedLanguages,
+          allowPaste: data.allowPaste,
           createdById: req.user!.id
         }
       );
@@ -124,7 +129,9 @@ export class AdminContestController {
         isPublic: z.boolean().optional(),
         isGlobal: z.boolean().optional(),
         isProctored: z.boolean().optional(),
-        classroomId: z.string().optional()
+        classroomId: z.string().optional(),
+        allowedLanguages: z.array(z.string()).optional(),
+        allowPaste: z.boolean().optional()
       });
       const data = schema.parse(req.body);
       
@@ -151,7 +158,9 @@ export class AdminContestController {
           isPublic: data.isPublic,
           isGlobal: data.isGlobal,
           isProctored: data.isProctored,
-          classroomId: data.classroomId
+          classroomId: data.classroomId,
+          allowedLanguages: data.allowedLanguages,
+          allowPaste: data.allowPaste
         }
       );
       res.json(updated);
@@ -232,12 +241,14 @@ export class AdminContestController {
   static async getLeaderboard(req: Request, res: Response) {
     try {
       const contestId = req.params.id as string;
-      // Get all users who have submitted to this contest using unscoped Prisma 
-      // so we don't accidentally hide students with a different or null collegeId.
+      
+      // Fetch the accurate, correctly-sorted leaderboard from the unified service
+      const cachedBoard = await LeaderboardService.getLeaderboard(contestId, 10000);
+      
       const users = await unscopedPrisma.user.findMany({
-        where: { submissions: { some: { contestId } } },
+        where: { id: { in: cachedBoard.map(l => l.userId) } },
         select: {
-          id: true, name: true, email: true,
+          id: true, email: true,
           submissions: {
             where: { contestId },
             select: { problemId: true, verdict: true, passedCount: true, totalCount: true }
@@ -251,8 +262,9 @@ export class AdminContestController {
       });
       const pointsMap = new Map();
       contestProblems.forEach((cp: any) => pointsMap.set(cp.problemId, cp.points));
-
-      const leaderboard = users.map((user: any) => {
+      
+      const userExtraData = new Map();
+      users.forEach(user => {
         const bestScores = new Map<string, number>();
         user.submissions.forEach((s: any) => {
           const maxPoints = pointsMap.get(s.problemId) || 0;
@@ -268,23 +280,23 @@ export class AdminContestController {
           }
         });
         
-        let score = 0;
         let solvedCount = 0;
         bestScores.forEach((sScore, pid) => {
-          score += sScore;
           if (sScore > 0 && sScore === (pointsMap.get(pid) || 0)) {
             solvedCount++;
           }
         });
+        userExtraData.set(user.id, { email: user.email, solvedCount });
+      });
 
+      const leaderboard = cachedBoard.map(entry => {
+        const extra = userExtraData.get(entry.userId) || { email: '', solvedCount: 0 };
         return {
-          userId: user.id,
-          name: user.name,
-          email: user.email,
-          solvedCount,
-          score
+          ...entry,
+          email: extra.email,
+          solvedCount: extra.solvedCount
         };
-      }).sort((a: any, b: any) => b.score - a.score || b.solvedCount - a.solvedCount);
+      });
 
       res.json(leaderboard);
     } catch (err: any) {

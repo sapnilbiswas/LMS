@@ -1,4 +1,5 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom';
+import { AlertCircle } from 'lucide-react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AuthLayout } from './components/layout/AuthLayout';
 import { StudentLayout } from './components/layout/StudentLayout';
@@ -17,7 +18,19 @@ import { SubmissionDetail } from './pages/student/SubmissionDetail';
 import { GlobalLeaderboard } from './pages/student/GlobalLeaderboard';
 import { StudentProfile } from './pages/student/StudentProfile';
 
-const NotFound = () => <div className="p-8 text-center"><h1 className="text-4xl font-bold">404</h1><p>Not Found</p></div>;
+const NotFound = () => (
+  <div className="flex-1 flex flex-col items-center justify-center p-8 text-center h-full min-h-[60vh]">
+    <AlertCircle className="text-error mb-4 opacity-80" size={64} />
+    <h1 className="text-6xl font-black text-on-surface mb-2">404</h1>
+    <h2 className="text-2xl font-bold text-on-surface-variant mb-4">Page Not Found</h2>
+    <p className="text-on-surface-variant max-w-md mb-8 leading-relaxed">
+      The page you're looking for doesn't exist, has been removed, or you don't have access to it.
+    </p>
+    <Link to="/app" className="px-6 py-3 bg-primary text-on-primary font-bold rounded-xl hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20">
+      Back to Dashboard
+    </Link>
+  </div>
+);
 
 import { Loader } from './components/ui/Loader';
 
@@ -70,6 +83,7 @@ function App() {
                 <Route path="submissions/:id" element={<SubmissionDetail />} />
                 <Route path="leaderboard" element={<GlobalLeaderboard />} />
                 <Route path="profile" element={<StudentProfile />} />
+                <Route path="*" element={<NotFound />} />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>

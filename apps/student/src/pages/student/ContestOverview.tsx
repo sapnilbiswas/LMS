@@ -1,13 +1,16 @@
 import { useParams, Link } from 'react-router-dom';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Trophy, Play, Bookmark } from 'lucide-react';
+import { ArrowLeft, Trophy, Play, Bookmark, AlertCircle } from 'lucide-react';
 import { api } from '../../api/axios';
 import { Skeleton } from '../../components/ui/Skeleton';
 
 export function ContestOverview() {
   const { id } = useParams();
+  const [problemPage, setProblemPage] = useState(1);
+  const [leaderboardPage, setLeaderboardPage] = useState(1);
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, error } = useQuery({
     queryKey: ['contestOverview', id],
     queryFn: async () => {
       // Fetch contest and leaderboard in parallel
@@ -48,6 +51,17 @@ export function ContestOverview() {
 
   const contest = data?.contest;
   const leaderboard = data?.leaderboard || [];
+  
+  const isGloballyEnded = contest?.endTime ? new Date(contest.endTime).getTime() <= new Date().getTime() : false;
+
+  const ITEMS_PER_PAGE = 10;
+  
+  const problems = contest?.contestProblems || [];
+  const paginatedProblems = problems.slice((problemPage - 1) * ITEMS_PER_PAGE, problemPage * ITEMS_PER_PAGE);
+  const totalProblemPages = Math.ceil(problems.length / ITEMS_PER_PAGE);
+
+  const paginatedLeaderboard = leaderboard.slice((leaderboardPage - 1) * ITEMS_PER_PAGE, leaderboardPage * ITEMS_PER_PAGE);
+  const totalLeaderboardPages = Math.ceil(leaderboard.length / ITEMS_PER_PAGE);
 
   if (isLoading) {
     return (
@@ -69,7 +83,32 @@ export function ContestOverview() {
     );
   }
 
-  if (isError || !contest) {
+  if (isError) {
+    const errObj = error as any;
+    const msg = errObj?.response?.data?.error?.message;
+    if (errObj?.response?.status === 403 && msg) {
+      return (
+        <div className="flex-1 flex flex-col h-full overflow-y-auto bg-background w-full">
+          <div className="p-8 max-w-7xl mx-auto w-full flex flex-col gap-8 items-center justify-center min-h-[500px]">
+            <AlertCircle size={64} className="text-primary mb-4" />
+            <h2 className="text-2xl font-bold text-on-surface mb-2">{msg.includes('submitted') ? 'Contest Completed' : 'Access Denied'}</h2>
+            <p className="text-on-surface-variant text-center mb-8">{msg}</p>
+            <div className="flex gap-4">
+              <Link to={`/app/contests/${id}/leaderboard`} className="px-6 py-2.5 bg-primary hover:bg-primary/90 text-white font-bold rounded-xl transition-colors shadow-sm">
+                View Leaderboard
+              </Link>
+              <Link to="/app/contests" className="px-6 py-2.5 bg-surface-variant hover:bg-surface-container-high text-on-surface font-bold rounded-xl transition-colors">
+                Back to Contests
+              </Link>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return <div className="p-8 text-on-surface">Contest Not Found</div>;
+  }
+
+  if (!contest) {
     return <div className="p-8 text-on-surface">Contest Not Found</div>;
   }
 
@@ -82,10 +121,22 @@ export function ContestOverview() {
             <ArrowLeft size={16} /> Back to Contests
           </Link>
           <div>
-            <h1 className="font-headline-lg font-bold text-on-background mb-2">{contest.title}</h1>
+            <div className="flex items-center gap-4 mb-2">
+              <h1 className="font-headline-lg font-bold text-on-background">{contest.title}</h1>
+              {isGloballyEnded && (
+                <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 text-blue-500 text-xs font-bold border border-blue-500/20">
+                  <AlertCircle size={14} /> Practice Mode
+                </span>
+              )}
+            </div>
             <p className="text-on-surface-variant font-body-md">
               {contest.type === 'ASSIGNMENT' ? 'Assignment Overview' : 'Contest Overview'} - Select a problem to solve or check the live standings.
             </p>
+            {isGloballyEnded && (
+              <p className="text-sm text-blue-500 font-medium mt-2 flex items-center gap-2">
+                This {contest.type === 'ASSIGNMENT' ? 'assignment' : 'contest'} has ended. You can still solve problems for practice, but your score and ranking will not change.
+              </p>
+            )}
           </div>
         </header>
 
@@ -101,7 +152,8 @@ export function ContestOverview() {
               )}
             </div>
             <div className="divide-y divide-outline-variant">
-              {contest.contestProblems?.map((cp: any, index: number) => {
+              {paginatedProblems.map((cp: any, index: number) => {
+                const absoluteIndex = (problemPage - 1) * ITEMS_PER_PAGE + index;
                 const isCompleted = contest.solvedProblemIds?.includes(cp.problem.id) || (contest.problemScores?.[cp.problem.id] >= cp.points && cp.points > 0);
                 
                 return (
@@ -136,11 +188,8 @@ export function ContestOverview() {
                       </div>
                     </div>
                     <div className="flex items-center gap-4 mt-4 md:mt-0">
-                      <button className="text-outline hover:text-on-surface transition-colors">
-                        <Bookmark size={20} />
-                      </button>
                       <Link 
-                        to={`/app/contests/${contest.id}/arena?problemIndex=${index}`}
+                        to={`/app/contests/${contest.id}/arena?problemIndex=${absoluteIndex}`}
                         className={`px-6 py-2.5 rounded-full font-bold text-sm transition-colors flex items-center gap-2 ${
                           isCompleted 
                             ? 'bg-green-500 text-white hover:bg-green-600' 
@@ -159,6 +208,25 @@ export function ContestOverview() {
                 </div>
               )}
             </div>
+            {totalProblemPages > 1 && (
+              <div className="p-4 flex items-center justify-between border-t border-outline-variant bg-surface-container-lowest">
+                <button 
+                  onClick={() => setProblemPage(p => Math.max(1, p - 1))}
+                  disabled={problemPage === 1}
+                  className="px-4 py-2 text-sm font-semibold rounded-lg bg-surface disabled:opacity-50 text-on-surface hover:bg-surface-variant transition-colors border border-outline-variant"
+                >
+                  Previous
+                </button>
+                <span className="text-sm text-on-surface-variant font-medium">Page {problemPage} of {totalProblemPages}</span>
+                <button 
+                  onClick={() => setProblemPage(p => Math.min(totalProblemPages, p + 1))}
+                  disabled={problemPage === totalProblemPages}
+                  className="px-4 py-2 text-sm font-semibold rounded-lg bg-surface disabled:opacity-50 text-on-surface hover:bg-surface-variant transition-colors border border-outline-variant"
+                >
+                  Next
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Right Pane: Leaderboard */}
@@ -178,7 +246,7 @@ export function ContestOverview() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant">
-                  {leaderboard.slice(0, 10).map((entry) => (
+                  {paginatedLeaderboard.map((entry) => (
                     <tr key={entry.rank} className="hover:bg-surface-container-lowest transition-colors">
                       <td className="px-4 py-3 font-semibold text-on-surface">{entry.rank}</td>
                       <td className="px-4 py-3 font-medium text-on-surface flex items-center gap-2">
@@ -199,9 +267,26 @@ export function ContestOverview() {
                   )}
                 </tbody>
               </table>
-              {leaderboard.length > 10 && (
-                <div className="p-4 text-center border-t border-outline-variant">
-                  <Link to={`/app/contests/${contest.id}/leaderboard`} className="text-primary hover:underline font-semibold text-sm">
+              {totalLeaderboardPages > 1 && (
+                <div className="p-4 flex flex-col gap-3 border-t border-outline-variant bg-surface-container-lowest">
+                  <div className="flex items-center justify-between">
+                    <button 
+                      onClick={() => setLeaderboardPage(p => Math.max(1, p - 1))}
+                      disabled={leaderboardPage === 1}
+                      className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-surface disabled:opacity-50 text-on-surface hover:bg-surface-variant transition-colors border border-outline-variant"
+                    >
+                      Prev
+                    </button>
+                    <span className="text-xs text-on-surface-variant font-medium">Page {leaderboardPage} of {totalLeaderboardPages}</span>
+                    <button 
+                      onClick={() => setLeaderboardPage(p => Math.min(totalLeaderboardPages, p + 1))}
+                      disabled={leaderboardPage === totalLeaderboardPages}
+                      className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-surface disabled:opacity-50 text-on-surface hover:bg-surface-variant transition-colors border border-outline-variant"
+                    >
+                      Next
+                    </button>
+                  </div>
+                  <Link to={`/app/contests/${contest.id}/leaderboard`} className="text-primary hover:underline font-semibold text-xs text-center block w-full mt-1">
                     View Full Leaderboard
                   </Link>
                 </div>

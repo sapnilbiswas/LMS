@@ -97,7 +97,13 @@ export class StudentController {
       logFile.write(`[Mega Query] took ${Date.now() - startDb}ms\n`);
 
       const mega = (megaQueryResult as any[])[0] || {};
-      const recentACs = mega.recentACs || [];
+      const recentACs = (mega.recentACs || []).map((ac: any) => {
+        let createdStr = ac.createdAt;
+        if (typeof createdStr === 'string' && !createdStr.endsWith('Z') && !createdStr.includes('+')) {
+          createdStr = createdStr.replace(' ', 'T') + 'Z';
+        }
+        return { ...ac, createdAt: createdStr };
+      });
       const solvedStats = mega.solvedStats || [];
       const activityMapRaw = mega.activityMapRaw || [];
       const distinctAcDatesRaw = mega.distinctAcDatesRaw || [];

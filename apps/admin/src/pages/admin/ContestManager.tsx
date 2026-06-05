@@ -21,6 +21,8 @@ export function ContestManager() {
   const [type, setType] = useState<'CONTEST' | 'ASSIGNMENT'>('CONTEST');
   const [visibility, setVisibility] = useState<'GLOBAL' | 'INSTITUTION'>('INSTITUTION');
   const [isProctored, setIsProctored] = useState(false);
+  const [allowedLanguages, setAllowedLanguages] = useState<string[]>(['cpp', 'python', 'java', 'javascript']);
+  const [allowPaste, setAllowPaste] = useState(true);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState('');
 
@@ -51,6 +53,8 @@ export function ContestManager() {
   const [editType, setEditType] = useState<'CONTEST' | 'ASSIGNMENT'>('CONTEST');
   const [editVisibility, setEditVisibility] = useState<'GLOBAL' | 'INSTITUTION'>('INSTITUTION');
   const [editIsProctored, setEditIsProctored] = useState(false);
+  const [editAllowedLanguages, setEditAllowedLanguages] = useState<string[]>(['cpp', 'python', 'java', 'javascript']);
+  const [editAllowPaste, setEditAllowPaste] = useState(true);
   const [updating, setUpdating] = useState(false);
 
   useEffect(() => {
@@ -90,7 +94,9 @@ export function ContestManager() {
         type,
         isPublic: visibility === 'INSTITUTION',
         isGlobal: visibility === 'GLOBAL',
-        isProctored
+        isProctored,
+        allowedLanguages,
+        allowPaste
       });
       // Reset state
       setTitle('');
@@ -101,6 +107,8 @@ export function ContestManager() {
       setType('CONTEST');
       setVisibility('INSTITUTION');
       setIsProctored(false);
+      setAllowedLanguages(['cpp', 'python', 'java', 'javascript']);
+      setAllowPaste(true);
       setShowCreate(false);
       fetchContests(page);
     } catch (err: any) {
@@ -143,7 +151,9 @@ export function ContestManager() {
         type: editType,
         isPublic: editVisibility === 'INSTITUTION',
         isGlobal: editVisibility === 'GLOBAL',
-        isProctored: editIsProctored
+        isProctored: editIsProctored,
+        allowedLanguages: editAllowedLanguages,
+        allowPaste: editAllowPaste
       });
       fetchContests(page);
       setManageError('Contest updated successfully.');
@@ -172,6 +182,8 @@ export function ContestManager() {
     setEditType(contest.type || 'CONTEST');
     setEditVisibility(contest.isGlobal ? 'GLOBAL' : 'INSTITUTION');
     setEditIsProctored(contest.isProctored || false);
+    setEditAllowedLanguages(contest.allowedLanguages || ['cpp', 'python', 'java', 'javascript']);
+    setEditAllowPaste(contest.allowPaste !== undefined ? contest.allowPaste : true);
 
     setShowManageProblems(true);
     setManageError('');
@@ -414,6 +426,44 @@ export function ContestManager() {
                 </div>
               </div>
 
+              <div className="space-y-3">
+                <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider">Allowed Languages</label>
+                <div className="flex flex-wrap gap-4 bg-surface-container-low p-4 rounded-xl border border-outline-variant">
+                  {['cpp', 'python', 'java', 'javascript'].map((lang) => (
+                    <label key={lang} className="flex items-center gap-2 cursor-pointer">
+                      <input 
+                        type="checkbox"
+                        checked={allowedLanguages.includes(lang)}
+                        onChange={(e) => {
+                          if (e.target.checked) setAllowedLanguages(prev => [...prev, lang]);
+                          else setAllowedLanguages(prev => prev.filter(l => l !== lang));
+                        }}
+                        className="w-4 h-4 rounded text-primary focus:ring-primary bg-surface"
+                      />
+                      <span className="text-sm font-bold text-on-surface uppercase">{lang === 'cpp' ? 'C++ 17' : lang === 'javascript' ? 'Node.js' : lang}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 bg-surface-container-low p-4 rounded-xl border border-outline-variant">
+                <input
+                  type="checkbox"
+                  id="allowPaste"
+                  checked={allowPaste}
+                  onChange={(e) => setAllowPaste(e.target.checked)}
+                  className="w-5 h-5 rounded text-primary focus:ring-primary bg-surface"
+                />
+                <div>
+                  <label htmlFor="allowPaste" className="block text-sm font-bold text-on-surface mb-1">
+                    Allow Code Pasting
+                  </label>
+                  <p className="text-xs text-on-surface-variant">
+                    If disabled, students will be blocked from pasting code into the editor.
+                  </p>
+                </div>
+              </div>
+
               <div className="flex justify-end gap-3 pt-4 border-t border-outline-variant/40">
                 <button 
                   type="button" 
@@ -574,6 +624,44 @@ export function ContestManager() {
                       </label>
                       <p className="text-xs text-gray-400">
                         Enforce fullscreen, monitor tab switching, and automatically apply penalties for violations.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider">Allowed Languages</label>
+                    <div className="flex flex-wrap gap-4 bg-surface-container-low p-4 rounded-xl border border-outline-variant">
+                      {['cpp', 'python', 'java', 'javascript'].map((lang) => (
+                        <label key={lang} className="flex items-center gap-2 cursor-pointer">
+                          <input 
+                            type="checkbox"
+                            checked={editAllowedLanguages.includes(lang)}
+                            onChange={(e) => {
+                              if (e.target.checked) setEditAllowedLanguages(prev => [...prev, lang]);
+                              else setEditAllowedLanguages(prev => prev.filter(l => l !== lang));
+                            }}
+                            className="w-4 h-4 rounded text-primary focus:ring-primary bg-surface"
+                          />
+                          <span className="text-sm font-bold text-on-surface uppercase">{lang === 'cpp' ? 'C++ 17' : lang === 'javascript' ? 'Node.js' : lang}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 bg-surface-container-low p-4 rounded-xl border border-outline-variant">
+                    <input
+                      type="checkbox"
+                      id="editAllowPaste"
+                      checked={editAllowPaste}
+                      onChange={(e) => setEditAllowPaste(e.target.checked)}
+                      className="w-5 h-5 rounded text-primary focus:ring-primary bg-surface"
+                    />
+                    <div>
+                      <label htmlFor="editAllowPaste" className="block text-sm font-bold text-on-surface mb-1">
+                        Allow Code Pasting
+                      </label>
+                      <p className="text-xs text-on-surface-variant">
+                        If disabled, students will be blocked from pasting code into the editor.
                       </p>
                     </div>
                   </div>

@@ -117,7 +117,6 @@ export class ContestController {
         meta: { total: totalCount, page, limit, totalPages: Math.ceil(totalCount / limit) }
       };
 
-      res.setHeader('Cache-Control', 'private, max-age=15');
       res.json(responseData);
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
@@ -191,20 +190,27 @@ export class ContestController {
         where: { contestId_userId: { contestId, userId: req.user!.id } }
       });
       
-      if (!registration && req.user!.role !== 'ADMIN' && req.user!.role !== 'SUPER_ADMIN') {
+      const now = new Date();
+      const isEnded = new Date(contest.endTime) <= now;
+      
+      if (!registration && req.user!.role !== 'ADMIN' && req.user!.role !== 'SUPER_ADMIN' && !isEnded) {
          return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'You must register for this contest to enter the arena' } });
       }
-      if (registration && registration.isTerminated && req.user!.role !== 'ADMIN' && req.user!.role !== 'SUPER_ADMIN') {
+      if (registration && registration.isTerminated && req.user!.role !== 'ADMIN' && req.user!.role !== 'SUPER_ADMIN' && !isEnded) {
         return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Your contest session has been terminated due to proctoring violations.' } });
       }
       
-      if (req.query.arena === 'true' && registration && registration.isSubmitted && req.user!.role !== 'ADMIN' && req.user!.role !== 'SUPER_ADMIN') {
+      if (req.query.arena === 'true' && registration && registration.isSubmitted && req.user!.role !== 'ADMIN' && req.user!.role !== 'SUPER_ADMIN' && !isEnded) {
         return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'You have already submitted this contest.' } });
       }
 
-      // Fetch user's solved problems for this contest
+      // Fetch user's solved problems for this contest (excluding practice submissions)
       const subs = await req.prisma.submission.findMany({
-        where: { contestId, userId: req.user!.id },
+        where: { 
+          contestId, 
+          userId: req.user!.id,
+          createdAt: { lte: contest.endTime }
+        },
         select: { problemId: true, verdict: true, passedCount: true, totalCount: true }
       });
       

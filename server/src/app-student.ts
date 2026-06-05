@@ -69,6 +69,15 @@ app.use('/problems', problemRouter);
 app.use('/leaderboard', leaderboardRouter);
 app.use('/student', studentRouter);
 
+// Alias routes for production Vite frontend with VITE_API_URL=/api
+app.use('/api/auth', authRouter);
+app.use('/api/classrooms', classroomRouter);
+app.use('/api/contests', contestRouter);
+app.use('/api/submissions', submissionRouter);
+app.use('/api/problems', problemRouter);
+app.use('/api/leaderboard', leaderboardRouter);
+app.use('/api/student', studentRouter);
+
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'Student Backend is running' });
 });

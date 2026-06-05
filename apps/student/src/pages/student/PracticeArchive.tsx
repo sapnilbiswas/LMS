@@ -60,8 +60,8 @@ export function PracticeArchive() {
           </div>
         </header>
 
-        <div className="bg-surface border border-outline-variant rounded-xl flex-1 flex flex-col overflow-hidden">
-          <div className="p-4 border-b border-outline-variant flex gap-4 bg-surface-container-low relative">
+        <div className="bg-surface border border-outline-variant rounded-xl flex-1 flex flex-col">
+          <div className="p-4 border-b border-outline-variant flex gap-4 bg-surface-container-low relative rounded-t-xl z-20">
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" size={18} />
               <input 

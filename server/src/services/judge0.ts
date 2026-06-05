@@ -154,13 +154,15 @@ export class Judge0Service {
         const srcPath = path.join(tmpDir, `src_${fileId}.cpp`);
         outPath = path.join(tmpDir, `out_${fileId}`);
         fs.writeFileSync(srcPath, sourceCode);
-        execSync(`g++ -O2 ${srcPath} -o ${outPath}`, { stdio: 'pipe' });
+        execSync(`g++ -std=c++17 -O2 ${srcPath} -o ${outPath}`, { stdio: 'pipe' });
         if (fs.existsSync(srcPath)) fs.unlinkSync(srcPath);
         precompiled = true;
       } else if (languageId === 62) {
         // Java Preparation
-        javaCmd = fs.existsSync('/opt/homebrew/opt/openjdk/bin/java') ? '/opt/homebrew/opt/openjdk/bin/java' : (fs.existsSync('/usr/local/opt/openjdk/bin/java') ? '/usr/local/opt/openjdk/bin/java' : 'java');
-        const javacCmd = fs.existsSync('/opt/homebrew/opt/openjdk/bin/javac') ? '/opt/homebrew/opt/openjdk/bin/javac' : (fs.existsSync('/usr/local/opt/openjdk/bin/javac') ? '/usr/local/opt/openjdk/bin/javac' : 'javac');
+        const localJava = '/Users/mac7/LMS/jdk-17/Contents/Home/bin/java';
+        const localJavac = '/Users/mac7/LMS/jdk-17/Contents/Home/bin/javac';
+        javaCmd = fs.existsSync(localJava) ? localJava : (fs.existsSync('/opt/homebrew/opt/openjdk/bin/java') ? '/opt/homebrew/opt/openjdk/bin/java' : 'java');
+        const javacCmd = fs.existsSync(localJavac) ? localJavac : (fs.existsSync('/opt/homebrew/opt/openjdk/bin/javac') ? '/opt/homebrew/opt/openjdk/bin/javac' : 'javac');
         dirPath = path.join(tmpDir, `java_${fileId}`);
         fs.mkdirSync(dirPath);
         const srcPath = path.join(dirPath, `Main.java`);
@@ -216,7 +218,7 @@ export class Judge0Service {
             time = res.time;
           } else if (languageId === 63) {
             // Node JS Execution (Inline)
-            const res = await executeCommandAsync(`node -e ${JSON.stringify(sub.source_code)}`, sub.stdin || '', 2000);
+            const res = await executeCommandAsync(`${process.execPath} -e ${JSON.stringify(sub.source_code)}`, sub.stdin || '', 2000);
             stdout = res.stdout;
             time = res.time;
           } else if (languageId === 71 || languageId === 70) {
