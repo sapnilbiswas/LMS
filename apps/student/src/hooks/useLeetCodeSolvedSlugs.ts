@@ -11,7 +11,7 @@ export function useLeetCodeSolvedSlugs() {
     }
   });
 
-  const leetCodeUsername = profileData?.handle;
+  const leetCodeUsername = profileData?.username;
 
   const { data: solvedSlugs, isLoading } = useQuery({
     queryKey: ['leetcode-solved', leetCodeUsername],

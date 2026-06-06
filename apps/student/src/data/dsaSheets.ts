@@ -14,10 +14,10 @@ export const DSA_SHEETS = [
     icon: '⚡',
     problems: [
       // Arrays & Hashing
-      { id: 1, title: 'Two Sum', difficulty: 'Easy', topic: 'Arrays & Hashing', leetcodeUrl: 'https://leetcode.com/problems/two-sum/', leetcodeSlug: 'two-sum' },
-      { id: 2, title: 'Contains Duplicate', difficulty: 'Easy', topic: 'Arrays & Hashing', leetcodeUrl: 'https://leetcode.com/problems/contains-duplicate/', leetcodeSlug: 'contains-duplicate' },
-      { id: 3, title: 'Valid Anagram', difficulty: 'Easy', topic: 'Arrays & Hashing', leetcodeUrl: 'https://leetcode.com/problems/valid-anagram/', leetcodeSlug: 'valid-anagram' },
-      { id: 4, title: 'Group Anagrams', difficulty: 'Medium', topic: 'Arrays & Hashing', leetcodeUrl: 'https://leetcode.com/problems/group-anagrams/', leetcodeSlug: 'group-anagrams' },
+      { id: 1, title: 'Two Sum', difficulty: 'Easy', topic: 'Arrays & Hashing', companies: ['Meta', 'Amazon', 'Adobe'], leetcodeUrl: 'https://leetcode.com/problems/two-sum/', leetcodeSlug: 'two-sum' },
+      { id: 2, title: 'Contains Duplicate', difficulty: 'Easy', topic: 'Arrays & Hashing', companies: ['Amazon', 'Google', 'Apple'], leetcodeUrl: 'https://leetcode.com/problems/contains-duplicate/', leetcodeSlug: 'contains-duplicate' },
+      { id: 3, title: 'Valid Anagram', difficulty: 'Easy', topic: 'Arrays & Hashing', companies: ['Google', 'Meta'], leetcodeUrl: 'https://leetcode.com/problems/valid-anagram/', leetcodeSlug: 'valid-anagram' },
+      { id: 4, title: 'Group Anagrams', difficulty: 'Medium', topic: 'Arrays & Hashing', companies: ['Amazon', 'Microsoft'], leetcodeUrl: 'https://leetcode.com/problems/group-anagrams/', leetcodeSlug: 'group-anagrams' },
       { id: 5, title: 'Top K Frequent Elements', difficulty: 'Medium', topic: 'Arrays & Hashing', leetcodeUrl: 'https://leetcode.com/problems/top-k-frequent-elements/', leetcodeSlug: 'top-k-frequent-elements' },
       { id: 6, title: 'Product of Array Except Self', difficulty: 'Medium', topic: 'Arrays & Hashing', leetcodeUrl: 'https://leetcode.com/problems/product-of-array-except-self/', leetcodeSlug: 'product-of-array-except-self' },
       { id: 7, title: 'Encode and Decode Strings', difficulty: 'Medium', topic: 'Arrays & Hashing', leetcodeUrl: 'https://leetcode.com/problems/encode-and-decode-strings/', leetcodeSlug: 'encode-and-decode-strings' },

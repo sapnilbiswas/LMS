@@ -95,6 +95,21 @@ function CustomSheetSetup({ sheetId, onProblemsAdded }: { sheetId: string, onPro
   );
 }
 
+// --- Helper to get company logo ---
+const getCompanyLogo = (company: string) => {
+  const domains: Record<string, string> = {
+    'Meta': 'meta.com',
+    'Amazon': 'amazon.com',
+    'Google': 'google.com',
+    'Apple': 'apple.com',
+    'Microsoft': 'microsoft.com',
+    'Adobe': 'adobe.com',
+    'Netflix': 'netflix.com'
+  };
+  const domain = domains[company];
+  return domain ? `https://logo.clearbit.com/${domain}` : null;
+};
+
 // --- Topic Group ---
 function TopicGroup({ topic, problems, sheetId, solvedMap, toggle, leetCodeSlugs }: any) {
   const [isOpen, setIsOpen] = useState(true);
@@ -107,71 +122,104 @@ function TopicGroup({ topic, problems, sheetId, solvedMap, toggle, leetCodeSlugs
   const topicPercent = totalInTopic > 0 ? (solvedInTopic / totalInTopic) * 100 : 0;
 
   return (
-    <div className="bg-surface border border-outline-variant rounded-xl overflow-hidden mb-3">
+    <div className="bg-[#1a1a1a] border border-[#3e3e3e] rounded-xl overflow-hidden mb-3">
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between p-4 bg-surface-container-low hover:bg-surface-container-high transition-colors"
+        className="w-full flex items-center justify-between p-4 bg-[#282828] hover:bg-[#333333] transition-colors"
       >
         <div className="flex items-center gap-3">
-          <ChevronDown className={`text-on-surface-variant transition-transform ${isOpen ? '' : '-rotate-90'}`} size={18} />
-          <span className="font-bold text-on-surface">{topic}</span>
-          <span className="text-xs text-on-surface-variant bg-surface-container-highest px-2 py-0.5 rounded-full">
+          <ChevronDown className={`text-gray-400 transition-transform ${isOpen ? '' : '-rotate-90'}`} size={18} />
+          <span className="font-bold text-white">{topic}</span>
+          <span className="text-xs text-gray-400 bg-[#1a1a1a] px-2 py-0.5 rounded-full border border-[#3e3e3e]">
             {solvedInTopic}/{totalInTopic}
           </span>
         </div>
-        <div className="w-24 h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+        <div className="w-24 h-1.5 bg-[#1a1a1a] rounded-full overflow-hidden">
           <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${topicPercent}%` }} />
         </div>
       </button>
 
-      {isOpen && problems.map((problem: any) => {
-        const isAutoSolved = problem.leetcodeSlug && leetCodeSlugs.includes(problem.leetcodeSlug);
-        const isManuallySolved = solvedMap[String(problem.id)];
-        const isSolved = isAutoSolved || isManuallySolved;
+      {isOpen && (
+        <div className="w-full overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[600px]">
+            <thead>
+              <tr className="border-b border-[#3e3e3e] bg-[#1a1a1a]">
+                <th className="py-3 px-4 font-bold text-gray-400 text-xs w-16 text-center">Status</th>
+                <th className="py-3 px-4 font-bold text-gray-400 text-xs">Problem</th>
+                <th className="py-3 px-4 font-bold text-gray-400 text-xs w-28">Difficulty</th>
+                <th className="py-3 px-4 font-bold text-gray-400 text-xs w-32">Companies</th>
+                <th className="py-3 px-4 font-bold text-gray-400 text-xs w-24 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {problems.map((problem: any) => {
+                const isAutoSolved = problem.leetcodeSlug && leetCodeSlugs.includes(problem.leetcodeSlug);
+                const isManuallySolved = solvedMap[String(problem.id)];
+                const isSolved = isAutoSolved || isManuallySolved;
 
-        return (
-          <div key={problem.id} className={`flex items-center gap-4 px-4 py-3 border-t border-outline-variant/50 hover:bg-surface-container-low transition-colors ${isSolved ? 'opacity-70' : ''}`}>
-            <button
-              onClick={() => { if (!isAutoSolved) toggle(problem.id); }}
-              disabled={isAutoSolved}
-              className={`w-6 h-6 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all ${
-                isAutoSolved ? 'bg-[#ffa116]/20 border-[#ffa116]' :
-                isSolved ? 'bg-primary border-primary' : 'border-outline-variant hover:border-primary cursor-pointer'
-              }`}
-            >
-              {isAutoSolved ? <Check size={14} className="text-[#ffa116]" /> :
-               isSolved ? <Check size={14} className="text-on-primary" /> : null}
-            </button>
-
-            <span className="text-on-surface-variant text-sm w-6 text-center">{problem.id}</span>
-            <span className={`flex-1 text-sm font-medium ${isSolved ? 'line-through text-on-surface-variant' : 'text-on-surface'}`}>
-              {problem.title}
-              {isAutoSolved && <span className="ml-2 text-[10px] bg-[#ffa116]/10 text-[#ffa116] px-1.5 py-0.5 rounded font-bold">LC</span>}
-            </span>
-
-            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-              problem.difficulty === 'Easy' ? 'bg-green-500/10 text-green-400' :
-              problem.difficulty === 'Medium' ? 'bg-yellow-500/10 text-yellow-400' :
-              'bg-red-500/10 text-red-400'
-            }`}>
-              {problem.difficulty}
-            </span>
-
-            {problem.leetcodeUrl && (
-              <a href={problem.leetcodeUrl} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
-                className="flex items-center gap-1 text-xs text-primary hover:underline font-semibold">
-                Solve <ExternalLink size={12} />
-              </a>
-            )}
-            {problem.codeforcesUrl && (
-              <a href={problem.codeforcesUrl} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
-                className="flex items-center gap-1 text-xs text-red-400 hover:underline font-semibold">
-                Solve <ExternalLink size={12} />
-              </a>
-            )}
-          </div>
-        );
-      })}
+                return (
+                  <tr key={problem.id} className={`border-b border-[#3e3e3e]/50 hover:bg-[#282828] transition-colors ${isSolved ? 'opacity-70' : ''}`}>
+                    <td className="py-3 px-4 text-center">
+                      <button
+                        onClick={() => { if (!isAutoSolved) toggle(problem.id); }}
+                        disabled={isAutoSolved}
+                        className={`w-5 h-5 mx-auto rounded-full border-2 flex items-center justify-center transition-all ${
+                          isAutoSolved ? 'bg-[#ffa116]/20 border-[#ffa116]' :
+                          isSolved ? 'bg-green-500 border-green-500' : 'border-gray-500 hover:border-gray-300 cursor-pointer'
+                        }`}
+                      >
+                        {isAutoSolved ? <Check size={12} className="text-[#ffa116]" /> :
+                        isSolved ? <Check size={12} className="text-white" /> : null}
+                      </button>
+                    </td>
+                    <td className="py-3 px-4 font-medium">
+                      <span className={`text-[15px] ${isSolved ? 'line-through text-gray-500' : 'text-[#a855f7]'}`}>
+                        {problem.title}
+                        {isAutoSolved && <span className="ml-2 text-[10px] bg-[#ffa116]/10 text-[#ffa116] border border-[#ffa116]/30 px-1.5 py-0.5 rounded font-bold">LC</span>}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
+                        problem.difficulty === 'Easy' ? 'bg-green-500/20 text-green-400' :
+                        problem.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' :
+                        'bg-red-500/20 text-red-400'
+                      }`}>
+                        {problem.difficulty}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="flex items-center -space-x-2">
+                        {(problem.companies || []).slice(0, 4).map((c: string, idx: number) => {
+                          const logoUrl = getCompanyLogo(c);
+                          return logoUrl ? (
+                            <img key={idx} src={logoUrl} alt={c} title={c} className="w-6 h-6 rounded-full border border-[#282828] bg-white object-contain p-0.5" />
+                          ) : (
+                            <div key={idx} title={c} className="w-6 h-6 rounded-full border border-[#282828] bg-gray-600 flex items-center justify-center text-[8px] font-bold text-white uppercase">{c.slice(0,2)}</div>
+                          );
+                        })}
+                      </div>
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      {problem.leetcodeUrl && (
+                        <a href={problem.leetcodeUrl} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-white font-semibold transition-colors bg-[#3e3e3e] hover:bg-[#4e4e4e] px-2 py-1 rounded">
+                          Solve <ExternalLink size={12} />
+                        </a>
+                      )}
+                      {problem.codeforcesUrl && (
+                        <a href={problem.codeforcesUrl} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-red-400 font-semibold transition-colors bg-[#3e3e3e] hover:bg-[#4e4e4e] px-2 py-1 rounded">
+                          Solve <ExternalLink size={12} />
+                        </a>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
