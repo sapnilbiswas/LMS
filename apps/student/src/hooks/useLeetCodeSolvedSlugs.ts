@@ -24,7 +24,7 @@ export function useLeetCodeSolvedSlugs() {
           }
         }
       `;
-      const res = await axios.post('https://leetcode.com/graphql', {
+      const res = await axios.post('https://leetcode-1-uh2o.onrender.com/leetcode', {
         query,
         variables: { username: leetCodeUsername, limit: 100 } // Fetch up to 100 recent solved problems to be safe
       });
