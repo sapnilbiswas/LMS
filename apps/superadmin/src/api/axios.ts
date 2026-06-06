@@ -4,7 +4,7 @@ import axios from 'axios';
 
 export const STUDENT_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 export const ADMIN_API_URL = import.meta.env.VITE_ADMIN_API_URL || 'http://localhost:3001';
-export const SUPER_API_URL = import.meta.env.VITE_SUPER_API_URL || 'http://localhost:3002';
+export const SUPER_API_URL = import.meta.env.VITE_SUPER_API_URL || 'http://localhost:3333';
 
 
 NProgress.configure({ showSpinner: false, speed: 400, minimum: 0.1 });

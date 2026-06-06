@@ -4,12 +4,14 @@ import { useAuth } from '../../contexts/AuthContext';
 import { api } from '../../api/axios';
 import { GoogleLogin } from '@react-oauth/google';
 import { BookOpen } from 'lucide-react';
+import { CollegeOnboardingModal } from './CollegeOnboardingModal';
 
 export function StudentLogin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [showModal, setShowModal] = useState(false);
   const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
@@ -39,8 +41,12 @@ export function StudentLogin() {
     try {
       if (credentialResponse.credential) {
         setIsLoading(true);
-        await loginWithGoogle(credentialResponse.credential);
-        navigate('/app', { replace: true });
+        const { isNewUser } = await loginWithGoogle(credentialResponse.credential);
+        if (isNewUser) {
+          setShowModal(true);
+        } else {
+          navigate('/app', { replace: true });
+        }
       }
     } catch (err: any) {
       console.error("Google Login Backend Error:", err);
@@ -139,6 +145,13 @@ export function StudentLogin() {
           </Link>
         </p>
       </div>
+
+      {showModal && (
+        <CollegeOnboardingModal 
+          onClose={() => navigate('/app', { replace: true })}
+          onSuccess={() => navigate('/app', { replace: true })}
+        />
+      )}
     </div>
   );
 }

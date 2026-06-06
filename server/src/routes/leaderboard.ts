@@ -15,63 +15,74 @@ router.get('/', async (req, res, next) => {
 
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 50;
+    const platform = (req.query.platform as string) || 'lms';
+    const search = (req.query.search as string) || '';
+    
+    // We can expand timeRange, batch filters here if needed.
+    // Right now focusing on platform tabs and search.
 
-    // Caching logic
     const { redis } = require('../config/redis');
-    const cacheKey = `leaderboard:global:${req.collegeId || 'public'}:${page}:${limit}`;
+    const cacheKey = `leaderboard:${platform}:${req.collegeId || 'public'}:${page}:${limit}:${search}`;
     
     const cached = await redis.get(cacheKey);
     if (cached) {
       return res.json(JSON.parse(cached));
     }
 
-    // Fetch all students (USER role) under the current college tenancy
-    const activeUsers = await req.prisma.user.findMany({
-      where: {
-        role: 'USER',
-        collegeId: req.collegeId,
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        avatarUrl: true,
-        submissions: {
-          where: {
-            verdict: 'AC',
-          },
-          select: {
-            problemId: true,
-          },
-        },
-      },
-    });
+    let responseData;
 
-    // Pagination parameters already extracted above
-    // Aggregate unique solves in memory
-    const leaderboard = activeUsers.map((user: any) => {
-      const uniqueSolves = new Set(user.submissions.map((s: any) => s.problemId)).size;
-      return {
-        userId: user.id,
-        name: user.name,
-        email: user.email,
-        avatarUrl: user.avatarUrl,
-        solvedCount: uniqueSolves,
-      };
-    }).sort((a: any, b: any) => b.solvedCount - a.solvedCount);
+    // Filter builder for user search
+    const userSearchFilter = search ? {
+      name: { contains: search, mode: 'insensitive' as const }
+    } : {};
 
-    const totalPages = Math.ceil(leaderboard.length / limit);
-    const startIndex = (page - 1) * limit;
-    const paginatedLeaderboard = leaderboard.slice(startIndex, startIndex + limit);
+    if (platform === 'lms') {
+      const activeUsers = await req.prisma.user.findMany({
+        where: { role: 'USER', collegeId: req.collegeId, ...userSearchFilter },
+        select: { id: true, name: true, email: true, avatarUrl: true, submissions: { where: { verdict: 'AC' }, select: { problemId: true } } },
+      });
+      const leaderboard = activeUsers.map((user: any) => {
+        const uniqueSolves = new Set(user.submissions.map((s: any) => s.problemId)).size;
+        return { userId: user.id, name: user.name, email: user.email, avatarUrl: user.avatarUrl, solvedCount: uniqueSolves };
+      }).sort((a: any, b: any) => b.solvedCount - a.solvedCount);
 
-    const responseData = {
-      data: paginatedLeaderboard,
-      meta: { totalPages }
-    };
+      const totalPages = Math.ceil(leaderboard.length / limit);
+      const startIndex = (page - 1) * limit;
+      responseData = { data: leaderboard.slice(startIndex, startIndex + limit), meta: { totalPages } };
+    } 
+    else if (platform === 'leetcode') {
+      const users = await req.prisma.leetCodeProfile.findMany({
+        where: { user: { role: 'USER', collegeId: req.collegeId, ...userSearchFilter } },
+        include: { user: { select: { name: true, email: true, avatarUrl: true } } },
+        orderBy: { rating: 'desc' }
+      });
+      const totalPages = Math.ceil(users.length / limit);
+      const startIndex = (page - 1) * limit;
+      responseData = { data: users.slice(startIndex, startIndex + limit).map((p: any) => ({ ...p, userId: p.userId, name: p.user.name, avatarUrl: p.user.avatarUrl })), meta: { totalPages } };
+    }
+    else if (platform === 'codeforces') {
+      const users = await req.prisma.codeforcesProfile.findMany({
+        where: { user: { role: 'USER', collegeId: req.collegeId, ...userSearchFilter } },
+        include: { user: { select: { name: true, email: true, avatarUrl: true } } },
+        orderBy: { rating: 'desc' }
+      });
+      const totalPages = Math.ceil(users.length / limit);
+      const startIndex = (page - 1) * limit;
+      responseData = { data: users.slice(startIndex, startIndex + limit).map((p: any) => ({ ...p, userId: p.userId, name: p.user.name, avatarUrl: p.user.avatarUrl })), meta: { totalPages } };
+    }
+    else if (platform === 'codechef') {
+      const users = await req.prisma.codeChefProfile.findMany({
+        where: { user: { role: 'USER', collegeId: req.collegeId, ...userSearchFilter } },
+        include: { user: { select: { name: true, email: true, avatarUrl: true } } },
+        orderBy: { rating: 'desc' }
+      });
+      const totalPages = Math.ceil(users.length / limit);
+      const startIndex = (page - 1) * limit;
+      responseData = { data: users.slice(startIndex, startIndex + limit).map((p: any) => ({ ...p, userId: p.userId, name: p.user.name, avatarUrl: p.user.avatarUrl })), meta: { totalPages } };
+    }
 
     // Cache for 5 minutes (300 seconds)
     await redis.setex(cacheKey, 300, JSON.stringify(responseData));
-
     res.json(responseData);
   } catch (err: any) {
     next(err);

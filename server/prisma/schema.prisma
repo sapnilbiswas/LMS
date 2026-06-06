@@ -26,6 +26,7 @@ model User {
   passwordHash     String
   name             String
   role             Role                  @default(USER)
+  approvalStatus   ApprovalStatus        @default(APPROVED)
   collegeId        String?
   createdAt        DateTime              @default(now())
   avatarUrl        String?
@@ -35,6 +36,10 @@ model User {
   proctorEvents    ProctorEvent[]
   submissions      Submission[]
   college          College?              @relation(fields: [collegeId], references: [id])
+  leetCodeProfile  LeetCodeProfile?
+  codeforcesProfile CodeforcesProfile?
+  codeChefProfile   CodeChefProfile?
+  platformDailyStats PlatformDailyStats[]
 
   @@index([collegeId])
 }
@@ -271,4 +276,76 @@ enum ProctorEventType {
 enum ContestType {
   CONTEST
   ASSIGNMENT
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model LeetCodeProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  username      String   @unique
+  rating        Int      @default(0)
+  globalRank    Int      @default(0)
+  solvedEasy    Int      @default(0)
+  solvedMedium  Int      @default(0)
+  solvedHard    Int      @default(0)
+  totalSolved   Int      @default(0)
+  streak        Int      @default(0)
+  lastSync      DateTime @default(now())
+  
+  @@index([rating])
+  @@index([totalSolved])
+}
+
+model CodeforcesProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  username      String   @unique
+  rating        Int      @default(0)
+  maxRating     Int      @default(0)
+  rank          String?
+  maxRank       String?
+  totalSolved   Int      @default(0)
+  contestCount  Int      @default(0)
+  streak        Int      @default(0)
+  lastSync      DateTime @default(now())
+  
+  @@index([rating])
+  @@index([totalSolved])
+}
+
+model CodeChefProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  username      String   @unique
+  rating        Int      @default(0)
+  highestRating Int      @default(0)
+  stars         String?
+  globalRank    Int      @default(0)
+  countryRank   Int      @default(0)
+  totalSolved   Int      @default(0)
+  lastSync      DateTime @default(now())
+
+  @@index([rating])
+  @@index([totalSolved])
+}
+
+model PlatformDailyStats {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform    String   // 'leetcode', 'codeforces', 'codechef'
+  date        DateTime // YYYY-MM-DD at 00:00:00 UTC
+  submissions Int      @default(0)
+
+  @@unique([userId, platform, date])
+  @@index([userId])
+  @@index([platform, date])
 }

@@ -20,7 +20,7 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   login: (token: string, userData: User) => void;
-  loginWithGoogle: (credential: string) => Promise<void>;
+  loginWithGoogle: (credential: string) => Promise<{ user: User; isNewUser?: boolean }>;
   logout: () => void;
   setUser: (user: User | null) => void;
 }
@@ -125,6 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(TOKEN_KEY, data.accessToken);
     localStorage.setItem(USER_KEY, JSON.stringify(data.user));
     setUser(data.user);
+    return { user: data.user, isNewUser: data.isNewUser };
   };
 
   return (

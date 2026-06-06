@@ -25,6 +25,13 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
+  static async listColleges() {
+    return prisma.college.findMany({
+      where: { status: 'ACTIVE' },
+      select: { id: true, name: true, slug: true }
+    });
+  }
+
   static async signup(data: { email: string; name: string; password: string; collegeCode?: string }) {
     let collegeId: string | null = null;
 
@@ -49,16 +56,23 @@ export class AuthService {
 
     const passwordHash = await bcrypt.hash(data.password, 12);
 
+    const approvalStatus = collegeId ? 'PENDING' : 'APPROVED';
+
     const user = await prisma.user.create({
       data: {
         email: data.email,
         name: data.name,
         passwordHash,
-        collegeId: collegeId,
+        approvalStatus,
         role: 'USER',
+        ...(collegeId ? { college: { connect: { id: collegeId } } } : {})
       },
       include: { college: true }
     });
+
+    if (approvalStatus === 'PENDING') {
+      return { user, tokens: null, pending: true };
+    }
 
     const tokens = await this.generateTokens(user);
     return { user, tokens };
@@ -72,17 +86,17 @@ export class AuthService {
     const defaultSuperPassword = process.env.DEFAULT_SUPER_PASSWORD || 'supersecret3333';
 
     if (data.email === 'student@test.com') {
-      const dummyUser = { id: 'dummy-student-id', email: 'student@test.com', name: 'Dummy Student', role: 'USER' as any, collegeId: null, passwordHash: '', createdAt: new Date(), avatarUrl: null, bio: null };
+      const dummyUser = { id: 'dummy-student-id', email: 'student@test.com', name: 'Dummy Student', role: 'USER' as any, collegeId: null, passwordHash: '', createdAt: new Date(), avatarUrl: null, bio: null, approvalStatus: 'APPROVED' as any };
       const tokens = await this.generateTokens(dummyUser);
       return { user: dummyUser, tokens };
     }
     if (data.email === defaultAdminEmail && data.password === defaultAdminPassword) {
-      const dummyAdmin = { id: 'dummy-admin-id', email: defaultAdminEmail, name: 'Default College Admin', role: 'ADMIN' as any, collegeId: 'dummy-college-id', passwordHash: '', createdAt: new Date(), avatarUrl: null, bio: null };
+      const dummyAdmin = { id: 'dummy-admin-id', email: defaultAdminEmail, name: 'Default College Admin', role: 'ADMIN' as any, collegeId: 'dummy-college-id', passwordHash: '', createdAt: new Date(), avatarUrl: null, bio: null, approvalStatus: 'APPROVED' as any };
       const tokens = await this.generateTokens(dummyAdmin);
       return { user: dummyAdmin, tokens };
     }
     if (data.email === defaultSuperEmail && data.password === defaultSuperPassword) {
-      const dummySuper = { id: 'dummy-super-id', email: defaultSuperEmail, name: 'Platform Super Admin', role: 'SUPER_ADMIN' as any, collegeId: null, passwordHash: '', createdAt: new Date(), avatarUrl: null, bio: null };
+      const dummySuper = { id: 'dummy-super-id', email: defaultSuperEmail, name: 'Platform Super Admin', role: 'SUPER_ADMIN' as any, collegeId: null, passwordHash: '', createdAt: new Date(), avatarUrl: null, bio: null, approvalStatus: 'APPROVED' as any };
       const tokens = await this.generateTokens(dummySuper);
       return { user: dummySuper, tokens };
     }
@@ -94,6 +108,13 @@ export class AuthService {
     
     if (!user) {
       throw new Error('Invalid credentials');
+    }
+
+    if (user.approvalStatus === 'PENDING') {
+      throw new Error('Your account is pending approval from your college admin.');
+    }
+    if (user.approvalStatus === 'REJECTED') {
+      throw new Error('Your account registration was rejected.');
     }
 
     const valid = await bcrypt.compare(data.password, user.passwordHash);
@@ -121,6 +142,7 @@ export class AuthService {
     const name = payload.name || 'Google User';
     const picture = payload.picture || null;
 
+    let isNewUser = false;
     let user = await prisma.user.findUnique({
       where: { email },
       include: { college: true }
@@ -137,6 +159,7 @@ export class AuthService {
         },
         include: { college: true }
       });
+      isNewUser = true;
     } else if (!user.avatarUrl && picture) {
       // Update avatar if they didn't have one
       user = await prisma.user.update({
@@ -146,14 +169,29 @@ export class AuthService {
       });
     }
 
+    if (!isNewUser) {
+      if (user.approvalStatus === 'PENDING') {
+        throw new Error('Your account is pending approval from your college admin.');
+      }
+      if (user.approvalStatus === 'REJECTED') {
+        throw new Error('Your account registration was rejected.');
+      }
+    }
+
     const tokens = await this.generateTokens(user);
-    return { user, tokens };
+    return { user, tokens, isNewUser };
   }
 
   static async refresh(userId: string, oldRefreshToken: string) {
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new Error('User not found');
+    }
+    if (user.approvalStatus === 'PENDING') {
+      throw new Error('Your account is pending approval from your college admin.');
+    }
+    if (user.approvalStatus === 'REJECTED') {
+      throw new Error('Your account registration was rejected.');
     }
 
     const refreshHash = crypto.createHash('sha256').update(oldRefreshToken).digest('hex');
@@ -191,13 +229,43 @@ export class AuthService {
     return user;
   }
 
-  static async updateProfile(userId: string, data: { bio?: string; avatarUrl?: string }) {
+  static async updateProfile(userId: string, data: { bio?: string; avatarUrl?: string; collegeCode?: string }) {
+    let collegeId: string | null | undefined = undefined;
+    let approvalStatus: any = undefined;
+
+    if (data.collegeCode !== undefined) {
+      if (data.collegeCode.trim() === '') {
+        collegeId = null;
+        approvalStatus = 'APPROVED';
+      } else {
+        const college = await prisma.college.findUnique({
+          where: { slug: data.collegeCode.trim().toUpperCase() }
+        });
+        if (!college || college.status !== 'ACTIVE') {
+          throw new Error('Invalid or suspended college code');
+        }
+        collegeId = college.id;
+        approvalStatus = 'PENDING';
+      }
+    }
+
+    const updateData: any = {
+      bio: data.bio !== undefined ? data.bio : undefined,
+      avatarUrl: data.avatarUrl !== undefined ? (data.avatarUrl || null) : undefined,
+      approvalStatus: approvalStatus !== undefined ? approvalStatus : undefined,
+    };
+
+    if (collegeId !== undefined) {
+      if (collegeId === null) {
+        updateData.college = { disconnect: true };
+      } else {
+        updateData.college = { connect: { id: collegeId } };
+      }
+    }
+
     const user = await prisma.user.update({
       where: { id: userId },
-      data: {
-        bio: data.bio !== undefined ? data.bio : undefined,
-        avatarUrl: data.avatarUrl !== undefined ? (data.avatarUrl || null) : undefined,
-      },
+      data: updateData,
       include: { college: true },
     });
     return user;

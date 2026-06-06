@@ -14,7 +14,12 @@ export class AuthController {
         collegeCode: z.string().optional().or(z.literal('')),
       });
       const data = schema.parse(req.body);
-      const { user, tokens } = await AuthService.signup(data);
+      const result = await AuthService.signup(data) as any;
+      if (result.pending) {
+        return res.status(201).json({ user: toUserDto(result.user), pending: true });
+      }
+
+      const { user, tokens } = result;
       
       res.cookie('refreshToken', tokens.refreshToken, {
         httpOnly: true,
@@ -63,7 +68,7 @@ export class AuthController {
         idToken: z.string().min(1),
       });
       const { idToken } = schema.parse(req.body);
-      const { user, tokens } = await AuthService.googleLogin(idToken);
+      const { user, tokens, isNewUser } = await AuthService.googleLogin(idToken);
 
       res.cookie('refreshToken', tokens.refreshToken, {
         httpOnly: true,
@@ -72,7 +77,7 @@ export class AuthController {
         maxAge: 7 * 24 * 60 * 60 * 1000
       });
 
-      res.json({ user: toUserDto(user), accessToken: tokens.accessToken });
+      res.json({ user: toUserDto(user), accessToken: tokens.accessToken, isNewUser });
     } catch (err: any) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
@@ -146,6 +151,7 @@ export class AuthController {
       const schema = z.object({
         bio: z.string().optional(),
         avatarUrl: z.string().url().optional().or(z.literal('')),
+        collegeCode: z.string().optional().or(z.literal('')),
       });
       const data = schema.parse(req.body);
       const user = await AuthService.updateProfile(req.user.id, data);
@@ -191,6 +197,15 @@ export class AuthController {
       );
 
       uploadStream.end(req.file.buffer);
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async listColleges(req: Request, res: Response) {
+    try {
+      const colleges = await AuthService.listColleges();
+      res.json(colleges);
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }

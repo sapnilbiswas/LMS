@@ -1,6 +1,9 @@
 import http from 'http';
 import app, { logger } from './app-student';
+
 import './workers/judge';
+import { prisma } from './config/prisma';
+import './workers/platformSyncWorker';
 
 import { Server } from 'socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';

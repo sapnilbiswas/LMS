@@ -10,6 +10,7 @@ router.post('/signup', AuthController.signup);
 router.post('/login', AuthController.login);
 router.post('/google', AuthController.googleLogin);
 router.post('/refresh', AuthController.refresh);
+router.get('/colleges', AuthController.listColleges);
 
 // Requires auth
 router.post('/logout', requireAuth, AuthController.logout);

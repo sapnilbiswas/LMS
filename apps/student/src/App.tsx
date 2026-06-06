@@ -16,6 +16,9 @@ import { PracticeSolve } from './pages/student/PracticeSolve';
 import { MySubmissions } from './pages/student/MySubmissions';
 import { SubmissionDetail } from './pages/student/SubmissionDetail';
 import { GlobalLeaderboard } from './pages/student/GlobalLeaderboard';
+import { LeetCodeProfile } from './pages/student/LeetCodeProfile';
+import { CodeforcesProfile } from './pages/student/CodeforcesProfile';
+import { CodeChefProfile } from './pages/student/CodeChefProfile';
 
 
 const NotFound = () => (
@@ -82,6 +85,9 @@ function App() {
                 <Route path="submissions" element={<MySubmissions />} />
                 <Route path="submissions/:id" element={<SubmissionDetail />} />
                 <Route path="leaderboard" element={<GlobalLeaderboard />} />
+                <Route path="profile/leetcode" element={<LeetCodeProfile />} />
+                <Route path="profile/codeforces" element={<CodeforcesProfile />} />
+                <Route path="profile/codechef" element={<CodeChefProfile />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
               <Route path="*" element={<NotFound />} />

@@ -90,6 +90,17 @@ export class StudentController {
                 LIMIT 15
               ) t
             ) as "recentACs",
+            (
+              SELECT json_agg(json_build_object('id', r."contestId", 'title', c.title, 'score', r."scorePenalty", 'registeredAt', r."registeredAt"))
+              FROM (
+                SELECT "contestId", "registeredAt", "scorePenalty"
+                FROM "ContestRegistration"
+                WHERE "userId" = ${userId}
+                ORDER BY "registeredAt" DESC
+                LIMIT 10
+              ) r
+              JOIN "Contest" c ON r."contestId" = c.id
+            ) as "recentContests",
             (SELECT COUNT(*) FROM "Submission" WHERE "userId" = ${userId}) as "totalSubmissions",
             (SELECT COUNT(*) FROM "ContestRegistration" WHERE "userId" = ${userId}) as "contestsJoined"
         `
@@ -104,6 +115,7 @@ export class StudentController {
         }
         return { ...ac, createdAt: createdStr };
       });
+      const recentContests = mega.recentContests || [];
       const solvedStats = mega.solvedStats || [];
       const activityMapRaw = mega.activityMapRaw || [];
       const distinctAcDatesRaw = mega.distinctAcDatesRaw || [];
@@ -150,7 +162,8 @@ export class StudentController {
         contestsJoined,
         activityMap,
         currentStreak,
-        recentACs
+        recentACs,
+        recentContests
       };
 
       const startRedis = Date.now();

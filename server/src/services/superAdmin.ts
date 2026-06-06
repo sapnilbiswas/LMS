@@ -40,7 +40,7 @@ export class SuperAdminService {
         name: data.name,
         passwordHash,
         role: 'ADMIN',
-        collegeId,
+        ...(collegeId ? { college: { connect: { id: collegeId } } } : {})
       },
     });
   }
@@ -83,7 +83,7 @@ export class SuperAdminService {
         name: data.name,
         passwordHash,
         role: 'ADMIN',
-        collegeId: data.collegeId || null,
+        ...(data.collegeId ? { college: { connect: { id: data.collegeId } } } : {})
       },
     });
   }

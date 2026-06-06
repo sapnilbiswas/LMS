@@ -15,6 +15,7 @@ import contestRouter from './routes/contest';
 import submissionRouter from './routes/submission';
 import problemRouter from './routes/problem';
 import leaderboardRouter from './routes/leaderboard';
+import platformRouter from './routes/platform';
 
 dotenv.config();
 
@@ -60,6 +61,8 @@ app.use(pinoHttp({ logger }));
 
 import studentRouter from './routes/student';
 
+import leetleagueRouter from './routes/leetleague';
+
 // Student Routes
 app.use('/auth', authRouter);
 app.use('/classrooms', classroomRouter);
@@ -68,6 +71,8 @@ app.use('/submissions', submissionRouter);
 app.use('/problems', problemRouter);
 app.use('/leaderboard', leaderboardRouter);
 app.use('/student', studentRouter);
+app.use('/platforms', platformRouter);
+app.use('/leetleague', leetleagueRouter);
 
 // Alias routes for production Vite frontend with VITE_API_URL=/api
 app.use('/api/auth', authRouter);
@@ -77,6 +82,8 @@ app.use('/api/submissions', submissionRouter);
 app.use('/api/problems', problemRouter);
 app.use('/api/leaderboard', leaderboardRouter);
 app.use('/api/student', studentRouter);
+app.use('/api/platforms', platformRouter);
+app.use('/api/leetleague', leetleagueRouter);
 
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'Student Backend is running' });

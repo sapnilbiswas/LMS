@@ -23,6 +23,10 @@ import {
 import { Link } from 'react-router-dom';
 import React from 'react';
 import { Skeleton } from '../../components/ui/Skeleton';
+import { PlatformProfilesCard } from './PlatformProfilesCard';
+import { LeetCodePanel } from './LeetCodeProfile';
+import { CodeforcesPanel } from './CodeforcesProfile';
+import { CodeChefPanel } from './CodeChefProfile';
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean, error: any }> {
   constructor(props: any) { super(props); this.state = { hasError: false, error: null }; }
@@ -43,6 +47,8 @@ function StudentDashboardContent() {
   const { user, setUser } = useAuth();
   const [joinCode, setJoinCode] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [activeTab, setActiveTab] = useState<'ac' | 'contests'>('ac');
+  const [activeView, setActiveView] = useState<string>('lms');
 
   // Profile State
   const [isEditing, setIsEditing] = useState(false);
@@ -133,6 +139,14 @@ function StudentDashboardContent() {
     }
   });
 
+  const { data: profiles } = useQuery({
+    queryKey: ['platform-profiles'],
+    queryFn: async () => {
+      const res = await api.get('/platforms/profiles');
+      return res.data;
+    }
+  });
+
   useEffect(() => {
     if (scrollRef.current && stats) {
       scrollRef.current.scrollLeft = scrollRef.current.scrollWidth;
@@ -199,7 +213,8 @@ function StudentDashboardContent() {
             <div className="lg:col-span-3 flex flex-col gap-6">
 
               <div className="flex flex-col">
-                <div className="flex items-center gap-4 mb-4">
+                <button onClick={() => setActiveView('lms')} className="text-left">
+                  <div className="flex items-center gap-4 mb-4 hover:opacity-80 transition-opacity">
                   <div
                     className={`relative group ${isEditing ? 'cursor-pointer' : ''}`}
                     onClick={handleAvatarClick}
@@ -231,6 +246,7 @@ function StudentDashboardContent() {
                     </span>
                   </div>
                 </div>
+                </button>
 
                 {!isEditing ? (
                   <button
@@ -316,51 +332,15 @@ function StudentDashboardContent() {
                 </div>
 
                 <div className="flex flex-col gap-4 mt-8">
-                  <div className="bg-[#282828] rounded-xl overflow-hidden shadow-sm">
-                    <div className="bg-[#3e3e3e]/30 px-4 py-3 flex justify-between items-center cursor-pointer hover:bg-[#3e3e3e]/50 transition-colors">
-                      <span className="text-sm font-bold text-[#f0f0f0]">Platform Profiles</span>
-                      <ArrowRight size={16} className="text-[#8a8a8a] transform rotate-90" />
-                    </div>
-                    <div className="p-4 flex flex-col gap-4">
-                      <div className="flex items-center justify-between group">
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 bg-[#ffa116]/20 rounded flex items-center justify-center text-[#ffa116] font-bold text-xs">L</div>
-                          <span className="text-sm font-semibold text-[#f0f0f0]">LeetCode</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <span className="text-[10px] bg-[#ffa116]/10 text-[#ffa116] px-2 py-0.5 rounded-full font-bold">Action Needed</span>
-                          <a href="#" className="text-[#8a8a8a] hover:text-[#f0f0f0]"><ArrowRight size={14} className="-rotate-45 transform" /></a>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between group">
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 bg-[#8B4513]/20 rounded flex items-center justify-center text-[#8B4513] font-bold text-xs">C</div>
-                          <span className="text-sm font-semibold text-[#f0f0f0]">CodeChef</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <span className="text-[10px] bg-[#ffa116]/10 text-[#ffa116] px-2 py-0.5 rounded-full font-bold">Action Needed</span>
-                          <a href="#" className="text-[#8a8a8a] hover:text-[#f0f0f0]"><ArrowRight size={14} className="-rotate-45 transform" /></a>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between group">
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 bg-blue-500/20 rounded flex items-center justify-center text-blue-500 font-bold text-xs">C</div>
-                          <span className="text-sm font-semibold text-[#f0f0f0]">CodeForces</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <span className="text-[10px] bg-[#ffa116]/10 text-[#ffa116] px-2 py-0.5 rounded-full font-bold">Action Needed</span>
-                          <a href="#" className="text-[#8a8a8a] hover:text-[#f0f0f0]"><ArrowRight size={14} className="-rotate-45 transform" /></a>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <PlatformProfilesCard activeView={activeView} onSelectView={setActiveView} />
                 </div>
               </div>
 
             </div>
 
             {/* Right Column: Main Content */}
-            <div className="lg:col-span-9 flex flex-col gap-4 lg:gap-6">
+            {activeView === 'lms' && (
+              <div className="lg:col-span-9 flex flex-col gap-4 lg:gap-6">
 
               {/* Top Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
@@ -371,11 +351,15 @@ function StudentDashboardContent() {
                     <div className="flex justify-between items-start text-xs text-[#eff2f699] mb-4">
                       <div>
                         <div className="mb-1 text-sm font-medium">Contest Rating</div>
-                        <div className="text-2xl font-bold text-[#f0f0f0]">1,668</div>
+                        <div className="text-2xl font-bold text-[#f0f0f0]">
+                          {profiles?.leetcode ? profiles.leetcode.rating : (profiles?.codeforces ? profiles.codeforces.rating : 'N/A')}
+                        </div>
                       </div>
                       <div>
                         <div className="mb-1">Global Ranking</div>
-                        <div className="text-[#f0f0f0] font-bold">138,903 <span className="text-[#eff2f699] font-normal">/874,213</span></div>
+                        <div className="text-[#f0f0f0] font-bold">
+                          {profiles?.leetcode?.globalRank ? profiles.leetcode.globalRank.toLocaleString() : '-'} 
+                        </div>
                       </div>
                       <div>
                         <div className="mb-1">Attended</div>
@@ -571,50 +555,80 @@ function StudentDashboardContent() {
               {/* Recent AC & Actions */}
               <div className="bg-[#282828] rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.3)] flex flex-col overflow-hidden">
                 <div className="flex border-b border-[#3e3e3e] px-2 pt-2 bg-[#2a2a2a]">
-                  <div className="flex items-center gap-2 px-4 py-2 border-b-2 border-[#f0f0f0] text-[#f0f0f0] text-sm font-semibold cursor-pointer">
+                  <div 
+                    onClick={() => setActiveTab('ac')}
+                    className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold cursor-pointer transition-colors ${activeTab === 'ac' ? 'border-b-2 border-[#f0f0f0] text-[#f0f0f0]' : 'text-[#eff2f699] hover:text-[#f0f0f0]'}`}
+                  >
                     <CheckCircle2 size={16} /> Recent AC
                   </div>
-                  <Link to="/app/practice" className="flex items-center gap-2 px-4 py-2 text-[#eff2f699] hover:text-[#f0f0f0] text-sm font-medium cursor-pointer transition-colors">
-                    <BookOpen size={16} /> Practice Hub
-                  </Link>
-                  <Link to="/app/contests" className="flex items-center gap-2 px-4 py-2 text-[#eff2f699] hover:text-[#f0f0f0] text-sm font-medium cursor-pointer transition-colors">
+                  <div 
+                    onClick={() => setActiveTab('contests')}
+                    className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold cursor-pointer transition-colors ${activeTab === 'contests' ? 'border-b-2 border-[#f0f0f0] text-[#f0f0f0]' : 'text-[#eff2f699] hover:text-[#f0f0f0]'}`}
+                  >
                     <Trophy size={16} /> Contests
-                  </Link>
+                  </div>
                 </div>
 
-                {stats?.recentACs && stats.recentACs.length > 0 ? (
-                  <div className="flex flex-col p-2">
-                    {stats.recentACs.slice(0, 5).map((sub: { id: string, problem: { id: string, title: string }, createdAt: string }, idx: number) => {
-                      const diff = now.getTime() - new Date(sub.createdAt).getTime();
-                      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-                      const hours = Math.floor(diff / (1000 * 60 * 60));
-                      const minutes = Math.floor(diff / (1000 * 60));
+                {activeTab === 'ac' ? (
+                  stats?.recentACs && stats.recentACs.length > 0 ? (
+                    <div className="flex flex-col p-2">
+                      {stats.recentACs.slice(0, 5).map((sub: { id: string, problem: { id: string, title: string }, createdAt: string }, idx: number) => {
+                        const diff = now.getTime() - new Date(sub.createdAt).getTime();
+                        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                        const hours = Math.floor(diff / (1000 * 60 * 60));
+                        const minutes = Math.floor(diff / (1000 * 60));
 
-                      let timeAgoStr = 'Just now';
-                      if (days > 0) timeAgoStr = `${days} day${days > 1 ? 's' : ''} ago`;
-                      else if (hours > 0) timeAgoStr = `${hours} hour${hours > 1 ? 's' : ''} ago`;
-                      else if (minutes > 0) timeAgoStr = `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+                        let timeAgoStr = 'Just now';
+                        if (days > 0) timeAgoStr = `${days} day${days > 1 ? 's' : ''} ago`;
+                        else if (hours > 0) timeAgoStr = `${hours} hour${hours > 1 ? 's' : ''} ago`;
+                        else if (minutes > 0) timeAgoStr = `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
 
-                      return (
-                        <Link
-                          key={sub.id}
-                          to={`/app/practice/${sub.problem.id}`}
-                          className={`flex items-center justify-between py-3.5 px-4 hover:bg-[#3e3e3e]/30 transition-colors rounded-lg ${idx !== 4 ? 'border-b border-[#3e3e3e]/50' : ''}`}
-                        >
-                          <span className="font-medium text-sm text-[#f0f0f0] hover:text-[#ffa116] transition-colors">
-                            {sub.problem.title}
-                          </span>
-                          <span className="text-xs text-[#8a8a8a]">
-                            {timeAgoStr}
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </div>
+                        return (
+                          <Link
+                            key={sub.id}
+                            to={`/app/practice/${sub.problem.id}`}
+                            className={`flex items-center justify-between py-3.5 px-4 hover:bg-[#3e3e3e]/30 transition-colors rounded-lg ${idx !== 4 ? 'border-b border-[#3e3e3e]/50' : ''}`}
+                          >
+                            <span className="font-medium text-sm text-[#f0f0f0] hover:text-[#ffa116] transition-colors">
+                              {sub.problem.title}
+                            </span>
+                            <span className="text-xs text-[#8a8a8a]">
+                              {timeAgoStr}
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="text-center py-10 text-sm text-[#8a8a8a]">
+                      No recent successful submissions.
+                    </div>
+                  )
                 ) : (
-                  <div className="text-center py-10 text-sm text-[#8a8a8a]">
-                    No recent successful submissions.
-                  </div>
+                  stats?.recentContests && stats.recentContests.length > 0 ? (
+                    <div className="flex flex-col p-2">
+                      {stats.recentContests.map((c: any, idx: number) => {
+                        const diff = now.getTime() - new Date(c.registeredAt).getTime();
+                        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                        let timeAgoStr = 'Just now';
+                        if (days > 0) timeAgoStr = `${days} day${days > 1 ? 's' : ''} ago`;
+                        
+                        return (
+                          <div key={c.id} className={`flex items-center justify-between py-3.5 px-4 hover:bg-[#3e3e3e]/30 transition-colors rounded-lg ${idx !== stats.recentContests.length - 1 ? 'border-b border-[#3e3e3e]/50' : ''}`}>
+                            <span className="font-medium text-sm text-[#f0f0f0]">{c.title}</span>
+                            <div className="flex items-center gap-4">
+                              <span className="text-[#8a8a8a] text-xs font-semibold">Score: {c.score || 0}</span>
+                              <span className="text-[#8a8a8a] text-xs min-w-[60px] text-right">{timeAgoStr}</span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="text-center py-10 text-sm text-[#8a8a8a]">
+                      No recent contests.
+                    </div>
+                  )
                 )}
               </div>
 
@@ -642,8 +656,11 @@ function StudentDashboardContent() {
                   </div>
                 </div>
               )}
-
             </div>
+            )}
+            {activeView === 'leetcode' && profiles?.leetcode && <LeetCodePanel leetcode={profiles.leetcode} />}
+            {activeView === 'codeforces' && profiles?.codeforces && <CodeforcesPanel cf={profiles.codeforces} />}
+            {activeView === 'codechef' && profiles?.codechef && <CodeChefPanel cc={profiles.codechef} />}
           </div>
         )}
       </div>

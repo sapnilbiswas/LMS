@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { LogOut, LayoutDashboard, Database, Trophy, Users, Shield, ArrowRight, Sun, Moon, ChevronLeft, ChevronRight } from 'lucide-react';
+import { LogOut, LayoutDashboard, Database, Trophy, Users, Shield, ArrowRight, Sun, Moon, ChevronLeft, ChevronRight, UserCheck } from 'lucide-react';
 
 export function AdminLayout() {
   const { user, logout } = useAuth();
@@ -17,9 +17,11 @@ export function AdminLayout() {
 
   const navItems = [
     { path: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/admin/students', label: 'Students', icon: Users },
     { path: '/admin/problems', label: 'Problem Bank', icon: Database },
     { path: '/admin/contests', label: 'Contests', icon: Trophy },
     { path: '/admin/leaderboard', label: 'Leaderboard', icon: Trophy },
+    { path: '/admin/approvals', label: 'Account Approvals', icon: UserCheck },
   ];
 
   return (

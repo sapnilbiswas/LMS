@@ -5,12 +5,14 @@ import { AuthLayout } from './components/layout/AuthLayout';
 import { AdminLayout } from './components/layout/AdminLayout';
 import { AdminLogin } from './pages/auth/AdminLogin';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { AdminStudents } from './pages/admin/AdminStudents';
 import { AdminProblemBank } from './pages/admin/AdminProblemBank';
 import { ProblemEditor } from './pages/admin/ProblemEditor';
 import { ContestManager } from './pages/admin/ContestManager';
 import { LiveMonitor } from './pages/admin/LiveMonitor';
 import { Classrooms } from './pages/admin/Classrooms';
 import { GlobalLeaderboard } from './pages/admin/GlobalLeaderboard';
+import { AccountApprovals } from './pages/admin/AccountApprovals';
 import { Loader } from './components/ui/Loader';
 
 const NotFound = () => <div className="p-8 text-center"><h1 className="text-4xl font-bold">404</h1><p>Not Found</p></div>;
@@ -56,12 +58,14 @@ function App() {
             </ProtectedRoute>
           }>
             <Route index element={<AdminDashboard />} />
+            <Route path="students" element={<AdminStudents />} />
             <Route path="problems" element={<AdminProblemBank />} />
             <Route path="problems/:id" element={<ProblemEditor />} />
             <Route path="contests" element={<ContestManager />} />
             <Route path="contests/:id/monitor" element={<LiveMonitor />} />
             <Route path="classrooms" element={<Classrooms />} />
             <Route path="leaderboard" element={<GlobalLeaderboard />} />
+            <Route path="approvals" element={<AccountApprovals />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
