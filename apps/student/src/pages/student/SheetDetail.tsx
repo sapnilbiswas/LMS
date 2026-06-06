@@ -278,7 +278,7 @@ export function SheetDetail() {
   const topics = Array.from(new Set(allProblems.map(p => p.topic)));
 
   return (
-    <div className="flex-1 overflow-y-auto bg-background p-6 lg:p-8">
+    <div className="flex-1 h-full flex flex-col overflow-y-auto bg-background p-6 lg:p-8">
       <div className="max-w-6xl mx-auto">
         <Link to="/app/practice" className="inline-flex items-center gap-2 text-on-surface-variant hover:text-on-surface mb-6 font-body-sm transition-colors">
           <ArrowLeft size={16} /> Back to Practice
