@@ -7,12 +7,14 @@ export function GlobalLeaderboard() {
   const [searchTerm, setSearchTerm] = useState('');
   const [page, setPage] = useState(1);
   const [platform, setPlatform] = useState('lms');
+  const [timeRange, setTimeRange] = useState('all_time');
+  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split('T')[0]);
   const limit = 10;
 
   const { data, isLoading: loading } = useQuery({
-    queryKey: ['globalLeaderboard', page, limit, platform, searchTerm],
+    queryKey: ['globalLeaderboard', page, limit, platform, searchTerm, timeRange, selectedDate],
     queryFn: async () => {
-      const res = await api.get(`/leaderboard?page=${page}&limit=${limit}&platform=${platform}&search=${searchTerm}`);
+      const res = await api.get(`/leaderboard?page=${page}&limit=${limit}&platform=${platform}&search=${searchTerm}&timeRange=${timeRange}&date=${selectedDate}`);
       return res.data;
     }
   });
@@ -28,12 +30,12 @@ export function GlobalLeaderboard() {
   ];
 
   const getSortValue = (entry: any) => {
-    if (platform === 'lms') return entry.solvedCount || 0;
+    if (platform === 'lms' || timeRange !== 'all_time') return entry.solvedCount || 0;
     return entry.rating || 0;
   };
 
   const getSortLabel = () => {
-    if (platform === 'lms') return 'Solved';
+    if (platform === 'lms' || timeRange !== 'all_time') return 'Solved';
     return 'Rating';
   };
 
@@ -62,26 +64,57 @@ export function GlobalLeaderboard() {
               placeholder="Search student..."
               value={searchTerm}
               onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
-              className="bg-surface-container-low border border-outline-variant text-on-surface-variant rounded-xl py-2.5 pl-9 pr-4 text-xs w-64 focus:outline-none focus:border-[#00d8ff]/50 transition-all font-semibold"
+              className="bg-surface-container-low border border-outline-variant text-on-surface-variant rounded-xl py-2.5 pl-9 pr-4 text-xs w-64 focus:outline-none focus:border-primary/50 transition-all font-semibold"
             />
           </div>
         </header>
 
-        {/* Tabs */}
-        <div className="flex gap-2 border-b border-outline-variant pb-px">
-          {tabs.map(t => (
-            <button
-              key={t.id}
-              onClick={() => { setPlatform(t.id); setPage(1); }}
-              className={`px-6 py-3 font-bold text-sm transition-colors border-b-2 ${
-                platform === t.id 
-                  ? 'border-primary text-primary' 
-                  : 'border-transparent text-outline hover:text-on-surface'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        {/* Tabs & Filters */}
+        <div className="flex flex-col md:flex-row gap-4 border-b border-outline-variant pb-px justify-between items-start md:items-end">
+          <div className="flex gap-2 overflow-x-auto max-w-full hide-scrollbar">
+            {tabs.map(t => (
+              <button
+                key={t.id}
+                onClick={() => { setPlatform(t.id); setPage(1); }}
+                className={`px-6 py-3 font-bold text-sm transition-colors border-b-2 whitespace-nowrap ${
+                  platform === t.id 
+                    ? 'border-primary text-primary' 
+                    : 'border-transparent text-outline hover:text-on-surface'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-1 overflow-x-auto max-w-full hide-scrollbar rounded-xl mb-1 border border-outline-variant bg-surface-container-low p-1">
+             {[
+               { id: 'all_time', label: 'ALL TIME' },
+               { id: 'today', label: 'TODAY' },
+               { id: 'this_week', label: 'THIS WEEK' },
+               { id: 'date', label: 'DATE' }
+             ].map(r => (
+               <button
+                 key={r.id}
+                 onClick={() => { setTimeRange(r.id); setPage(1); }}
+                 className={`px-4 py-2 font-bold text-[10px] sm:text-xs rounded-lg transition-colors whitespace-nowrap ${
+                   timeRange === r.id 
+                     ? 'bg-primary text-on-primary' 
+                     : 'text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface'
+                 }`}
+               >
+                 {r.label}
+               </button>
+             ))}
+             {timeRange === 'date' && (
+               <input 
+                 type="date"
+                 value={selectedDate}
+                 onChange={(e) => { setSelectedDate(e.target.value); setPage(1); }}
+                 className="bg-surface-container border border-outline-variant text-on-surface rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:border-primary ml-2"
+               />
+             )}
+          </div>
         </div>
 
         {/* Podium for Top 3 */}
@@ -102,7 +135,7 @@ export function GlobalLeaderboard() {
               </div>
               <div className="text-center mt-2">
                 <h4 className="font-extrabold text-sm text-on-background truncate max-w-[130px] group-hover:text-[#cbd5e1] transition-colors">{leaderboard[1].name}</h4>
-                {platform !== 'lms' && <p className="text-[10px] text-[#cbd5e1] font-semibold mt-1">@{leaderboard[1].username}</p>}
+                {platform !== 'lms' && <p className="text-[10px] text-[#cbd5e1] font-semibold mt-1">@{leaderboard[1].username || leaderboard[1].userId}</p>}
               </div>
               <div className="flex flex-col items-center">
                 <span className="text-2xl font-black text-[#cbd5e1]">{getSortValue(leaderboard[1])}</span>
@@ -125,7 +158,7 @@ export function GlobalLeaderboard() {
               </div>
               <div className="text-center mt-2 z-10">
                 <h4 className="font-black text-base text-on-background truncate max-w-[150px] group-hover:text-[#fbbf24] transition-colors">{leaderboard[0].name}</h4>
-                {platform !== 'lms' && <p className="text-xs text-[#fbbf24] font-medium mt-1">@{leaderboard[0].username}</p>}
+                {platform !== 'lms' && <p className="text-xs text-[#fbbf24] font-medium mt-1">@{leaderboard[0].username || leaderboard[0].userId}</p>}
               </div>
               <div className="flex flex-col items-center z-10">
                 <span className="text-3xl font-black text-[#fbbf24]">{getSortValue(leaderboard[0])}</span>
@@ -149,7 +182,7 @@ export function GlobalLeaderboard() {
               </div>
               <div className="text-center mt-2">
                 <h4 className="font-extrabold text-sm text-on-background truncate max-w-[120px] group-hover:text-[#d97706] transition-colors">{leaderboard[2].name}</h4>
-                {platform !== 'lms' && <p className="text-[10px] text-[#d97706] font-semibold mt-1">@{leaderboard[2].username}</p>}
+                {platform !== 'lms' && <p className="text-[10px] text-[#d97706] font-semibold mt-1">@{leaderboard[2].username || leaderboard[2].userId}</p>}
               </div>
               <div className="flex flex-col items-center">
                 <span className="text-2xl font-black text-[#d97706]">{getSortValue(leaderboard[2])}</span>
@@ -169,7 +202,7 @@ export function GlobalLeaderboard() {
                   <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest">Rank</th>
                   <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest">Student</th>
                   
-                  {platform === 'lms' && <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Solved</th>}
+                  {platform === 'lms' && <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">{timeRange === 'all_time' ? 'Solved' : 'Solved (Period)'}</th>}
                   
                   {platform === 'leetcode' && (
                     <>
@@ -177,7 +210,7 @@ export function GlobalLeaderboard() {
                       <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center text-[#2cbb5d]">E</th>
                       <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center text-[#ffc01e]">M</th>
                       <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center text-[#ef4743]">H</th>
-                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Total</th>
+                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">{timeRange === 'all_time' ? 'Total' : 'Solved (Period)'}</th>
                     </>
                   )}
 
@@ -186,7 +219,7 @@ export function GlobalLeaderboard() {
                       <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Rating</th>
                       <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Max Rating</th>
                       <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Contests</th>
-                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Solved</th>
+                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">{timeRange === 'all_time' ? 'Solved' : 'Solved (Period)'}</th>
                     </>
                   )}
 
@@ -195,7 +228,7 @@ export function GlobalLeaderboard() {
                       <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Rating</th>
                       <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Max</th>
                       <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Stars</th>
-                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Solved</th>
+                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">{timeRange === 'all_time' ? 'Solved' : 'Solved (Period)'}</th>
                     </>
                   )}
                 </tr>
@@ -241,7 +274,7 @@ export function GlobalLeaderboard() {
                             {platform === 'lms' ? (
                               <span className="text-xs text-outline font-medium truncate max-w-[280px]">{entry.email}</span>
                             ) : (
-                              <span className="text-xs text-outline font-medium truncate max-w-[280px]">@{entry.username}</span>
+                              <span className="text-xs text-outline font-medium truncate max-w-[280px]">@{entry.username || entry.userId}</span>
                             )}
                           </div>
                         </div>
@@ -257,31 +290,37 @@ export function GlobalLeaderboard() {
 
                       {platform === 'leetcode' && (
                         <>
-                          <td className="px-6 py-5 text-center font-black text-[#ffa116]">{entry.rating}</td>
-                          <td className="px-6 py-5 text-center font-medium text-[#2cbb5d]">{entry.solvedEasy}</td>
-                          <td className="px-6 py-5 text-center font-medium text-[#ffc01e]">{entry.solvedMedium}</td>
-                          <td className="px-6 py-5 text-center font-medium text-[#ef4743]">{entry.solvedHard}</td>
-                          <td className="px-6 py-5 text-center font-bold text-white">{entry.totalSolved}</td>
+                          <td className="px-6 py-5 text-center font-black text-[#ffa116]">{entry.rating || '-'}</td>
+                          <td className="px-6 py-5 text-center font-medium text-[#2cbb5d]">{entry.solvedEasy || 0}</td>
+                          <td className="px-6 py-5 text-center font-medium text-[#ffc01e]">{entry.solvedMedium || 0}</td>
+                          <td className="px-6 py-5 text-center font-medium text-[#ef4743]">{entry.solvedHard || 0}</td>
+                          <td className="px-6 py-5 text-center font-bold text-white">
+                            {timeRange === 'all_time' ? entry.totalSolved : <span className="bg-primary/20 text-primary px-3 py-1 rounded-full font-black shadow-[0_0_10px_rgba(0,0,0,0.5)]">{entry.solvedCount}</span>}
+                          </td>
                         </>
                       )}
 
                       {platform === 'codeforces' && (
                         <>
-                          <td className="px-6 py-5 text-center font-black text-[#3b82f6]">{entry.rating}</td>
-                          <td className="px-6 py-5 text-center font-medium text-gray-400">{entry.maxRating}</td>
-                          <td className="px-6 py-5 text-center font-medium text-gray-300">{entry.contestCount}</td>
-                          <td className="px-6 py-5 text-center font-bold text-white">{entry.totalSolved}</td>
+                          <td className="px-6 py-5 text-center font-black text-[#3b82f6]">{entry.rating || '-'}</td>
+                          <td className="px-6 py-5 text-center font-medium text-gray-400">{entry.maxRating || '-'}</td>
+                          <td className="px-6 py-5 text-center font-medium text-gray-300">{entry.contestCount || 0}</td>
+                          <td className="px-6 py-5 text-center font-bold text-white">
+                            {timeRange === 'all_time' ? entry.totalSolved : <span className="bg-primary/20 text-primary px-3 py-1 rounded-full font-black shadow-[0_0_10px_rgba(0,0,0,0.5)]">{entry.solvedCount}</span>}
+                          </td>
                         </>
                       )}
 
                       {platform === 'codechef' && (
                         <>
-                          <td className="px-6 py-5 text-center font-black text-[#8B4513]">{entry.rating}</td>
-                          <td className="px-6 py-5 text-center font-medium text-gray-400">{entry.highestRating}</td>
+                          <td className="px-6 py-5 text-center font-black text-[#8B4513]">{entry.rating || '-'}</td>
+                          <td className="px-6 py-5 text-center font-medium text-gray-400">{entry.highestRating || '-'}</td>
                           <td className="px-6 py-5 text-center font-medium text-[#ffa116] flex items-center justify-center gap-1">
-                            {entry.stars} <Star size={12} fill="#ffa116" />
+                            {entry.stars || 0} <Star size={12} fill="#ffa116" />
                           </td>
-                          <td className="px-6 py-5 text-center font-bold text-white">{entry.totalSolved}</td>
+                          <td className="px-6 py-5 text-center font-bold text-white">
+                            {timeRange === 'all_time' ? entry.totalSolved : <span className="bg-primary/20 text-primary px-3 py-1 rounded-full font-black shadow-[0_0_10px_rgba(0,0,0,0.5)]">{entry.solvedCount}</span>}
+                          </td>
                         </>
                       )}
 

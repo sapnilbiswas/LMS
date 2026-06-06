@@ -917,3 +917,23 @@
 [Start] Dashboard request
 [Redis Get] took 0ms
 [Cache HIT] Total time: 0ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 730ms
+[End] Total time: 1926ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 683ms
+[End] Total time: 2619ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
