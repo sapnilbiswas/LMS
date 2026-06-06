@@ -30,13 +30,17 @@ router.get('/', async (req, res, next) => {
 
     let responseData;
 
-    // Filter builder for user search
-    const userSearchFilter = search ? {
+    const searchFilter = search ? {
       OR: [
         { name: { contains: search, mode: 'insensitive' as const } },
         { email: { contains: search, mode: 'insensitive' as const } }
       ]
     } : {};
+
+    const userSearchFilter = {
+      ...searchFilter,
+      approvalStatus: 'APPROVED' as const
+    };
 
     let startDate: Date | undefined;
     let endDate: Date | undefined;

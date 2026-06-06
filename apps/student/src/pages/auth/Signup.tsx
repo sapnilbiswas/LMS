@@ -37,6 +37,7 @@ export function Signup() {
       if (data.pending) {
         setPendingApproval(true);
       } else {
+        localStorage.setItem('has_completed_onboarding', 'true');
         login(data.accessToken, data.user);
         navigate('/app', { replace: true });
       }
