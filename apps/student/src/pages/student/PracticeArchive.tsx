@@ -2,8 +2,68 @@ import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
 import { useQuery } from '@tanstack/react-query';
 import { Code2, Search, Play, Check, Clock, Filter, ChevronLeft, ChevronRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Skeleton } from '../../components/ui/Skeleton';
+import { DSA_SHEETS } from '../../data/dsaSheets';
+import { useSheetProgress } from '../../utils/sheetProgress';
+
+function SheetCard({ sheet }: { sheet: any }) {
+  const navigate = useNavigate();
+  const { solved } = useSheetProgress(sheet.id);
+  const total = sheet.totalProblems || sheet.problems.length;
+  const percent = total > 0 ? Math.round((solved / total) * 100) : 0;
+
+  return (
+    <div 
+      onClick={() => navigate(`/app/practice/sheet/${sheet.id}`)}
+      className="bg-surface border border-outline-variant rounded-2xl overflow-hidden cursor-pointer hover:border-primary/50 hover:shadow-xl hover:shadow-primary/5 transition-all group flex flex-col h-full"
+    >
+      <div className={`h-24 bg-gradient-to-br ${sheet.bannerGradient} flex items-center justify-between p-5 relative overflow-hidden shrink-0`}>
+        <div className="relative z-10">
+          <h3 className="font-headline-sm font-bold text-on-surface text-lg leading-tight">{sheet.title}</h3>
+          <p className="text-on-surface-variant text-[11px] mt-1 font-medium">{sheet.subtitle}</p>
+        </div>
+        <span className="text-4xl opacity-90 relative z-10">{sheet.icon}</span>
+        <div className="absolute inset-0 bg-gradient-to-t from-surface to-transparent opacity-50 pointer-events-none"></div>
+      </div>
+
+      <div className="p-5 flex flex-col gap-4 flex-1">
+        <div className="flex items-center gap-3 text-xs">
+          <span className={`font-bold ${sheet.difficultyColor}`}>{sheet.difficulty}</span>
+          <span className="text-on-surface-variant">•</span>
+          <span className="text-on-surface-variant font-medium">{total} problems</span>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {sheet.topCompanies?.map((company: string) => (
+            <span key={company} className="px-2 py-0.5 bg-surface-container-high border border-outline-variant/50 text-on-surface-variant text-[10px] rounded font-semibold tracking-wide uppercase">
+              {company}
+            </span>
+          ))}
+        </div>
+
+        <p className="text-on-surface-variant text-xs leading-relaxed line-clamp-2 mt-auto">{sheet.description}</p>
+
+        {total > 0 && (
+          <div className="mt-2">
+            <div className="flex justify-between text-[10px] mb-1.5 font-bold uppercase tracking-wider">
+              <span className="text-on-surface-variant">Progress</span>
+              <span className={`${sheet.accentColor}`}>{solved}/{total} ({percent}%)</span>
+            </div>
+            <div className="h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+              <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: `${percent}%` }} />
+            </div>
+          </div>
+        )}
+
+        <button className="w-full py-2 bg-surface-container-high text-on-surface font-bold rounded-lg text-xs hover:bg-primary hover:text-on-primary transition-colors mt-2">
+          {sheet.isCustom && total === 0 ? 'Set Up Sheet' : 'View Roadmap'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 
 const AVAILABLE_TOPICS = [
   'Array', 'String', 'Hash Table', 'Math', 'Dynamic Programming', 
@@ -60,7 +120,25 @@ export function PracticeArchive() {
           </div>
         </header>
 
-        <div className="bg-surface border border-outline-variant rounded-xl flex-1 flex flex-col">
+        {/* Curated Roadmaps Section */}
+        <section className="shrink-0 mb-4">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="font-headline-sm font-bold text-on-surface text-xl">Curated Roadmaps</h2>
+            <span className="text-xs font-bold text-primary bg-primary/10 px-2 py-1 rounded-full uppercase tracking-wider">Popular</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {DSA_SHEETS.map(sheet => (
+              <SheetCard key={sheet.id} sheet={sheet} />
+            ))}
+          </div>
+        </section>
+
+        {/* Standard Practice Section */}
+        <div className="flex items-center justify-between mt-4 mb-2 shrink-0">
+          <h2 className="font-headline-sm font-bold text-on-surface text-xl">All Problems</h2>
+        </div>
+        
+        <div className="bg-surface border border-outline-variant rounded-xl flex-1 flex flex-col min-h-[500px]">
           <div className="p-4 border-b border-outline-variant flex gap-4 bg-surface-container-low relative rounded-t-xl z-20">
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" size={18} />

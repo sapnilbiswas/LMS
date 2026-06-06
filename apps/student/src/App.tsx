@@ -19,6 +19,7 @@ import { GlobalLeaderboard } from './pages/student/GlobalLeaderboard';
 import { LeetCodeProfile } from './pages/student/LeetCodeProfile';
 import { CodeforcesProfile } from './pages/student/CodeforcesProfile';
 import { CodeChefProfile } from './pages/student/CodeChefProfile';
+import { SheetDetail } from './pages/student/SheetDetail';
 
 
 const NotFound = () => (
@@ -81,6 +82,7 @@ function App() {
                 <Route path="contests/:id/arena" element={<ContestArena />} />
                 <Route path="contests/:id/leaderboard" element={<LiveLeaderboard />} />
                 <Route path="practice" element={<PracticeArchive />} />
+                <Route path="practice/sheet/:sheetId" element={<SheetDetail />} />
                 <Route path="practice/:id" element={<PracticeSolve />} />
                 <Route path="submissions" element={<MySubmissions />} />
                 <Route path="submissions/:id" element={<SubmissionDetail />} />
