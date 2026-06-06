@@ -41,10 +41,13 @@ export function StudentLogin() {
     try {
       if (credentialResponse.credential) {
         setIsLoading(true);
-        const { isNewUser } = await loginWithGoogle(credentialResponse.credential);
-        if (isNewUser) {
+        const { isNewUser, user } = await loginWithGoogle(credentialResponse.credential) as any;
+        const hasOnboarded = localStorage.getItem('has_completed_onboarding');
+        
+        if (isNewUser || (!user.collegeId && !hasOnboarded)) {
           setShowModal(true);
         } else {
+          localStorage.setItem('has_completed_onboarding', 'true');
           navigate('/app', { replace: true });
         }
       }

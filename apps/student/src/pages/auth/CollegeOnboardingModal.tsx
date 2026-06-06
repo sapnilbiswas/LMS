@@ -32,6 +32,7 @@ export function CollegeOnboardingModal({ onClose, onSuccess }: { onClose: () => 
         await api.post('/auth/logout');
         setUser(null);
       } else {
+        localStorage.setItem('has_completed_onboarding', 'true');
         setUser(data.user);
         onSuccess();
       }
