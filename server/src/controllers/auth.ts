@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { AuthService } from '../services/auth';
 import { toUserDto } from '../views';
 import { cloudinary } from '../config/cloudinary';
+import { invalidateLeaderboardCache } from '../utils/cache';
 
 export class AuthController {
   static async signup(req: Request, res: Response) {
@@ -155,6 +156,11 @@ export class AuthController {
       });
       const data = schema.parse(req.body);
       const user = await AuthService.updateProfile(req.user.id, data);
+      
+      if (data.collegeCode !== undefined) {
+        await invalidateLeaderboardCache(user.collegeId);
+      }
+
       const { college, ...rest } = user as any;
       res.json({ user: toUserDto(rest), college });
     } catch (err: any) {

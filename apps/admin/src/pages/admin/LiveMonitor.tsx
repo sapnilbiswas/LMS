@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Activity, Users, AlertTriangle, Trophy, List, ActivitySquare, Code, X } from 'lucide-react';
+import { ArrowLeft, Activity, Users, AlertTriangle, Trophy, List, ActivitySquare, Code, X, Download } from 'lucide-react';
 import { api } from '../../api/axios';
 import toast from 'react-hot-toast';
 
@@ -17,14 +17,16 @@ export function LiveMonitor() {
   
   const [viewingCode, setViewingCode] = useState<string | null>(null);
   const [contest, setContest] = useState<any>(null);
+  const [problems, setProblems] = useState<any[]>([]);
 
   const fetchData = async () => {
     try {
-      const [contestRes, leadRes, subRes, partRes] = await Promise.all([
+      const [contestRes, leadRes, subRes, partRes, probRes] = await Promise.all([
         api.get(`/admin/contests/${id}`),
         api.get(`/admin/contests/${id}/leaderboard`),
         api.get(`/admin/contests/${id}/submissions`),
-        api.get(`/admin/contests/${id}/participants`)
+        api.get(`/admin/contests/${id}/participants`),
+        api.get(`/admin/contests/${id}/problems`)
       ]);
 
       const contestData = contestRes.data;
@@ -57,6 +59,7 @@ export function LiveMonitor() {
       setLeaderboard(leadRes.data);
       setSubmissions(subRes.data);
       setParticipants(partRes.data);
+      setProblems(probRes.data.data);
     } catch (err) {
       console.error(err);
     }
@@ -115,6 +118,26 @@ export function LiveMonitor() {
     }
   };
 
+  const handleDownloadCsv = async () => {
+    try {
+      const toastId = toast.loading('Generating CSV...');
+      const response = await api.get(`/admin/contests/${id}/leaderboard/csv`, {
+        responseType: 'blob'
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `contest_${id}_leaderboard.csv`);
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode?.removeChild(link);
+      toast.success('CSV Downloaded', { id: toastId });
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to download CSV');
+    }
+  };
+
   return (
     <div className="flex flex-col h-full bg-background relative">
       <header className="shrink-0 p-6 border-b border-outline-variant bg-surface flex justify-between items-center">
@@ -127,6 +150,12 @@ export function LiveMonitor() {
           </h1>
         </div>
         <div className="flex gap-4">
+          <button
+            onClick={handleDownloadCsv}
+            className="flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-lg font-bold hover:bg-primary/20 transition-colors"
+          >
+            <Download size={16} /> Download CSV
+          </button>
           <div className="bg-surface-variant px-4 py-2 rounded-lg flex flex-col items-center">
             <span className="font-label-caps text-on-surface-variant">Participants</span>
             <span className="font-headline-sm font-bold text-on-surface flex items-center gap-2"><Users size={16} /> {leaderboard.length}</span>
@@ -188,6 +217,11 @@ export function LiveMonitor() {
                 <tr>
                   <th className="px-6 py-3 font-label-caps text-on-surface-variant w-16 text-center">Rank</th>
                   <th className="px-6 py-3 font-label-caps text-on-surface-variant">Participant</th>
+                  {problems.map((p: any) => (
+                    <th key={p.problemId} className="px-6 py-3 font-label-caps text-on-surface-variant text-center max-w-[150px] truncate" title={p.problem?.title}>
+                      {p.label || p.problem?.title}
+                    </th>
+                  ))}
                   <th className="px-6 py-3 font-label-caps text-on-surface-variant text-right">Marks</th>
                 </tr>
               </thead>
@@ -199,13 +233,18 @@ export function LiveMonitor() {
                       <div className="font-body-md font-semibold text-on-surface">{user.name}</div>
                       <div className="text-xs text-on-surface-variant">{user.email}</div>
                     </td>
+                    {problems.map((p: any) => (
+                      <td key={p.problemId} className="px-6 py-4 text-center font-code-sm text-on-surface-variant">
+                        {user.problemScores?.[p.problemId] || 0}
+                      </td>
+                    ))}
                     <td className="px-6 py-4 text-right font-code-sm font-bold text-primary">
                       {user.score}
                     </td>
                   </tr>
                 ))}
                 {leaderboard.length === 0 && (
-                  <tr><td colSpan={3} className="px-6 py-12 text-center text-on-surface-variant">No participants have solved problems yet.</td></tr>
+                  <tr><td colSpan={3 + problems.length} className="px-6 py-12 text-center text-on-surface-variant">No participants have solved problems yet.</td></tr>
                 )}
               </tbody>
             </table>

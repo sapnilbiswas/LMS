@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { prisma } from '../config/prisma';
+import { invalidateLeaderboardCache } from '../utils/cache';
 
 export class AdminUserController {
   static async getPendingUsers(req: Request, res: Response) {
@@ -40,6 +41,8 @@ export class AdminUserController {
       if (user.count === 0) {
         return res.status(404).json({ error: { message: 'User not found or not pending' } });
       }
+
+      await invalidateLeaderboardCache(collegeId);
 
       res.json({ success: true });
     } catch (err: any) {

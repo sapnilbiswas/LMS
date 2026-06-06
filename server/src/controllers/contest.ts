@@ -209,7 +209,7 @@ export class ContestController {
         where: { 
           contestId, 
           userId: req.user!.id,
-          createdAt: { lte: contest.endTime }
+          context: 'CONTEST'
         },
         select: { problemId: true, verdict: true, passedCount: true, totalCount: true }
       });

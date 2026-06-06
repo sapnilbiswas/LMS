@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import * as fs from 'fs';
 import { PlatformSyncService } from '../services/platformSync';
 import { prisma } from '../config/prisma';
+import { invalidateLeaderboardCache } from '../utils/cache';
 
 export class PlatformController {
 
@@ -12,6 +13,7 @@ export class PlatformController {
       
       const profile = await PlatformSyncService.syncLeetCodeProfile(req.user!.id, username);
       PlatformSyncService.syncDailyStatsBackground(req.user!.id); // Fire and forget
+      await invalidateLeaderboardCache(req.user!.collegeId || null);
       res.json({ message: 'LeetCode connected successfully', profile });
     } catch (error: any) {
       res.status(400).json({ error: error.message });
@@ -21,6 +23,7 @@ export class PlatformController {
   static async disconnectLeetCode(req: Request, res: Response) {
     try {
       await prisma.leetCodeProfile.delete({ where: { userId: req.user!.id } });
+      await invalidateLeaderboardCache(req.user!.collegeId || null);
       res.json({ message: 'Disconnected successfully' });
     } catch (error) {
       res.status(400).json({ error: 'Failed to disconnect' });
@@ -34,6 +37,7 @@ export class PlatformController {
       
       const profile = await PlatformSyncService.syncCodeforcesProfile(req.user!.id, username);
       PlatformSyncService.syncDailyStatsBackground(req.user!.id); // Fire and forget
+      await invalidateLeaderboardCache(req.user!.collegeId || null);
       res.json({ message: 'Codeforces connected successfully', profile });
     } catch (error: any) {
       res.status(400).json({ error: error.message });
@@ -43,6 +47,7 @@ export class PlatformController {
   static async disconnectCodeforces(req: Request, res: Response) {
     try {
       await prisma.codeforcesProfile.delete({ where: { userId: req.user!.id } });
+      await invalidateLeaderboardCache(req.user!.collegeId || null);
       res.json({ message: 'Disconnected successfully' });
     } catch (error) {
       res.status(400).json({ error: 'Failed to disconnect' });
@@ -56,6 +61,7 @@ export class PlatformController {
       
       const profile = await PlatformSyncService.syncCodeChefProfile(req.user!.id, username);
       PlatformSyncService.syncDailyStatsBackground(req.user!.id); // Fire and forget
+      await invalidateLeaderboardCache(req.user!.collegeId || null);
       res.json({ message: 'CodeChef connected successfully', profile });
     } catch (error: any) {
       res.status(400).json({ error: error.message });
@@ -65,6 +71,7 @@ export class PlatformController {
   static async disconnectCodeChef(req: Request, res: Response) {
     try {
       await prisma.codeChefProfile.delete({ where: { userId: req.user!.id } });
+      await invalidateLeaderboardCache(req.user!.collegeId || null);
       res.json({ message: 'Disconnected successfully' });
     } catch (error) {
       res.status(400).json({ error: 'Failed to disconnect' });

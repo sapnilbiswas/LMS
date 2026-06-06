@@ -19,6 +19,7 @@ router.get('/:id/problems', AdminContestController.listContestProblems);
 router.post('/:id/problems', AdminContestController.attachProblem);
 router.delete('/:id/problems/:problemId', AdminContestController.detachProblem);
 
+router.get('/:id/leaderboard/csv', AdminContestController.downloadLeaderboardCsv);
 router.get('/:id/leaderboard', AdminContestController.getLeaderboard);
 router.get('/:id/submissions', AdminContestController.listSubmissions);
 router.get('/submissions/:submissionId/code', AdminContestController.getSubmissionCode);

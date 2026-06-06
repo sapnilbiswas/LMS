@@ -250,7 +250,7 @@ export class AdminContestController {
         select: {
           id: true, email: true,
           submissions: {
-            where: { contestId },
+            where: { contestId, context: 'CONTEST' },
             select: { problemId: true, verdict: true, passedCount: true, totalCount: true }
           }
         }
@@ -281,24 +281,118 @@ export class AdminContestController {
         });
         
         let solvedCount = 0;
+        const problemScores: Record<string, number> = {};
         bestScores.forEach((sScore, pid) => {
+          problemScores[pid] = sScore;
           if (sScore > 0 && sScore === (pointsMap.get(pid) || 0)) {
             solvedCount++;
           }
         });
-        userExtraData.set(user.id, { email: user.email, solvedCount });
+        userExtraData.set(user.id, { email: user.email, solvedCount, problemScores });
       });
 
       const leaderboard = cachedBoard.map(entry => {
-        const extra = userExtraData.get(entry.userId) || { email: '', solvedCount: 0 };
+        const extra = userExtraData.get(entry.userId) || { email: '', solvedCount: 0, problemScores: {} };
         return {
           ...entry,
           email: extra.email,
-          solvedCount: extra.solvedCount
+          solvedCount: extra.solvedCount,
+          problemScores: extra.problemScores
         };
       });
 
       res.json(leaderboard);
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async downloadLeaderboardCsv(req: Request, res: Response) {
+    try {
+      const contestId = req.params.id as string;
+      const cachedBoard = await LeaderboardService.getLeaderboard(contestId, 10000);
+      
+      const users = await unscopedPrisma.user.findMany({
+        where: { id: { in: cachedBoard.map(l => l.userId) } },
+        select: {
+          id: true, name: true, email: true,
+          submissions: {
+            where: { contestId, context: 'CONTEST' },
+            select: { problemId: true, verdict: true, passedCount: true, totalCount: true, codeKey: true }
+          }
+        }
+      });
+      
+      const contestProblems = await unscopedPrisma.contestProblem.findMany({
+        where: { contestId },
+        include: { problem: { select: { title: true } } },
+        orderBy: { ordering: 'asc' }
+      });
+      
+      const pointsMap = new Map();
+      contestProblems.forEach((cp: any) => pointsMap.set(cp.problemId, cp.points));
+      
+      const userExtraData = new Map();
+      users.forEach(user => {
+        const bestScores = new Map<string, number>();
+        const bestCodeKeys = new Map<string, string>();
+        
+        user.submissions.forEach((s: any) => {
+          const maxPoints = pointsMap.get(s.problemId) || 0;
+          let subScore = 0;
+          if (s.verdict === 'AC') {
+            subScore = maxPoints;
+          } else if (s.passedCount != null && s.totalCount != null && s.totalCount > 0) {
+            subScore = Math.ceil((s.passedCount / s.totalCount) * maxPoints);
+          }
+          const currentMax = bestScores.get(s.problemId) || -1;
+          if (subScore > currentMax) {
+            bestScores.set(s.problemId, subScore);
+            bestCodeKeys.set(s.problemId, s.codeKey);
+          }
+        });
+        
+        userExtraData.set(user.id, { bestScores, bestCodeKeys, email: user.email });
+      });
+
+      let csvData = 'Rank,Participant Name,Email,Total Score,';
+      contestProblems.forEach((cp: any) => {
+        const safeTitle = cp.problem.title.replace(/"/g, '""');
+        csvData += `"${safeTitle} (Score)","${safeTitle} (Code)",`;
+      });
+      csvData += '\n';
+
+      let rank = 1;
+      for (const entry of cachedBoard) {
+        const extra = userExtraData.get(entry.userId) || { bestScores: new Map(), bestCodeKeys: new Map(), email: '' };
+        const safeName = (entry.name || '').replace(/"/g, '""');
+        const safeEmail = (extra.email || '').replace(/"/g, '""');
+        
+        csvData += `"${rank}","${safeName}","${safeEmail}","${entry.score}",`;
+        
+        const codes = await Promise.all(contestProblems.map(async (cp: any) => {
+          const codeKey = extra.bestCodeKeys.get(cp.problemId);
+          if (!codeKey) return '';
+          try {
+            return await getS3Text(codeKey);
+          } catch {
+            return 'Error fetching code';
+          }
+        }));
+
+        contestProblems.forEach((cp: any, idx: number) => {
+          const score = extra.bestScores.get(cp.problemId) || 0;
+          const safeCode = codes[idx].replace(/"/g, '""');
+          csvData += `"${score}","${safeCode}",`;
+        });
+
+        csvData += '\n';
+        rank++;
+      }
+
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', `attachment; filename="contest_${contestId}_leaderboard.csv"`);
+      res.status(200).send(csvData);
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
