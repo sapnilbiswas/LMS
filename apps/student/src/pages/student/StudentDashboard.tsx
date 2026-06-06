@@ -45,7 +45,7 @@ export function StudentDashboard() {
 
 function StudentDashboardContent() {
   const { user, setUser } = useAuth();
-  const [joinCode, setJoinCode] = useState('');
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState<'ac' | 'contests'>('ac');
   const [activeView, setActiveView] = useState<string>('lms');
@@ -153,17 +153,7 @@ function StudentDashboardContent() {
     }
   }, [stats]);
 
-  const handleJoinClassroom = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!joinCode) return;
-    try {
-      await api.post('/classrooms/join', { inviteCode: joinCode });
-      alert(`Successfully enrolled in classroom!`);
-      setJoinCode('');
-    } catch (err: any) {
-      alert(err.response?.data?.error?.message || 'Failed to join classroom');
-    }
-  };
+
 
   const getSubmissionsForDay = (daysAgo: number) => {
     if (!stats || !stats.activityMap) return 0;
@@ -367,19 +357,10 @@ function StudentDashboardContent() {
                       </div>
                     </div>
 
-                    <h3 className="text-sm font-bold text-[#f0f0f0] mb-3 mt-6"><GraduationCap className="inline mr-1" size={16} /> Classroom Sync</h3>
-                    <form onSubmit={handleJoinClassroom} className="flex gap-2 w-full">
-                      <input
-                        type="text"
-                        value={joinCode}
-                        onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                        placeholder="ENTER INVITE CODE"
-                        className="flex-1 bg-[#1a1a1a] border border-[#3e3e3e] rounded-lg px-3 py-1.5 text-[#f0f0f0] font-mono text-sm outline-none focus:border-[#ffa116]"
-                      />
-                      <button type="submit" className="bg-[#ffa116] hover:bg-[#ffb03a] text-black px-4 py-1.5 rounded-lg font-bold text-sm transition-all">
-                        Sync
-                      </button>
-                    </form>
+                    <h3 className="text-sm font-bold text-[#f0f0f0] mb-3 mt-6"><GraduationCap className="inline mr-1" size={16} /> College / Institution</h3>
+                    <div className="flex gap-2 w-full bg-[#1a1a1a] border border-[#3e3e3e] rounded-lg px-4 py-2 text-[#f0f0f0] font-medium text-sm truncate" title={user?.collegeName || 'Not specified'}>
+                      {user?.collegeName || 'Not specified'}
+                    </div>
                   </div>
                 </div>
 

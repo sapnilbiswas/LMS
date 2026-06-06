@@ -9,6 +9,7 @@ export interface User {
   email: string;
   role: UserRole;
   collegeId?: string;
+  collegeName?: string;
   bio?: string;
   avatarUrl?: string;
   githubUrl?: string;
@@ -68,8 +69,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             api.defaults.headers.common['Authorization'] = `Bearer ${data.accessToken}`;
             localStorage.setItem(TOKEN_KEY, data.accessToken);
             if (data.user) {
-              setUser(data.user);
-              localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+              const u = { ...data.user, collegeName: data.college?.name };
+              setUser(u);
+              localStorage.setItem(USER_KEY, JSON.stringify(u));
             }
           } catch {
             // Keep using stored token until it fails on a real call
@@ -86,8 +88,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         api.defaults.headers.common['Authorization'] = `Bearer ${data.accessToken}`;
         localStorage.setItem(TOKEN_KEY, data.accessToken);
         if (data.user) {
-          setUser(data.user);
-          localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+          const u = { ...data.user, collegeName: data.college?.name };
+          setUser(u);
+          localStorage.setItem(USER_KEY, JSON.stringify(u));
         }
       } catch {
         setUser(null);
@@ -123,9 +126,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data } = await api.post('/auth/google', { idToken: credential });
     api.defaults.headers.common['Authorization'] = `Bearer ${data.accessToken}`;
     localStorage.setItem(TOKEN_KEY, data.accessToken);
-    localStorage.setItem(USER_KEY, JSON.stringify(data.user));
-    setUser(data.user);
-    return { user: data.user, isNewUser: data.isNewUser };
+    const u = { ...data.user, collegeName: data.college?.name };
+    localStorage.setItem(USER_KEY, JSON.stringify(u));
+    setUser(u);
+    return { user: u, isNewUser: data.isNewUser };
   };
 
   return (
