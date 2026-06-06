@@ -107,7 +107,7 @@ const getCompanyLogo = (company: string) => {
     'Netflix': 'netflix.com'
   };
   const domain = domains[company];
-  return domain ? `https://logo.clearbit.com/${domain}` : null;
+  return domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=128` : null;
 };
 
 // --- Topic Group ---
