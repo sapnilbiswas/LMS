@@ -199,7 +199,7 @@ export function SheetDetail() {
   };
 
   const isLeetCodeSheet = sheetId === 'blind75';
-  const { solvedSlugs, isLoading: lcLoading, isConnected: lcConnected } = useLeetCodeSolvedSlugs();
+  const { solvedSlugs, isLoading: lcLoading, isConnected: lcConnected, profileLoading } = useLeetCodeSolvedSlugs();
 
   if (!baseSheet) {
     return <div className="p-8 text-on-surface">Sheet not found</div>;
@@ -236,7 +236,7 @@ export function SheetDetail() {
           <ArrowLeft size={16} /> Back to Practice
         </Link>
 
-        {isLeetCodeSheet && !lcConnected && (
+        {isLeetCodeSheet && !profileLoading && !lcConnected && (
           <div className="mb-6 bg-surface border border-outline-variant rounded-xl p-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-[#ffa116]/10 text-[#ffa116] rounded-lg"><LinkIcon size={20} /></div>

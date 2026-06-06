@@ -3,11 +3,11 @@ import { api } from '../api/axios';
 import axios from 'axios';
 
 export function useLeetCodeSolvedSlugs() {
-  const { data: profileData } = useQuery({
+  const { data: profileData, isLoading: profileLoading } = useQuery({
     queryKey: ['platform-profile', 'leetcode'],
     queryFn: async () => {
       const res = await api.get('/platforms/profiles');
-      return res.data.find((p: any) => p.platform === 'LEETCODE');
+      return res.data.leetcode;
     }
   });
 
@@ -34,5 +34,5 @@ export function useLeetCodeSolvedSlugs() {
     staleTime: 5 * 60 * 1000 // Cache for 5 mins to avoid hitting rate limits
   });
 
-  return { solvedSlugs: solvedSlugs || [], isLoading, isConnected: !!leetCodeUsername };
+  return { solvedSlugs: solvedSlugs || [], isLoading, isConnected: !!leetCodeUsername, profileLoading };
 }
