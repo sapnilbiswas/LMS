@@ -1,211 +1,193 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
-import { Trophy, Award, Search, ChevronLeft, ChevronRight } from 'lucide-react';
-import { Loader } from '../../components/ui/Loader';
+import { Trophy, Award, Search, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 
 export function GlobalLeaderboard() {
-  const [leaderboard, setLeaderboard] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [page, setPage] = useState(1);
+  const [platform, setPlatform] = useState('lms');
+  const [timeRange, setTimeRange] = useState('all');
+  const [date, setDate] = useState('');
   const limit = 10;
 
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
-    async function loadLeaderboard() {
+    const fetchLeaderboard = async () => {
+      setLoading(true);
       try {
-        const { data } = await api.get('/admin/leaderboard');
-        setLeaderboard(data.data || []);
+        const res = await api.get(`/admin/leaderboard?page=${page}&limit=${limit}&platform=${platform}&search=${searchTerm}&timeRange=${timeRange}&date=${date}`);
+        setData(res.data);
       } catch (err) {
-        console.error('Failed to load global admin leaderboard', err);
+        console.error('Failed to fetch leaderboard:', err);
       } finally {
         setLoading(false);
       }
-    }
-    loadLeaderboard();
-  }, []);
+    };
+    
+    const timer = setTimeout(() => fetchLeaderboard(), 300);
+    return () => clearTimeout(timer);
+  }, [page, limit, platform, searchTerm, timeRange, date]);
 
-  const filteredLeaderboard = leaderboard.filter(entry => 
-    (entry.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (entry.email || '').toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const leaderboard = data?.data || [];
+  const totalPages = data?.meta?.totalPages || 1;
 
-  const totalPages = Math.ceil(filteredLeaderboard.length / limit) || 1;
-  
-  const paginatedData = useMemo(() => {
-    const start = (page - 1) * limit;
-    return filteredLeaderboard.slice(start, start + limit);
-  }, [filteredLeaderboard, page, limit]);
+  const tabs = [
+    { id: 'lms', label: 'Overall LMS' },
+    { id: 'leetcode', label: 'LeetCode' },
+    { id: 'codeforces', label: 'Codeforces' },
+    { id: 'codechef', label: 'CodeChef' }
+  ];
 
-  if (loading) {
-    return (
-      <div className="flex-1 flex flex-col h-full overflow-y-auto w-full">
-        <div className="p-4 md:p-8 max-w-7xl mx-auto w-full flex flex-col gap-8 relative h-full">
-          <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0 bg-surface-container-low border border-outline-variant p-6 rounded-2xl shadow-sm animate-pulse">
-            <div>
-              <div className="h-8 w-64 bg-surface-container-highest rounded mb-2"></div>
-              <div className="h-4 w-96 bg-surface-container-highest rounded max-w-full"></div>
-            </div>
-            <div className="h-12 w-72 bg-surface-container-highest rounded-xl"></div>
-          </header>
+  const getSortValue = (entry: any) => {
+    if (platform === 'lms') return entry.solvedCount || 0;
+    return entry.rating || 0;
+  };
 
-          <div className="grid grid-cols-3 gap-6 items-end max-w-4xl mx-auto w-full pt-8 pb-4 animate-pulse">
-            <div className="bg-surface-container-low border border-outline-variant rounded-2xl p-6 flex flex-col items-center gap-4 h-64 justify-center order-1">
-              <div className="w-16 h-16 rounded-full bg-surface-container-highest"></div>
-              <div className="h-4 w-24 bg-surface-container-highest rounded"></div>
-              <div className="h-3 w-32 bg-surface-container-highest rounded"></div>
-              <div className="h-8 w-12 bg-surface-container-highest rounded mt-4"></div>
-            </div>
-            <div className="bg-surface-container-low border border-outline-variant rounded-2xl p-6 flex flex-col items-center gap-4 h-80 justify-center shadow-2xl z-10 order-2 relative border-t-4 border-t-yellow-400">
-              <div className="w-20 h-20 rounded-full bg-surface-container-highest"></div>
-              <div className="h-5 w-28 bg-surface-container-highest rounded"></div>
-              <div className="h-3 w-36 bg-surface-container-highest rounded"></div>
-              <div className="h-10 w-16 bg-surface-container-highest rounded mt-4"></div>
-            </div>
-            <div className="bg-surface-container-low border border-outline-variant rounded-2xl p-6 flex flex-col items-center gap-4 h-56 justify-center order-3">
-              <div className="w-16 h-16 rounded-full bg-surface-container-highest"></div>
-              <div className="h-4 w-24 bg-surface-container-highest rounded"></div>
-              <div className="h-3 w-32 bg-surface-container-highest rounded"></div>
-              <div className="h-8 w-12 bg-surface-container-highest rounded mt-4"></div>
-            </div>
-          </div>
-
-          <div className="flex-1 bg-surface-container-lowest border border-outline-variant rounded-2xl overflow-hidden shadow-sm flex flex-col animate-pulse">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left whitespace-nowrap">
-                <thead className="bg-surface-container sticky top-0 z-10 border-b border-outline-variant">
-                  <tr>
-                    {[1, 2, 3, 4, 5].map((i) => (
-                      <th key={i} className="px-6 py-4"><div className="h-4 w-20 bg-surface-container-highest rounded"></div></th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-outline-variant">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <tr key={i}>
-                      <td className="px-6 py-4"><div className="h-6 w-8 bg-surface-container-highest rounded"></div></td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-surface-container-highest"></div>
-                          <div>
-                            <div className="h-4 w-32 bg-surface-container-highest rounded mb-1.5"></div>
-                            <div className="h-3 w-40 bg-surface-container-highest rounded"></div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4"><div className="h-6 w-16 bg-surface-container-highest rounded-full"></div></td>
-                      <td className="px-6 py-4"><div className="h-4 w-12 bg-surface-container-highest rounded"></div></td>
-                      <td className="px-6 py-4 text-right"><div className="h-4 w-8 bg-surface-container-highest rounded ml-auto"></div></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-
-
-
+  const getSortLabel = () => {
+    if (platform === 'lms') return 'Solved';
+    return 'Rating';
+  };
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-y-auto w-full">
-      <div className="p-4 md:p-8 max-w-7xl mx-auto w-full flex flex-col gap-8 relative h-full">
+    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-background w-full text-on-background">
+      <div className="p-8 max-w-6xl mx-auto w-full flex flex-col gap-8">
         
         {/* Header section */}
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0 bg-surface-container-low border border-outline-variant  p-6 rounded-2xl shadow-sm">
+        <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 shrink-0">
           <div>
-            <h1 className="font-headline-lg font-extrabold mb-2 flex items-center gap-3 text-on-surface">
-              <Trophy className="text-tertiary w-8 h-8" /> Student Performance Rankings
+            <h1 className="text-3xl font-black tracking-tight text-on-background mb-2 flex items-center gap-3">
+              <Trophy className="text-primary w-8 h-8" /> Global Leaderboard
             </h1>
-            <p className="text-on-surface-variant font-body-md">
-              College wide standings based on total unique programming tasks resolved by student developers.
+            <p className="text-on-surface-variant font-medium text-sm">
+              Rankings of students across multiple competitive programming platforms.
             </p>
           </div>
 
           {/* Search bar */}
           <div className="relative">
-            <span className="absolute inset-y-0 left-4 flex items-center text-on-surface-variant">
-              <Search size={18} />
+            <span className="absolute inset-y-0 left-3 flex items-center text-outline">
+              <Search size={16} />
             </span>
             <input 
               type="text" 
               placeholder="Search student..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="bg-surface-container-lowest border border-outline-variant text-on-surface rounded-xl py-3 pl-11 pr-4 w-72 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all font-semibold shadow-sm"
+              onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
+              className="bg-surface-container-low border border-outline-variant text-on-surface-variant rounded-xl py-2.5 pl-9 pr-4 text-xs w-64 focus:outline-none focus:border-[#00d8ff]/50 transition-all font-semibold"
             />
           </div>
         </header>
 
+        {/* Tabs and Filters */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-outline-variant pb-px">
+          <div className="flex gap-2">
+            {tabs.map(t => (
+              <button
+                key={t.id}
+                onClick={() => { setPlatform(t.id); setPage(1); }}
+                className={`px-6 py-3 font-bold text-sm transition-colors border-b-2 ${
+                  platform === t.id 
+                    ? 'border-primary text-primary' 
+                    : 'border-transparent text-outline hover:text-on-surface'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {platform === 'lms' && (
+            <div className="flex gap-1.5 items-center text-xs font-bold bg-surface-container-low p-1.5 rounded-xl border border-outline-variant">
+              <button onClick={() => { setTimeRange('all'); setPage(1); }} className={`px-4 py-2 rounded-lg transition-colors ${timeRange === 'all' ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'}`}>ALL TIME</button>
+              <button onClick={() => { setTimeRange('today'); setPage(1); }} className={`px-4 py-2 rounded-lg transition-colors ${timeRange === 'today' ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'}`}>TODAY</button>
+              <button onClick={() => { setTimeRange('week'); setPage(1); }} className={`px-4 py-2 rounded-lg transition-colors ${timeRange === 'week' ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'}`}>THIS WEEK</button>
+              <div className="flex items-center gap-2">
+                <button onClick={() => { setTimeRange('date'); setPage(1); }} className={`px-4 py-2 rounded-lg transition-colors ${timeRange === 'date' ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'}`}>DATE</button>
+                {timeRange === 'date' && (
+                  <input 
+                    type="date" 
+                    value={date} 
+                    onChange={(e) => { setDate(e.target.value); setPage(1); }} 
+                    className="bg-surface-container-lowest border border-outline-variant text-on-surface-variant rounded-lg px-3 py-1.5 focus:outline-none focus:border-primary transition-colors text-xs font-medium"
+                  />
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Podium for Top 3 */}
-        {filteredLeaderboard.length >= 3 && searchTerm === '' && (
-          <div className="grid grid-cols-3 gap-6 items-end max-w-4xl mx-auto w-full pt-8 pb-4">
+        {!loading && page === 1 && leaderboard.length >= 3 && searchTerm === '' && (
+          <div className="grid grid-cols-3 gap-6 items-end max-w-3xl mx-auto w-full pt-4 pb-4">
             
             {/* Rank 2 */}
-            <div className="bg-surface-container-low  border border-outline-variant rounded-2xl p-6 flex flex-col items-center gap-4 h-64 justify-center hover:border-outline-variant hover:bg-surface-container-low transition-all shadow-lg order-1 relative group">
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-400/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="relative">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-slate-400 to-slate-200 text-black font-black flex items-center justify-center text-xl shadow-md border border-outline-variant uppercase">
-                  {filteredLeaderboard[1].name?.substring(0, 2) || 'U'}
-                </div>
-                <div className="absolute -bottom-2 -right-2 bg-gradient-to-tr from-slate-400 to-slate-200 text-black w-7 h-7 rounded-full flex items-center justify-center font-black text-xs border border-surface">
-                  2
-                </div>
+            <div className="bg-surface-container-lowest border border-outline-variant rounded-3xl p-6 flex flex-col items-center gap-4 h-64 justify-center hover:border-[#cbd5e1] hover:shadow-[0_0_20px_rgba(203,213,225,0.15)] hover:-translate-y-2 transition-all duration-300 order-1 relative group cursor-default">
+              <div className="relative transform group-hover:scale-110 transition-transform duration-300">
+                {leaderboard[1].avatarUrl ? (
+                  <img src={leaderboard[1].avatarUrl} alt="Avatar" className="w-16 h-16 rounded-full object-cover shadow-md border-2 border-[#cbd5e1]/30" referrerPolicy="no-referrer" />
+                ) : (
+                  <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#94a3b8] to-[#cbd5e1] text-black font-black flex items-center justify-center text-xl shadow-md border-2 border-white/10 uppercase">
+                    {leaderboard[1].name.substring(0, 2)}
+                  </div>
+                )}
+                <div className="absolute -bottom-2 -right-2 bg-gradient-to-tr from-[#94a3b8] to-[#cbd5e1] text-black w-7 h-7 rounded-full flex items-center justify-center font-black text-xs border border-outline shadow-lg">2</div>
               </div>
-              <div className="text-center">
-                <h4 className="font-extrabold text-sm truncate max-w-[130px]">{filteredLeaderboard[1].name}</h4>
-                <p className="text-[10px] text-on-surface-variant font-semibold truncate max-w-[130px]">{filteredLeaderboard[1].email}</p>
+              <div className="text-center mt-2">
+                <h4 className="font-extrabold text-sm text-on-background truncate max-w-[130px] group-hover:text-[#cbd5e1] transition-colors">{leaderboard[1].name}</h4>
+                {platform !== 'lms' && <p className="text-[10px] text-[#cbd5e1] font-semibold mt-1">@{leaderboard[1].username}</p>}
               </div>
               <div className="flex flex-col items-center">
-                <span className="text-2xl font-black text-on-surface-variant">{filteredLeaderboard[1].solvedCount}</span>
-                <span className="text-[9px] text-on-surface-variant font-bold uppercase tracking-wider">Solved</span>
+                <span className="text-2xl font-black text-[#cbd5e1]">{getSortValue(leaderboard[1])}</span>
+                <span className="text-[9px] text-outline font-bold uppercase tracking-wider">{getSortLabel()}</span>
               </div>
             </div>
 
             {/* Rank 1 */}
-            <div className="bg-surface-container-low  border border-amber-500/30 rounded-2xl p-6 flex flex-col items-center gap-4 h-72 justify-center hover:border-amber-500/50 hover:bg-surface-container-low transition-all shadow-2xl order-2 transform -translate-y-4 relative group">
-              <div className="absolute inset-0 bg-gradient-to-t from-amber-500/10 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="relative">
-                <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 text-black font-black flex items-center justify-center text-2xl shadow-md border-2 border-amber-500/20 uppercase">
-                  {filteredLeaderboard[0].name?.substring(0, 2) || 'U'}
-                </div>
-                <div className="absolute -bottom-2 -right-2 bg-gradient-to-tr from-amber-500 to-yellow-300 text-black w-8 h-8 rounded-full flex items-center justify-center font-black text-sm border border-surface">
-                  1
-                </div>
+            <div className="bg-surface-container-lowest border border-[#fbbf24]/50 rounded-3xl p-6 flex flex-col items-center gap-4 h-76 justify-center hover:border-[#fbbf24] hover:shadow-[0_0_30px_rgba(251,191,36,0.2)] hover:-translate-y-6 transition-all duration-300 order-2 transform -translate-y-4 relative group cursor-default">
+              <div className="absolute inset-0 bg-gradient-to-b from-[#fbbf24]/5 to-transparent rounded-3xl pointer-events-none" />
+              <div className="relative transform group-hover:scale-110 transition-transform duration-300 z-10">
+                {leaderboard[0].avatarUrl ? (
+                  <img src={leaderboard[0].avatarUrl} alt="Avatar" className="w-20 h-20 rounded-full object-cover shadow-lg border-4 border-[#fbbf24]/40" referrerPolicy="no-referrer" />
+                ) : (
+                  <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-[#fbbf24] to-[#fef08a] text-black font-black flex items-center justify-center text-2xl shadow-lg border-4 border-[#fbbf24]/20 uppercase">
+                    {leaderboard[0].name.substring(0, 2)}
+                  </div>
+                )}
+                <div className="absolute -bottom-2 -right-2 bg-gradient-to-tr from-[#fbbf24] to-[#fef08a] text-black w-8 h-8 rounded-full flex items-center justify-center font-black text-sm border-2 border-outline shadow-xl">1</div>
               </div>
-              <div className="text-center">
-                <h4 className="font-black text-base truncate max-w-[150px]">{filteredLeaderboard[0].name}</h4>
-                <p className="text-xs text-on-surface-variant font-medium truncate max-w-[150px]">{filteredLeaderboard[0].email}</p>
+              <div className="text-center mt-2 z-10">
+                <h4 className="font-black text-base text-on-background truncate max-w-[150px] group-hover:text-[#fbbf24] transition-colors">{leaderboard[0].name}</h4>
+                {platform !== 'lms' && <p className="text-xs text-[#fbbf24] font-medium mt-1">@{leaderboard[0].username}</p>}
               </div>
-              <div className="flex flex-col items-center">
-                <span className="text-3xl font-black text-amber-500">{filteredLeaderboard[0].solvedCount}</span>
-                <span className="text-[10px] text-amber-500 font-black uppercase tracking-widest flex items-center gap-1">
-                  <Award size={12} /> Rank #1
+              <div className="flex flex-col items-center z-10">
+                <span className="text-3xl font-black text-[#fbbf24]">{getSortValue(leaderboard[0])}</span>
+                <span className="text-[10px] text-[#fbbf24] font-black uppercase tracking-widest flex items-center gap-1">
+                  <Award size={12} /> {getSortLabel()}
                 </span>
               </div>
             </div>
 
             {/* Rank 3 */}
-            <div className="bg-surface-container-low  border border-outline-variant rounded-2xl p-6 flex flex-col items-center gap-4 h-60 justify-center hover:border-outline-variant hover:bg-surface-container-low transition-all shadow-lg order-3 relative group">
-              <div className="absolute inset-0 bg-gradient-to-t from-amber-700/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="relative">
-                <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-amber-800 to-amber-600 text-white font-black flex items-center justify-center text-lg shadow-md border border-outline-variant uppercase">
-                  {filteredLeaderboard[2].name?.substring(0, 2) || 'U'}
-                </div>
-                <div className="absolute -bottom-2 -right-2 bg-gradient-to-tr from-amber-800 to-amber-600 text-white w-7 h-7 rounded-full flex items-center justify-center font-black text-xs border border-surface">
-                  3
-                </div>
+            <div className="bg-surface-container-lowest border border-outline-variant rounded-3xl p-6 flex flex-col items-center gap-4 h-60 justify-center hover:border-[#d97706] hover:shadow-[0_0_20px_rgba(217,119,6,0.15)] hover:-translate-y-2 transition-all duration-300 order-3 relative group cursor-default">
+              <div className="relative transform group-hover:scale-110 transition-transform duration-300">
+                {leaderboard[2].avatarUrl ? (
+                  <img src={leaderboard[2].avatarUrl} alt="Avatar" className="w-14 h-14 rounded-full object-cover shadow-md border-2 border-[#d97706]/30" referrerPolicy="no-referrer" />
+                ) : (
+                  <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-[#b45309] to-[#d97706] text-black font-black flex items-center justify-center text-lg shadow-md border-2 border-white/10 uppercase">
+                    {leaderboard[2].name.substring(0, 2)}
+                  </div>
+                )}
+                <div className="absolute -bottom-2 -right-2 bg-gradient-to-tr from-[#b45309] to-[#d97706] text-black w-7 h-7 rounded-full flex items-center justify-center font-black text-xs border border-outline shadow-lg">3</div>
               </div>
-              <div className="text-center">
-                <h4 className="font-extrabold text-sm truncate max-w-[120px]">{filteredLeaderboard[2].name}</h4>
-                <p className="text-[10px] text-on-surface-variant font-semibold truncate max-w-[120px]">{filteredLeaderboard[2].email}</p>
+              <div className="text-center mt-2">
+                <h4 className="font-extrabold text-sm text-on-background truncate max-w-[120px] group-hover:text-[#d97706] transition-colors">{leaderboard[2].name}</h4>
+                {platform !== 'lms' && <p className="text-[10px] text-[#d97706] font-semibold mt-1">@{leaderboard[2].username}</p>}
               </div>
               <div className="flex flex-col items-center">
-                <span className="text-2xl font-black text-amber-800">{filteredLeaderboard[2].solvedCount}</span>
-                <span className="text-[9px] text-on-surface-variant font-bold uppercase tracking-wider">Solved</span>
+                <span className="text-2xl font-black text-[#d97706]">{getSortValue(leaderboard[2])}</span>
+                <span className="text-[9px] text-outline font-bold uppercase tracking-wider">{getSortLabel()}</span>
               </div>
             </div>
 
@@ -213,88 +195,169 @@ export function GlobalLeaderboard() {
         )}
 
         {/* Leaderboard Table */}
-        <div className="bg-surface-container-low  border border-outline-variant rounded-2xl overflow-hidden shadow-sm flex-1 flex flex-col">
-          <div className="flex-1 overflow-auto scrollbar-thin">
-            <table className="w-full text-left border-collapse">
-              <thead className="sticky top-0 z-10 bg-surface-container  border-b border-outline-variant">
-                <tr>
-                  <th className="px-6 py-5 text-xs font-bold text-on-surface-variant uppercase tracking-widest w-24 text-center">Rank</th>
-                  <th className="px-6 py-5 text-xs font-bold text-on-surface-variant uppercase tracking-widest">Student Developer</th>
-                  <th className="px-6 py-5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Tasks Resolved</th>
+        <div className="bg-surface-container-low backdrop-blur-md border border-outline-variant rounded-2xl overflow-hidden shadow-lg">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-max">
+              <thead>
+                <tr className="bg-surface-container-low border-b border-outline-variant">
+                  <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest">Rank</th>
+                  <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest">Student</th>
+                  
+                  {platform === 'lms' && <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Solved</th>}
+                  
+                  {platform === 'leetcode' && (
+                    <>
+                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Rating</th>
+                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center text-[#2cbb5d]">E</th>
+                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center text-[#ffc01e]">M</th>
+                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center text-[#ef4743]">H</th>
+                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Total</th>
+                    </>
+                  )}
+
+                  {platform === 'codeforces' && (
+                    <>
+                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Rating</th>
+                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Max Rating</th>
+                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Contests</th>
+                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Solved</th>
+                    </>
+                  )}
+
+                  {platform === 'codechef' && (
+                    <>
+                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Rating</th>
+                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Max</th>
+                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Stars</th>
+                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Solved</th>
+                    </>
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
-                {paginatedData.map((entry, index) => {
-                  const rank = (page - 1) * limit + index + 1;
+                {loading ? (
+                  Array.from({ length: 5 }).map((_, i) => (
+                    <tr key={i} className="animate-pulse">
+                      <td className="px-6 py-4"><div className="h-6 w-8 bg-surface-container-highest rounded"></div></td>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-full bg-surface-container-highest"></div>
+                          <div className="flex flex-col gap-2">
+                            <div className="h-4 w-32 bg-surface-container-highest rounded"></div>
+                            <div className="h-3 w-40 bg-surface-container-highest rounded"></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td colSpan={5} className="px-6 py-4"><div className="h-6 w-16 bg-surface-container-highest rounded mx-auto"></div></td>
+                    </tr>
+                  ))
+                ) : leaderboard.map((entry: any, index: number) => {
+                  const rank = (page - 1) * limit + (index + 1);
                   return (
-                    <tr key={entry.userId} className="hover:bg-surface-variant transition-colors">
-                      <td className="px-6 py-5 font-black text-lg text-center">
-                      {rank === 1 ? <span className="text-amber-500">#1</span> :
-                       rank === 2 ? <span className="text-slate-400">#2</span> :
-                       rank === 3 ? <span className="text-amber-700">#3</span> :
-                       <span className="text-on-surface-variant">#{rank}</span>}
-                    </td>
-                    <td className="px-6 py-5">
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center font-bold text-on-secondary-container text-sm uppercase">
-                          {entry.name?.substring(0, 2) || 'U'}
+                    <tr key={entry.userId} className="group hover:bg-surface-container-highest transition-all duration-300 cursor-default">
+                      <td className="px-6 py-5 font-black text-lg transition-transform duration-300 group-hover:scale-110 group-hover:pl-8">
+                        {rank === 1 ? <span className="text-[#fbbf24] drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]">#1</span> :
+                         rank === 2 ? <span className="text-[#cbd5e1] drop-shadow-[0_0_8px_rgba(203,213,225,0.5)]">#2</span> :
+                         rank === 3 ? <span className="text-[#d97706] drop-shadow-[0_0_8px_rgba(217,119,6,0.5)]">#3</span> :
+                         <span className="text-outline">#{rank}</span>}
+                      </td>
+                      <td className="px-6 py-5 transition-transform duration-300 group-hover:translate-x-2">
+                        <div className="flex items-center gap-4">
+                          {entry.avatarUrl ? (
+                            <img src={entry.avatarUrl} alt="Avatar" className="w-10 h-10 rounded-full object-cover shadow-sm ring-2 ring-transparent group-hover:ring-primary/30 transition-all duration-300" referrerPolicy="no-referrer" />
+                          ) : (
+                            <div className="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center font-bold text-on-surface-variant text-sm uppercase ring-2 ring-transparent group-hover:ring-primary/30 transition-all duration-300">
+                              {entry.name.substring(0, 2)}
+                            </div>
+                          )}
+                          <div className="flex flex-col min-w-0">
+                            <span className="font-extrabold text-sm text-on-background truncate max-w-[280px] group-hover:text-primary transition-colors">{entry.name}</span>
+                            {platform === 'lms' ? (
+                              <span className="text-xs text-outline font-medium truncate max-w-[280px]">{entry.email}</span>
+                            ) : (
+                              <span className="text-xs text-outline font-medium truncate max-w-[280px]">@{entry.username}</span>
+                            )}
+                          </div>
                         </div>
-                        <div className="flex flex-col min-w-0">
-                          <span className="font-extrabold text-sm truncate max-w-[280px]">{entry.name}</span>
-                          <span className="text-xs text-on-surface-variant font-medium truncate max-w-[280px]">{entry.email}</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-5 text-center">
-                      <span className={`inline-flex items-center gap-1.5 font-mono font-black text-base px-3.5 py-1.5 rounded-xl ${
-                        rank === 1 ? 'bg-amber-500/10 text-amber-500' :
-                        rank === 2 ? 'bg-slate-400/10 text-slate-400' :
-                        rank === 3 ? 'bg-amber-700/10 text-amber-700' :
-                        'bg-secondary-container text-on-secondary-container'
-                      }`}>
-                        {entry.solvedCount}
-                      </span>
+                      </td>
+
+                      {platform === 'lms' && (
+                        <td className="px-6 py-5 text-center transition-transform duration-300 group-hover:-translate-x-2">
+                          <span className="inline-flex items-center font-mono font-black text-base px-3.5 py-1.5 bg-surface-container-high text-primary rounded-xl">
+                            {entry.solvedCount}
+                          </span>
+                        </td>
+                      )}
+
+                      {platform === 'leetcode' && (
+                        <>
+                          <td className="px-6 py-5 text-center font-black text-[#ffa116]">{entry.rating}</td>
+                          <td className="px-6 py-5 text-center font-medium text-[#2cbb5d]">{entry.solvedEasy}</td>
+                          <td className="px-6 py-5 text-center font-medium text-[#ffc01e]">{entry.solvedMedium}</td>
+                          <td className="px-6 py-5 text-center font-medium text-[#ef4743]">{entry.solvedHard}</td>
+                          <td className="px-6 py-5 text-center font-bold text-white">{entry.totalSolved}</td>
+                        </>
+                      )}
+
+                      {platform === 'codeforces' && (
+                        <>
+                          <td className="px-6 py-5 text-center font-black text-[#3b82f6]">{entry.rating}</td>
+                          <td className="px-6 py-5 text-center font-medium text-gray-400">{entry.maxRating}</td>
+                          <td className="px-6 py-5 text-center font-medium text-gray-300">{entry.contestCount}</td>
+                          <td className="px-6 py-5 text-center font-bold text-white">{entry.totalSolved}</td>
+                        </>
+                      )}
+
+                      {platform === 'codechef' && (
+                        <>
+                          <td className="px-6 py-5 text-center font-black text-[#8B4513]">{entry.rating}</td>
+                          <td className="px-6 py-5 text-center font-medium text-gray-400">{entry.highestRating}</td>
+                          <td className="px-6 py-5 text-center font-medium text-[#ffa116] flex items-center justify-center gap-1">
+                            {entry.stars} <Star size={12} fill="#ffa116" />
+                          </td>
+                          <td className="px-6 py-5 text-center font-bold text-white">{entry.totalSolved}</td>
+                        </>
+                      )}
+
+                    </tr>
+                  );
+                })}
+                
+                {leaderboard.length === 0 && !loading && (
+                  <tr>
+                    <td colSpan={7} className="py-12 text-center text-outline border-none font-bold">
+                      No coders found. Check back later!
                     </td>
                   </tr>
-                );
-              })}
-              
-              {filteredLeaderboard.length === 0 && !loading && (
-                <tr>
-                  <td colSpan={3} className="py-16 text-center text-on-surface-variant border-none font-bold">
-                    No coders found in this institution.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-        
+
         {/* Pagination Controls */}
-        <div className="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center justify-between shrink-0 shadow-sm mt-4">
+        <div className="bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center justify-between shrink-0 shadow-md">
           <span className="text-sm font-semibold text-on-surface-variant">
             Page {page} of {totalPages}
           </span>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setPage(p => Math.max(1, p - 1))}
-              disabled={page === 1}
-              className="flex items-center justify-center p-2 rounded-lg bg-surface hover:bg-surface-container-high transition-colors disabled:opacity-50 disabled:cursor-not-allowed border border-outline-variant"
-            >
-              <ChevronLeft size={18} className="text-on-surface" />
-            </button>
-            <button
-              onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-              disabled={page === totalPages}
-              className="flex items-center justify-center p-2 rounded-lg bg-surface hover:bg-surface-container-high transition-colors disabled:opacity-50 disabled:cursor-not-allowed border border-outline-variant"
-            >
-              <ChevronRight size={18} className="text-on-surface" />
-            </button>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="flex items-center justify-center p-2 rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors disabled:opacity-50 disabled:cursor-not-allowed border border-outline-variant"
+              >
+                <ChevronLeft size={18} className="text-on-surface" />
+              </button>
+              <button
+                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                className="flex items-center justify-center p-2 rounded-lg bg-surface-container hover:bg-surface-container-high transition-colors disabled:opacity-50 disabled:cursor-not-allowed border border-outline-variant"
+              >
+                <ChevronRight size={18} className="text-on-surface" />
+              </button>
+            </div>
           </div>
-        </div>
         
-        </div>
-
       </div>
     </div>
   );

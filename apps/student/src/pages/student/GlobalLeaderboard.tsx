@@ -7,12 +7,14 @@ export function GlobalLeaderboard() {
   const [searchTerm, setSearchTerm] = useState('');
   const [page, setPage] = useState(1);
   const [platform, setPlatform] = useState('lms');
+  const [timeRange, setTimeRange] = useState('all');
+  const [date, setDate] = useState('');
   const limit = 10;
 
   const { data, isLoading: loading } = useQuery({
-    queryKey: ['globalLeaderboard', page, limit, platform, searchTerm],
+    queryKey: ['globalLeaderboard', page, limit, platform, searchTerm, timeRange, date],
     queryFn: async () => {
-      const res = await api.get(`/leaderboard?page=${page}&limit=${limit}&platform=${platform}&search=${searchTerm}`);
+      const res = await api.get(`/leaderboard?page=${page}&limit=${limit}&platform=${platform}&search=${searchTerm}&timeRange=${timeRange}&date=${date}`);
       return res.data;
     }
   });
@@ -67,21 +69,42 @@ export function GlobalLeaderboard() {
           </div>
         </header>
 
-        {/* Tabs */}
-        <div className="flex gap-2 border-b border-outline-variant pb-px">
-          {tabs.map(t => (
-            <button
-              key={t.id}
-              onClick={() => { setPlatform(t.id); setPage(1); }}
-              className={`px-6 py-3 font-bold text-sm transition-colors border-b-2 ${
-                platform === t.id 
-                  ? 'border-primary text-primary' 
-                  : 'border-transparent text-outline hover:text-on-surface'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        {/* Tabs and Filters */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-outline-variant pb-px">
+          <div className="flex gap-2">
+            {tabs.map(t => (
+              <button
+                key={t.id}
+                onClick={() => { setPlatform(t.id); setPage(1); }}
+                className={`px-6 py-3 font-bold text-sm transition-colors border-b-2 ${
+                  platform === t.id 
+                    ? 'border-primary text-primary' 
+                    : 'border-transparent text-outline hover:text-on-surface'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {platform === 'lms' && (
+            <div className="flex gap-1.5 items-center text-xs font-bold bg-surface-container-low p-1.5 rounded-xl border border-outline-variant">
+              <button onClick={() => { setTimeRange('all'); setPage(1); }} className={`px-4 py-2 rounded-lg transition-colors ${timeRange === 'all' ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'}`}>ALL TIME</button>
+              <button onClick={() => { setTimeRange('today'); setPage(1); }} className={`px-4 py-2 rounded-lg transition-colors ${timeRange === 'today' ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'}`}>TODAY</button>
+              <button onClick={() => { setTimeRange('week'); setPage(1); }} className={`px-4 py-2 rounded-lg transition-colors ${timeRange === 'week' ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'}`}>THIS WEEK</button>
+              <div className="flex items-center gap-2">
+                <button onClick={() => { setTimeRange('date'); setPage(1); }} className={`px-4 py-2 rounded-lg transition-colors ${timeRange === 'date' ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'}`}>DATE</button>
+                {timeRange === 'date' && (
+                  <input 
+                    type="date" 
+                    value={date} 
+                    onChange={(e) => { setDate(e.target.value); setPage(1); }} 
+                    className="bg-surface-container-lowest border border-outline-variant text-on-surface-variant rounded-lg px-3 py-1.5 focus:outline-none focus:border-primary transition-colors text-xs font-medium"
+                  />
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Podium for Top 3 */}

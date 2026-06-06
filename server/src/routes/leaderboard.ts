@@ -17,12 +17,11 @@ router.get('/', async (req, res, next) => {
     const limit = parseInt(req.query.limit as string) || 50;
     const platform = (req.query.platform as string) || 'lms';
     const search = (req.query.search as string) || '';
-    
-    // We can expand timeRange, batch filters here if needed.
-    // Right now focusing on platform tabs and search.
+    const timeRange = (req.query.timeRange as string) || 'all';
+    const specificDate = req.query.date as string;
 
     const { redis } = require('../config/redis');
-    const cacheKey = `leaderboard:${platform}:${req.collegeId || 'public'}:${page}:${limit}:${search}`;
+    const cacheKey = `leaderboard:${platform}:${req.collegeId || 'public'}:${page}:${limit}:${search}:${timeRange}:${specificDate || 'none'}`;
     
     const cached = await redis.get(cacheKey);
     if (cached) {
@@ -32,14 +31,44 @@ router.get('/', async (req, res, next) => {
     let responseData;
 
     // Filter builder for user search
-    const userSearchFilter = search ? {
-      name: { contains: search, mode: 'insensitive' as const }
+    const searchFilter = search ? {
+      OR: [
+        { name: { contains: search, mode: 'insensitive' as const } },
+        { email: { contains: search, mode: 'insensitive' as const } }
+      ]
     } : {};
+
+    const userSearchFilter = {
+      ...searchFilter,
+      approvalStatus: 'APPROVED' as const
+    };
+
+    let submissionsWhere: any = { verdict: 'AC' };
+    
+    if (platform === 'lms' && timeRange !== 'all') {
+      const now = new Date();
+      if (timeRange === 'today') {
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        submissionsWhere.createdAt = { gte: startOfToday };
+      } else if (timeRange === 'week') {
+        const startOfWeek = new Date(now);
+        startOfWeek.setDate(now.getDate() - now.getDay());
+        startOfWeek.setHours(0, 0, 0, 0);
+        submissionsWhere.createdAt = { gte: startOfWeek };
+      } else if (timeRange === 'date' && specificDate) {
+        const dateObj = new Date(specificDate);
+        if (!isNaN(dateObj.getTime())) {
+          const nextDay = new Date(dateObj);
+          nextDay.setDate(dateObj.getDate() + 1);
+          submissionsWhere.createdAt = { gte: dateObj, lt: nextDay };
+        }
+      }
+    }
 
     if (platform === 'lms') {
       const activeUsers = await req.prisma.user.findMany({
         where: { role: 'USER', collegeId: req.collegeId, ...userSearchFilter },
-        select: { id: true, name: true, email: true, avatarUrl: true, submissions: { where: { verdict: 'AC' }, select: { problemId: true } } },
+        select: { id: true, name: true, email: true, avatarUrl: true, submissions: { where: submissionsWhere, select: { problemId: true } } },
       });
       const leaderboard = activeUsers.map((user: any) => {
         const uniqueSolves = new Set(user.submissions.map((s: any) => s.problemId)).size;
