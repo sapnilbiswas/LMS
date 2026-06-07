@@ -183,7 +183,7 @@ export class AuthService {
   }
 
   static async refresh(userId: string, oldRefreshToken: string) {
-    const user = await prisma.user.findUnique({ where: { id: userId } });
+    const user = await prisma.user.findUnique({ where: { id: userId }, include: { college: true } });
     if (!user) {
       throw new Error('User not found');
     }

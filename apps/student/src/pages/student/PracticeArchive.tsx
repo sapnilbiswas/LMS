@@ -7,6 +7,22 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { DSA_SHEETS } from '../../data/dsaSheets';
 import { useSheetProgress } from '../../utils/sheetProgress';
 
+const getCompanyLogo = (company: string) => {
+  const domains: Record<string, string> = {
+    'Meta': 'meta.com',
+    'Amazon': 'amazon.com',
+    'Google': 'google.com',
+    'Apple': 'apple.com',
+    'Microsoft': 'microsoft.com',
+    'Adobe': 'adobe.com',
+    'Netflix': 'netflix.com',
+    'Codeforces': 'codeforces.com'
+  };
+  // Handle uppercase cases just in case
+  const domain = domains[company] || domains[company.charAt(0).toUpperCase() + company.slice(1).toLowerCase()];
+  return domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=128` : null;
+};
+
 function SheetCard({ sheet }: { sheet: any }) {
   const navigate = useNavigate();
   const { solved } = useSheetProgress(sheet.id);
@@ -35,11 +51,15 @@ function SheetCard({ sheet }: { sheet: any }) {
         </div>
 
         <div className="flex flex-wrap gap-1.5">
-          {sheet.topCompanies?.map((company: string) => (
-            <span key={company} className="px-2 py-0.5 bg-surface-container-high border border-outline-variant/50 text-on-surface-variant text-[10px] rounded font-semibold tracking-wide uppercase">
-              {company}
-            </span>
-          ))}
+          {sheet.topCompanies?.map((company: string) => {
+            const logoUrl = getCompanyLogo(company);
+            return (
+              <span key={company} className="flex items-center gap-1.5 px-2 py-1 bg-surface border border-outline-variant/50 text-on-surface-variant text-[10px] rounded font-semibold tracking-wide uppercase">
+                {logoUrl && <img src={logoUrl} alt={company} className="w-3.5 h-3.5 object-contain" />}
+                {company}
+              </span>
+            );
+          })}
         </div>
 
         <p className="text-on-surface-variant text-xs leading-relaxed line-clamp-2 mt-auto">{sheet.description}</p>

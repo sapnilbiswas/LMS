@@ -45,8 +45,8 @@ export function LeetCodeProfile() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: User Card */}
         <div className="lg:col-span-3 space-y-6">
-          <div className="bg-[#282828] rounded-2xl p-6 border border-[#3e3e3e]">
-            <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${leetcode.username}`} className="w-24 h-24 rounded-2xl mx-auto mb-4 bg-[#1e1e1e]" alt="Avatar" />
+          <div className="bg-surface rounded-2xl p-6 border border-outline-variant">
+            <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${leetcode.username}`} className="w-24 h-24 rounded-2xl mx-auto mb-4 bg-surface-container-low" alt="Avatar" />
             <h2 className="text-xl font-bold text-center text-white">@{leetcode.username}</h2>
             <div className="text-center text-sm text-gray-400 mb-6">Rank: {leetcode.globalRank || 'Unranked'}</div>
             
@@ -105,23 +105,23 @@ export function LeetCodePanel({ leetcode }: { leetcode: any }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
 
         {/* Contest Rating Card — matches LMS layout */}
-        <div className="bg-[#282828] rounded-xl p-4 flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
-          <div className="flex justify-between items-start text-xs text-[#eff2f699] mb-4">
+        <div className="bg-surface rounded-xl p-4 flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
+          <div className="flex justify-between items-start text-xs text-on-surface-variant mb-4">
             <div>
               <div className="mb-1 text-sm font-medium">Contest Rating</div>
-              <div className="text-2xl font-bold text-[#f0f0f0]">{leetcode.rating}</div>
+              <div className="text-2xl font-bold text-on-surface">{leetcode.rating}</div>
             </div>
             <div>
               <div className="mb-1">Global Ranking</div>
-              <div className="text-[#f0f0f0] font-bold">{leetcode.globalRank ? leetcode.globalRank.toLocaleString() : '-'}</div>
+              <div className="text-on-surface font-bold">{leetcode.globalRank ? leetcode.globalRank.toLocaleString() : '-'}</div>
             </div>
             <div>
               <div className="mb-1">Streak</div>
-              <div className="text-[#f0f0f0] font-bold">{leetcode.streak || 0}</div>
+              <div className="text-on-surface font-bold">{leetcode.streak || 0}</div>
             </div>
           </div>
 
-          <div className="bg-[#1e1e1e] p-3 rounded-xl flex justify-between items-center mt-auto">
+          <div className="bg-surface-container-low p-3 rounded-xl flex justify-between items-center mt-auto">
             <div>
               <div className="text-gray-400 text-xs mb-1">Current Streak</div>
               <div className="text-lg font-bold text-white">{leetcode.streak || 0} <span className="text-sm text-gray-400 font-normal">days</span></div>
@@ -131,7 +131,7 @@ export function LeetCodePanel({ leetcode }: { leetcode: any }) {
         </div>
 
         {/* Problem Solving Donut + Breakdown — matches LMS layout */}
-        <div className="bg-[#282828] rounded-xl p-4 flex items-center shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
+        <div className="bg-surface rounded-xl p-4 flex items-center shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
           <div className="flex flex-1 items-center justify-center relative w-32 h-32">
             <svg className="w-28 h-28 transform -rotate-90" viewBox="0 0 100 100">
               {easyBgL > 0 && <circle cx="50" cy="50" r="42" stroke="#2cbb5d" opacity="0.15" strokeWidth="3" fill="transparent" strokeDasharray={`${easyBgL} ${circ}`} strokeDashoffset={easyOffset} strokeLinecap="round" />}
@@ -143,8 +143,8 @@ export function LeetCodePanel({ leetcode }: { leetcode: any }) {
               {hardBgL > 0 && <circle cx="50" cy="50" r="42" stroke="#ef4743" strokeWidth="4" fill="transparent" strokeDasharray={`${hardBgL} ${circ}`} strokeDashoffset={hardOffset} strokeLinecap="round" />}
             </svg>
             <div className="absolute flex flex-col items-center justify-center">
-              <span className="text-2xl font-bold text-[#f0f0f0] leading-none">{leetcode.totalSolved}</span>
-              <span className="text-[10px] text-[#eff2f699] mt-0.5 border-t border-[#3e3e3e] pt-0.5 px-1 font-medium">Solved</span>
+              <span className="text-2xl font-bold text-on-surface leading-none">{leetcode.totalSolved}</span>
+              <span className="text-[10px] text-on-surface-variant mt-0.5 border-t border-outline-variant pt-0.5 px-1 font-medium">Solved</span>
             </div>
           </div>
 
@@ -153,27 +153,27 @@ export function LeetCodePanel({ leetcode }: { leetcode: any }) {
             <div className="flex flex-col gap-1 w-full">
               <div className="flex justify-between font-medium">
                 <span className="text-[#2cbb5d]">Easy</span>
-                <span><span className="text-[#f0f0f0] font-bold">{leetcode.solvedEasy}</span></span>
+                <span><span className="text-on-surface font-bold">{leetcode.solvedEasy}</span></span>
               </div>
-              <div className="h-1.5 w-full bg-[#1a1a1a] rounded-full overflow-hidden">
+              <div className="h-1.5 w-full bg-background rounded-full overflow-hidden">
                 <div className="h-full bg-[#2cbb5d] rounded-full" style={{ width: `${Math.min(100, (leetcode.solvedEasy / (total || 1)) * 100)}%` }}></div>
               </div>
             </div>
             <div className="flex flex-col gap-1 w-full">
               <div className="flex justify-between font-medium">
                 <span className="text-[#ffc01e]">Med.</span>
-                <span><span className="text-[#f0f0f0] font-bold">{leetcode.solvedMedium}</span></span>
+                <span><span className="text-on-surface font-bold">{leetcode.solvedMedium}</span></span>
               </div>
-              <div className="h-1.5 w-full bg-[#1a1a1a] rounded-full overflow-hidden">
+              <div className="h-1.5 w-full bg-background rounded-full overflow-hidden">
                 <div className="h-full bg-[#ffc01e] rounded-full" style={{ width: `${Math.min(100, (leetcode.solvedMedium / (total || 1)) * 100)}%` }}></div>
               </div>
             </div>
             <div className="flex flex-col gap-1 w-full">
               <div className="flex justify-between font-medium">
                 <span className="text-[#ef4743]">Hard</span>
-                <span><span className="text-[#f0f0f0] font-bold">{leetcode.solvedHard}</span></span>
+                <span><span className="text-on-surface font-bold">{leetcode.solvedHard}</span></span>
               </div>
-              <div className="h-1.5 w-full bg-[#1a1a1a] rounded-full overflow-hidden">
+              <div className="h-1.5 w-full bg-background rounded-full overflow-hidden">
                 <div className="h-full bg-[#ef4743] rounded-full" style={{ width: `${Math.min(100, (leetcode.solvedHard / (total || 1)) * 100)}%` }}></div>
               </div>
             </div>
@@ -193,7 +193,7 @@ export function LeetCodePanel({ leetcode }: { leetcode: any }) {
       {/* Activity Heatmap */}
       <PlatformHeatmap
         platform="leetcode"
-        statRight={<>Max streak: <span className="text-[#f0f0f0]">{leetcode.streak || 0}</span></>}
+        statRight={<>Max streak: <span className="text-on-surface">{leetcode.streak || 0}</span></>}
         colors={['#5a3e00', '#8B6914', '#c99a2e', '#ffa116']}
       />
     </div>

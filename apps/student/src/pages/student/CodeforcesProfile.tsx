@@ -45,8 +45,8 @@ export function CodeforcesProfile({ username }: { username?: string }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: User Card */}
         <div className="lg:col-span-3 space-y-6">
-          <div className="bg-[#282828] rounded-2xl p-6 border border-[#3e3e3e]">
-            <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${cf.username}`} className="w-24 h-24 rounded-2xl mx-auto mb-4 bg-[#1e1e1e]" alt="Avatar" />
+          <div className="bg-surface rounded-2xl p-6 border border-outline-variant">
+            <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${cf.username}`} className="w-24 h-24 rounded-2xl mx-auto mb-4 bg-surface-container-low" alt="Avatar" />
             <h2 className="text-xl font-bold text-center text-white">@{cf.username}</h2>
             <div className="text-center text-sm font-bold capitalize text-gray-400 mb-6" style={{ color: getCfColor(cf.rating) }}>{cf.rank}</div>
             
@@ -94,28 +94,28 @@ export function CodeforcesPanel({ cf }: { cf: any }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
 
         {/* Contest Rating Card — matches LMS layout */}
-        <div className="bg-[#282828] rounded-xl p-4 flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
-          <div className="flex justify-between items-start text-xs text-[#eff2f699] mb-4">
+        <div className="bg-surface rounded-xl p-4 flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
+          <div className="flex justify-between items-start text-xs text-on-surface-variant mb-4">
             <div>
               <div className="mb-1 text-sm font-medium">Contest Rating</div>
-              <div className="text-2xl font-bold text-[#f0f0f0]">{cf.rating}</div>
+              <div className="text-2xl font-bold text-on-surface">{cf.rating}</div>
             </div>
             <div>
               <div className="mb-1">Max Rating</div>
-              <div className="text-[#f0f0f0] font-bold">{cf.maxRating}</div>
+              <div className="text-on-surface font-bold">{cf.maxRating}</div>
             </div>
             <div>
               <div className="mb-1">Contests</div>
-              <div className="text-[#f0f0f0] font-bold">{cf.contestCount}</div>
+              <div className="text-on-surface font-bold">{cf.contestCount}</div>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 mt-auto">
-            <div className="bg-[#1e1e1e] p-3 rounded-xl">
+            <div className="bg-surface-container-low p-3 rounded-xl">
               <div className="text-gray-400 text-xs mb-1">Rank</div>
               <div className="text-sm font-bold capitalize" style={{ color: getCfColor(cf.rating) }}>{cf.rank}</div>
             </div>
-            <div className="bg-[#1e1e1e] p-3 rounded-xl flex justify-between items-center">
+            <div className="bg-surface-container-low p-3 rounded-xl flex justify-between items-center">
               <div>
                 <div className="text-gray-400 text-xs mb-1">Streak</div>
                 <div className="text-sm font-bold text-white">{cf.streak || 0} <span className="text-xs text-gray-400 font-normal">days</span></div>
@@ -126,15 +126,15 @@ export function CodeforcesPanel({ cf }: { cf: any }) {
         </div>
 
         {/* Problem Solving Card — simple donut like LMS */}
-        <div className="bg-[#282828] rounded-xl p-4 flex items-center shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
+        <div className="bg-surface rounded-xl p-4 flex items-center shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
           <div className="flex flex-1 items-center justify-center relative w-32 h-32">
             <svg className="w-28 h-28 transform -rotate-90" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="42" stroke="#3e3e3e" strokeWidth="3" fill="transparent" />
               {solvedArc > 0 && <circle cx="50" cy="50" r="42" stroke="#3b82f6" strokeWidth="4" fill="transparent" strokeDasharray={`${solvedArc} ${circ}`} strokeLinecap="round" />}
             </svg>
             <div className="absolute flex flex-col items-center justify-center">
-              <span className="text-2xl font-bold text-[#f0f0f0] leading-none">{solved}</span>
-              <span className="text-[10px] text-[#eff2f699] mt-0.5 border-t border-[#3e3e3e] pt-0.5 px-1 font-medium">Solved</span>
+              <span className="text-2xl font-bold text-on-surface leading-none">{solved}</span>
+              <span className="text-[10px] text-on-surface-variant mt-0.5 border-t border-outline-variant pt-0.5 px-1 font-medium">Solved</span>
             </div>
           </div>
 
@@ -143,27 +143,27 @@ export function CodeforcesPanel({ cf }: { cf: any }) {
             <div className="flex flex-col gap-1 w-full">
               <div className="flex justify-between font-medium">
                 <span className="text-[#3b82f6]">Rating</span>
-                <span className="text-[#f0f0f0] font-bold">{cf.rating}</span>
+                <span className="text-on-surface font-bold">{cf.rating}</span>
               </div>
-              <div className="h-1.5 w-full bg-[#1a1a1a] rounded-full overflow-hidden">
+              <div className="h-1.5 w-full bg-background rounded-full overflow-hidden">
                 <div className="h-full bg-[#3b82f6] rounded-full" style={{ width: `${Math.min(100, (cf.rating / 3000) * 100)}%` }}></div>
               </div>
             </div>
             <div className="flex flex-col gap-1 w-full">
               <div className="flex justify-between font-medium">
                 <span className="text-[#60a5fa]">Max Rating</span>
-                <span className="text-[#f0f0f0] font-bold">{cf.maxRating}</span>
+                <span className="text-on-surface font-bold">{cf.maxRating}</span>
               </div>
-              <div className="h-1.5 w-full bg-[#1a1a1a] rounded-full overflow-hidden">
+              <div className="h-1.5 w-full bg-background rounded-full overflow-hidden">
                 <div className="h-full bg-[#60a5fa] rounded-full" style={{ width: `${Math.min(100, (cf.maxRating / 3000) * 100)}%` }}></div>
               </div>
             </div>
             <div className="flex flex-col gap-1 w-full">
               <div className="flex justify-between font-medium">
                 <span className="text-[#93c5fd]">Contests</span>
-                <span className="text-[#f0f0f0] font-bold">{cf.contestCount}</span>
+                <span className="text-on-surface font-bold">{cf.contestCount}</span>
               </div>
-              <div className="h-1.5 w-full bg-[#1a1a1a] rounded-full overflow-hidden">
+              <div className="h-1.5 w-full bg-background rounded-full overflow-hidden">
                 <div className="h-full bg-[#93c5fd] rounded-full" style={{ width: `${Math.min(100, (cf.contestCount / 100) * 100)}%` }}></div>
               </div>
             </div>
@@ -184,7 +184,7 @@ export function CodeforcesPanel({ cf }: { cf: any }) {
       {/* Activity Heatmap */}
       <PlatformHeatmap
         platform="codeforces"
-        statRight={<>Streak: <span className="text-[#f0f0f0]">{cf.streak || 0}</span></>}
+        statRight={<>Streak: <span className="text-on-surface">{cf.streak || 0}</span></>}
         colors={['#1e3a8a', '#1d4ed8', '#3b82f6', '#60a5fa']}
       />
     </div>

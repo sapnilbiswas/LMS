@@ -94,9 +94,9 @@ export class LeaderboardService {
         }
       }
 
-      // Encode score for Redis Sorted Set: Solved Count * 100,000 - Penalty
+      // Encode score for Redis Sorted Set: Solved Count * 10,000,000 - Penalty
       // This ensures higher solved count always wins, and lower penalty wins ties.
-      finalScore = (solvedCount * 100000) - totalPenalty;
+      finalScore = (solvedCount * 10000000) - totalPenalty;
     }
 
     const key = `leaderboard:${contestId}`;

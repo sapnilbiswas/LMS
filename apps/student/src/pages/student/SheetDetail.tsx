@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { ChevronDown, ExternalLink, Check, ArrowLeft, Loader2, Link as LinkIcon, Plus } from 'lucide-react';
 import { DSA_SHEETS } from '../../data/dsaSheets';
 import { useSheetProgress } from '../../utils/sheetProgress';
-import { useLeetCodeSolvedSlugs } from '../../hooks/useLeetCodeSolvedSlugs';
+import { useCodeforcesSolvedSlugs } from '../../hooks/useCodeforcesSolvedSlugs';
 
 // --- Progress Ring SVG ---
 function ProgressRing({ solved, total }: { solved: number; total: number }) {
@@ -104,37 +104,48 @@ const getCompanyLogo = (company: string) => {
     'Apple': 'apple.com',
     'Microsoft': 'microsoft.com',
     'Adobe': 'adobe.com',
-    'Netflix': 'netflix.com'
+    'Netflix': 'netflix.com',
+    'Codeforces': 'codeforces.com'
   };
   const domain = domains[company];
   return domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=128` : null;
 };
 
 // --- Topic Group ---
-function TopicGroup({ topic, problems, sheetId, solvedMap, toggle, leetCodeSlugs }: any) {
+function TopicGroup({ topic, problems, sheetId, solvedMap, toggle, isCodeforcesSheet, cfSolvedSet }: any) {
   const [isOpen, setIsOpen] = useState(true);
 
   const totalInTopic = problems.length;
-  const solvedInTopic = problems.filter((p: any) => 
-    solvedMap[String(p.id)] || (p.leetcodeSlug && leetCodeSlugs.includes(p.leetcodeSlug))
-  ).length;
+  const solvedInTopic = problems.filter((p: any) => {
+    let isSolved = solvedMap[String(p.id)];
+    if (isCodeforcesSheet && p.codeforcesUrl && cfSolvedSet) {
+      const cfMatch = p.codeforcesUrl.match(/problem\/(\d+)\/([A-Z0-9]+)/);
+      if (cfMatch) {
+        const key = `${cfMatch[1]}/${cfMatch[2]}`;
+        if (cfSolvedSet.has(key)) {
+          isSolved = true;
+        }
+      }
+    }
+    return isSolved;
+  }).length;
   
   const topicPercent = totalInTopic > 0 ? (solvedInTopic / totalInTopic) * 100 : 0;
 
   return (
-    <div className="bg-[#1a1a1a] border border-[#3e3e3e] rounded-xl overflow-hidden mb-3">
+    <div className="bg-background border border-outline-variant rounded-xl overflow-hidden mb-3">
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between p-4 bg-[#282828] hover:bg-[#333333] transition-colors"
+        className="w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-container-high transition-colors"
       >
         <div className="flex items-center gap-3">
           <ChevronDown className={`text-gray-400 transition-transform ${isOpen ? '' : '-rotate-90'}`} size={18} />
           <span className="font-bold text-white">{topic}</span>
-          <span className="text-xs text-gray-400 bg-[#1a1a1a] px-2 py-0.5 rounded-full border border-[#3e3e3e]">
+          <span className="text-xs text-gray-400 bg-background px-2 py-0.5 rounded-full border border-outline-variant">
             {solvedInTopic}/{totalInTopic}
           </span>
         </div>
-        <div className="w-24 h-1.5 bg-[#1a1a1a] rounded-full overflow-hidden">
+        <div className="w-24 h-1.5 bg-background rounded-full overflow-hidden">
           <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${topicPercent}%` }} />
         </div>
       </button>
@@ -143,72 +154,95 @@ function TopicGroup({ topic, problems, sheetId, solvedMap, toggle, leetCodeSlugs
         <div className="w-full overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[600px]">
             <thead>
-              <tr className="border-b border-[#3e3e3e] bg-[#1a1a1a]">
+              <tr className="border-b border-outline-variant bg-background">
                 <th className="py-3 px-4 font-bold text-gray-400 text-xs w-16 text-center">Status</th>
                 <th className="py-3 px-4 font-bold text-gray-400 text-xs">Problem</th>
-                <th className="py-3 px-4 font-bold text-gray-400 text-xs w-28">Difficulty</th>
-                <th className="py-3 px-4 font-bold text-gray-400 text-xs w-32">Companies</th>
+                {isCodeforcesSheet ? (
+                  <th className="py-3 px-4 font-bold text-gray-400 text-xs w-28">Rating</th>
+                ) : (
+                  <>
+                    <th className="py-3 px-4 font-bold text-gray-400 text-xs w-28">Difficulty</th>
+                    <th className="py-3 px-4 font-bold text-gray-400 text-xs w-32">Companies</th>
+                  </>
+                )}
                 <th className="py-3 px-4 font-bold text-gray-400 text-xs w-24 text-right">Action</th>
               </tr>
             </thead>
             <tbody>
               {problems.map((problem: any) => {
-                const isAutoSolved = problem.leetcodeSlug && leetCodeSlugs.includes(problem.leetcodeSlug);
-                const isManuallySolved = solvedMap[String(problem.id)];
-                const isSolved = isAutoSolved || isManuallySolved;
+                let isSolved = solvedMap[String(problem.id)];
+                
+                if (isCodeforcesSheet && problem.codeforcesUrl && cfSolvedSet) {
+                  const cfMatch = problem.codeforcesUrl.match(/problem\/(\d+)\/([A-Z0-9]+)/);
+                  if (cfMatch) {
+                    const key = `${cfMatch[1]}/${cfMatch[2]}`;
+                    if (cfSolvedSet.has(key)) {
+                      isSolved = true;
+                    }
+                  }
+                }
 
                 return (
-                  <tr key={problem.id} className={`border-b border-[#3e3e3e]/50 hover:bg-[#282828] transition-colors ${isSolved ? 'opacity-70' : ''}`}>
+                  <tr key={problem.id} className={`border-b border-outline-variant/50 hover:bg-surface transition-colors`}>
                     <td className="py-3 px-4 text-center">
                       <button
-                        onClick={() => { if (!isAutoSolved) toggle(problem.id); }}
-                        disabled={isAutoSolved}
-                        className={`w-5 h-5 mx-auto rounded-full border-2 flex items-center justify-center transition-all ${
-                          isAutoSolved ? 'bg-[#ffa116]/20 border-[#ffa116]' :
-                          isSolved ? 'bg-green-500 border-green-500' : 'border-gray-500 hover:border-gray-300 cursor-pointer'
+                        onClick={() => toggle(problem.id)}
+                        className={`w-5 h-5 mx-auto rounded-full border-2 flex items-center justify-center transition-all cursor-pointer ${
+                          isSolved ? 'bg-green-500 border-green-500' : 'border-gray-500 hover:border-gray-300'
                         }`}
                       >
-                        {isAutoSolved ? <Check size={12} className="text-[#ffa116]" /> :
-                        isSolved ? <Check size={12} className="text-white" /> : null}
+                        {isSolved ? <Check size={12} className="text-white" /> : null}
                       </button>
                     </td>
                     <td className="py-3 px-4 font-medium">
-                      <span className={`text-[15px] ${isSolved ? 'line-through text-gray-500' : 'text-[#a855f7]'}`}>
+                      <span className={`text-[15px] ${isSolved ? 'text-green-500' : 'text-[#a855f7]'}`}>
                         {problem.title}
-                        {isAutoSolved && <span className="ml-2 text-[10px] bg-[#ffa116]/10 text-[#ffa116] border border-[#ffa116]/30 px-1.5 py-0.5 rounded font-bold">LC</span>}
                       </span>
                     </td>
                     <td className="py-3 px-4">
-                      <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
-                        problem.difficulty === 'Easy' ? 'bg-green-500/20 text-green-400' :
-                        problem.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                        'bg-red-500/20 text-red-400'
-                      }`}>
-                        {problem.difficulty}
-                      </span>
+                      {isCodeforcesSheet ? (
+                        <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
+                          (problem.rating || 800) < 1200 ? 'bg-green-500/20 text-green-400' :
+                          (problem.rating || 800) < 1600 ? 'bg-blue-500/20 text-blue-400' :
+                          (problem.rating || 800) < 1900 ? 'bg-purple-500/20 text-purple-400' :
+                          'bg-red-500/20 text-red-400'
+                        }`}>
+                          {problem.rating || 800}
+                        </span>
+                      ) : (
+                        <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${
+                          problem.difficulty === 'Easy' ? 'bg-green-500/20 text-green-400' :
+                          problem.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' :
+                          'bg-red-500/20 text-red-400'
+                        }`}>
+                          {problem.difficulty}
+                        </span>
+                      )}
                     </td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center -space-x-2">
-                        {(problem.companies || []).slice(0, 4).map((c: string, idx: number) => {
-                          const logoUrl = getCompanyLogo(c);
-                          return logoUrl ? (
-                            <img key={idx} src={logoUrl} alt={c} title={c} className="w-6 h-6 rounded-full border border-[#282828] bg-white object-contain p-0.5" />
-                          ) : (
-                            <div key={idx} title={c} className="w-6 h-6 rounded-full border border-[#282828] bg-gray-600 flex items-center justify-center text-[8px] font-bold text-white uppercase">{c.slice(0,2)}</div>
-                          );
-                        })}
-                      </div>
-                    </td>
+                    {!isCodeforcesSheet && (
+                      <td className="py-3 px-4">
+                        <div className="flex items-center -space-x-2">
+                          {(problem.companies || []).slice(0, 4).map((c: string, idx: number) => {
+                            const logoUrl = getCompanyLogo(c);
+                            return logoUrl ? (
+                              <img key={idx} src={logoUrl} alt={c} title={c} className="w-6 h-6 rounded-full border border-surface bg-white object-contain p-0.5" />
+                            ) : (
+                              <div key={idx} title={c} className="w-6 h-6 rounded-full border border-surface bg-gray-600 flex items-center justify-center text-[8px] font-bold text-white uppercase">{c.slice(0,2)}</div>
+                            );
+                          })}
+                        </div>
+                      </td>
+                    )}
                     <td className="py-3 px-4 text-right">
                       {problem.leetcodeUrl && (
                         <a href={problem.leetcodeUrl} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-white font-semibold transition-colors bg-[#3e3e3e] hover:bg-[#4e4e4e] px-2 py-1 rounded">
+                          className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-white font-semibold transition-colors bg-surface-container-high hover:bg-surface-container-highest px-2 py-1 rounded">
                           Solve <ExternalLink size={12} />
                         </a>
                       )}
                       {problem.codeforcesUrl && (
                         <a href={problem.codeforcesUrl} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-red-400 font-semibold transition-colors bg-[#3e3e3e] hover:bg-[#4e4e4e] px-2 py-1 rounded">
+                          className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-red-400 font-semibold transition-colors bg-surface-container-high hover:bg-surface-container-highest px-2 py-1 rounded">
                           Solve <ExternalLink size={12} />
                         </a>
                       )}
@@ -229,6 +263,8 @@ export function SheetDetail() {
   const { sheetId } = useParams();
   const baseSheet = DSA_SHEETS.find(s => s.id === sheetId);
   const { solvedMap, toggle } = useSheetProgress(sheetId || '');
+  const { solvedSet, isConnected } = useCodeforcesSolvedSlugs();
+  const isCodeforcesSheet = baseSheet?.topCompanies?.includes('Codeforces') || sheetId === 'harsh-bhaiya-cp';
   
   // Custom Sheet Storage
   const [customProblems, setCustomProblems] = useState<any[]>(() => {
@@ -247,7 +283,6 @@ export function SheetDetail() {
   };
 
   const isLeetCodeSheet = sheetId === 'blind75';
-  const { solvedSlugs, isLoading: lcLoading, isConnected: lcConnected, profileLoading } = useLeetCodeSolvedSlugs();
 
   if (!baseSheet) {
     return <div className="p-8 text-on-surface">Sheet not found</div>;
@@ -256,24 +291,39 @@ export function SheetDetail() {
   const allProblems = baseSheet.isCustom ? customProblems : baseSheet.problems;
   const total = baseSheet.totalProblems || allProblems.length;
 
-  // Calculate actual solved stats combining manual + LeetCode auto-sync
+  // Calculate actual solved stats combining manual
   const combinedSolved = useMemo(() => {
-    let easy = 0, medium = 0, hard = 0, totalSolved = 0, autoCount = 0, manualCount = 0;
+    let easy = 0, medium = 0, hard = 0, totalSolved = 0;
+    let r1200 = 0, r1600 = 0, r1900 = 0;
     
     allProblems.forEach(p => {
-      const auto = isLeetCodeSheet && p.leetcodeSlug && solvedSlugs.includes(p.leetcodeSlug);
-      const manual = solvedMap[String(p.id)];
-      if (auto || manual) {
+      let isSolved = solvedMap[String(p.id)];
+      if (isCodeforcesSheet && p.codeforcesUrl && solvedSet) {
+        const cfMatch = p.codeforcesUrl.match(/problem\/(\d+)\/([A-Z0-9]+)/);
+        if (cfMatch) {
+          const key = `${cfMatch[1]}/${cfMatch[2]}`;
+          if (solvedSet.has(key)) {
+            isSolved = true;
+          }
+        }
+      }
+
+      if (isSolved) {
         totalSolved++;
-        if (auto) autoCount++;
-        else manualCount++;
-        if (p.difficulty === 'Easy') easy++;
-        if (p.difficulty === 'Medium') medium++;
-        if (p.difficulty === 'Hard') hard++;
+        if (isCodeforcesSheet) {
+          const r = p.rating || 800;
+          if (r < 1200) r1200++;
+          else if (r < 1600) r1600++;
+          else r1900++;
+        } else {
+          if (p.difficulty === 'Easy') easy++;
+          if (p.difficulty === 'Medium') medium++;
+          if (p.difficulty === 'Hard') hard++;
+        }
       }
     });
-    return { easy, medium, hard, total: totalSolved, autoCount, manualCount };
-  }, [allProblems, solvedMap, solvedSlugs, isLeetCodeSheet]);
+    return { easy, medium, hard, r1200, r1600, r1900, total: totalSolved };
+  }, [allProblems, solvedMap, isCodeforcesSheet, solvedSet]);
 
   const topics = Array.from(new Set(allProblems.map(p => p.topic)));
 
@@ -284,25 +334,11 @@ export function SheetDetail() {
           <ArrowLeft size={16} /> Back to Practice
         </Link>
 
-        {isLeetCodeSheet && !profileLoading && !lcConnected && (
-          <div className="mb-6 bg-surface border border-outline-variant rounded-xl p-4 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-[#ffa116]/10 text-[#ffa116] rounded-lg"><LinkIcon size={20} /></div>
-              <div>
-                <h4 className="font-bold text-on-surface text-sm">Connect your LeetCode account</h4>
-                <p className="text-xs text-on-surface-variant">Auto-sync your accepted submissions directly into this sheet.</p>
-              </div>
-            </div>
-            <Link to="/app/profile/leetcode" className="px-4 py-2 bg-[#ffa116] text-black font-bold text-sm rounded-lg hover:bg-[#ffa116]/90 transition-colors">Connect</Link>
-          </div>
-        )}
-
         <div className="flex items-center gap-4 mb-8">
           <span className="text-5xl">{baseSheet.icon}</span>
           <div>
             <h1 className="font-headline-lg font-bold text-on-surface flex items-center gap-3">
               {baseSheet.title}
-              {lcLoading && isLeetCodeSheet && <span className="flex items-center gap-1.5 text-xs font-medium text-[#ffa116] bg-[#ffa116]/10 px-2 py-1 rounded-full"><Loader2 size={12} className="animate-spin" /> Syncing LC...</span>}
             </h1>
             <p className="text-on-surface-variant font-body-sm mt-1">{baseSheet.subtitle}</p>
           </div>
@@ -316,11 +352,12 @@ export function SheetDetail() {
               <TopicGroup 
                 key={topic} 
                 topic={topic} 
-                problems={allProblems.filter(p => p.topic === topic)}
+                problems={allProblems.filter((p: any) => p.topic === topic)}
                 sheetId={baseSheet.id}
                 solvedMap={solvedMap}
                 toggle={toggle}
-                leetCodeSlugs={isLeetCodeSheet ? solvedSlugs : []}
+                isCodeforcesSheet={isCodeforcesSheet}
+                cfSolvedSet={solvedSet}
               />
             ))}
 
@@ -338,26 +375,38 @@ export function SheetDetail() {
                 <ProgressRing solved={combinedSolved.total} total={total} />
               </div>
               <div className="grid grid-cols-3 gap-3 text-center mb-4">
-                <div className="bg-surface-container-low p-2 rounded-xl border border-outline-variant/50">
-                  <div className="text-green-400 font-bold text-xl">{combinedSolved.easy}</div>
-                  <div className="text-on-surface-variant text-[10px] uppercase tracking-wider font-bold mt-1">Easy</div>
-                </div>
-                <div className="bg-surface-container-low p-2 rounded-xl border border-outline-variant/50">
-                  <div className="text-yellow-400 font-bold text-xl">{combinedSolved.medium}</div>
-                  <div className="text-on-surface-variant text-[10px] uppercase tracking-wider font-bold mt-1">Medium</div>
-                </div>
-                <div className="bg-surface-container-low p-2 rounded-xl border border-outline-variant/50">
-                  <div className="text-red-400 font-bold text-xl">{combinedSolved.hard}</div>
-                  <div className="text-on-surface-variant text-[10px] uppercase tracking-wider font-bold mt-1">Hard</div>
-                </div>
+                {isCodeforcesSheet ? (
+                  <>
+                    <div className="bg-surface-container-low p-2 rounded-xl border border-outline-variant/50">
+                      <div className="text-green-400 font-bold text-xl">{combinedSolved.r1200}</div>
+                      <div className="text-on-surface-variant text-[10px] uppercase tracking-wider font-bold mt-1">&lt;1200</div>
+                    </div>
+                    <div className="bg-surface-container-low p-2 rounded-xl border border-outline-variant/50">
+                      <div className="text-blue-400 font-bold text-xl">{combinedSolved.r1600}</div>
+                      <div className="text-on-surface-variant text-[10px] uppercase tracking-wider font-bold mt-1">1200-1599</div>
+                    </div>
+                    <div className="bg-surface-container-low p-2 rounded-xl border border-outline-variant/50">
+                      <div className="text-purple-400 font-bold text-xl">{combinedSolved.r1900}</div>
+                      <div className="text-on-surface-variant text-[10px] uppercase tracking-wider font-bold mt-1">&gt;=1600</div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="bg-surface-container-low p-2 rounded-xl border border-outline-variant/50">
+                      <div className="text-green-400 font-bold text-xl">{combinedSolved.easy}</div>
+                      <div className="text-on-surface-variant text-[10px] uppercase tracking-wider font-bold mt-1">Easy</div>
+                    </div>
+                    <div className="bg-surface-container-low p-2 rounded-xl border border-outline-variant/50">
+                      <div className="text-yellow-400 font-bold text-xl">{combinedSolved.medium}</div>
+                      <div className="text-on-surface-variant text-[10px] uppercase tracking-wider font-bold mt-1">Medium</div>
+                    </div>
+                    <div className="bg-surface-container-low p-2 rounded-xl border border-outline-variant/50">
+                      <div className="text-red-400 font-bold text-xl">{combinedSolved.hard}</div>
+                      <div className="text-on-surface-variant text-[10px] uppercase tracking-wider font-bold mt-1">Hard</div>
+                    </div>
+                  </>
+                )}
               </div>
-
-              {isLeetCodeSheet && (combinedSolved.autoCount > 0 || combinedSolved.manualCount > 0) && (
-                <div className="mt-4 pt-4 border-t border-outline-variant/50 text-xs text-on-surface-variant flex justify-between">
-                  <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#ffa116]"></span> Auto-Synced: <b>{combinedSolved.autoCount}</b></span>
-                  <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-primary"></span> Manual: <b>{combinedSolved.manualCount}</b></span>
-                </div>
-              )}
             </div>
 
             <div className="bg-surface border border-outline-variant rounded-2xl p-6 shadow-xl">
@@ -366,14 +415,29 @@ export function SheetDetail() {
                 {topics.map(topic => {
                   const pList = allProblems.filter(p => p.topic === topic);
                   const tTotal = pList.length;
-                  const tSolved = pList.filter(p => solvedMap[String(p.id)] || (isLeetCodeSheet && p.leetcodeSlug && solvedSlugs.includes(p.leetcodeSlug))).length;
+                  const tSolved = pList.filter(p => {
+                    let isSolved = solvedMap[String(p.id)];
+                    if (isCodeforcesSheet && p.codeforcesUrl && solvedSet) {
+                      const cfMatch = p.codeforcesUrl.match(/problem\/(\d+)\/([A-Z0-9]+)/);
+                      if (cfMatch) {
+                        const key = `${cfMatch[1]}/${cfMatch[2]}`;
+                        if (solvedSet.has(key)) {
+                          isSolved = true;
+                        }
+                      }
+                    }
+                    return isSolved;
+                  }).length;
                   const tPercent = tTotal > 0 ? (tSolved / tTotal) * 100 : 0;
                   return (
-                    <div key={topic} className="flex items-center gap-3 text-sm">
-                      <div className="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+                    <div key={topic} className="flex flex-col gap-1.5 mb-1">
+                      <div className="flex justify-between items-center text-xs">
+                        <span className="font-semibold text-on-surface truncate pr-2">{topic}</span>
+                        <span className="text-on-surface-variant w-10 text-right tabular-nums">{tSolved}/{tTotal}</span>
+                      </div>
+                      <div className="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
                         <div className="h-full bg-primary rounded-full" style={{ width: `${tPercent}%` }} />
                       </div>
-                      <span className="text-on-surface-variant text-xs w-10 text-right tabular-nums">{tSolved}/{tTotal}</span>
                     </div>
                   );
                 })}

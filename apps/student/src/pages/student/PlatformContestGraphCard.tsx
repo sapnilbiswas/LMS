@@ -28,10 +28,10 @@ export function PlatformContestGraphCard({ platform, rating, globalRank, attende
     if (active && payload && payload.length) {
       const data = payload[0].payload;
       return (
-        <div className="bg-[#282828] border border-[#3e3e3e] p-2 rounded-lg shadow-lg text-xs">
+        <div className="bg-surface border border-outline-variant p-2 rounded-lg shadow-lg text-xs">
           <p className="text-white font-medium mb-1">{data.contestName}</p>
-          <p className="text-[#eff2f699]">{data.date}</p>
-          <p className="text-[#f0f0f0] font-bold mt-1">Rating: {data.rating}</p>
+          <p className="text-on-surface-variant">{data.date}</p>
+          <p className="text-on-surface font-bold mt-1">Rating: {data.rating}</p>
         </div>
       );
     }
@@ -39,19 +39,19 @@ export function PlatformContestGraphCard({ platform, rating, globalRank, attende
   };
 
   return (
-    <div className="bg-[#282828] rounded-xl p-4 lg:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.3)] flex flex-col w-full h-72">
-      <div className="flex justify-between items-start text-xs text-[#eff2f699] mb-6">
+    <div className="bg-surface rounded-xl p-4 lg:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.3)] flex flex-col w-full h-72">
+      <div className="flex justify-between items-start text-xs text-on-surface-variant mb-6">
         <div>
           <div className="mb-1 text-sm font-medium">Contest Rating</div>
-          <div className="text-2xl font-bold text-[#f0f0f0]">{rating || '-'}</div>
+          <div className="text-2xl font-bold text-on-surface">{rating || '-'}</div>
         </div>
         <div>
           <div className="mb-1">Global Ranking</div>
-          <div className="text-[#f0f0f0] font-bold">{globalRank || '-'}</div>
+          <div className="text-on-surface font-bold">{globalRank || '-'}</div>
         </div>
         <div>
           <div className="mb-1">Attended</div>
-          <div className="text-[#f0f0f0] font-bold">{attended || history.length || '-'}</div>
+          <div className="text-on-surface font-bold">{attended || history.length || '-'}</div>
         </div>
       </div>
 
@@ -93,7 +93,7 @@ export function PlatformContestGraphCard({ platform, rating, globalRank, attende
             </AreaChart>
           </ResponsiveContainer>
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-[#eff2f699] text-sm">
+          <div className="absolute inset-0 flex items-center justify-center text-on-surface-variant text-sm">
             No contest history found.
           </div>
         )}

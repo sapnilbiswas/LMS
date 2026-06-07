@@ -38,7 +38,7 @@ export function Signup() {
         setPendingApproval(true);
       } else {
         localStorage.setItem('has_completed_onboarding', 'true');
-        login(data.accessToken, data.user);
+        login(data.accessToken, { ...data.user, collegeName: data.college?.name });
         navigate('/app', { replace: true });
       }
     } catch (err: any) {

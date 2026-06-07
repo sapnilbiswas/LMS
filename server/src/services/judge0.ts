@@ -123,13 +123,32 @@ export class Judge0Service {
     const languageId = firstSub.language_id;
     const sourceCode = firstSub.source_code;
 
-    // Security Check: Block dangerous keywords in local fallback to prevent host RCE
+    // Security Check: Block dangerous keywords in local fallback to prevent host RCE and File I/O
     const dangerousKeywords = [
+      // RCE / Subprocess
       'system(', 'popen(', 'execl(', 'execle(', 'execlp(', 'execv(', 'execvp(', 'execvpe(',
       'os.system', 'subprocess', 'os.popen', 'pty.spawn',
       'Runtime.getRuntime().exec', 'ProcessBuilder',
       'require("child_process")', "require('child_process')", 'require(`child_process`)',
-      'execSync', 'spawnSync', 'import os', 'import subprocess', 'import sys', '#include <cstdlib>'
+      'execSync', 'spawnSync', 'import os', 'import subprocess', 'import sys', '#include <cstdlib>',
+      
+      // File I/O & Network (Python)
+      'open(', 'file(', 'import io', 'import pathlib', 'import shutil', 'import socket', 'import urllib', 'import requests',
+      '__builtins__', 'eval(', 'exec(', 'compile(', 'getattr(', 'setattr(',
+      
+      // File I/O (C++)
+      '#include <fstream>', '#include <filesystem>', '#include <cstdio>', '#include <unistd.h>',
+      'fopen(', 'freopen(', 'ifstream', 'ofstream', 'fstream',
+      
+      // File I/O & Network (Java)
+      'java.io.File', 'java.nio.file', 'FileReader', 'FileInputStream', 'FileOutputStream',
+      'Scanner(new File', 'java.net.',
+      
+      // Node.js (General precaution despite VM isolation)
+      'require("fs")', "require('fs')", 'require("net")', 'require("http")',
+      
+      // Sensitive Paths
+      '/etc/passwd', '/etc/shadow', '/var/', '/tmp/', '.ssh', '/root'
     ];
 
     for (const kw of dangerousKeywords) {

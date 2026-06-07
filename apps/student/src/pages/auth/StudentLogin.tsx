@@ -21,7 +21,7 @@ export function StudentLogin() {
     setIsLoading(true);
     try {
       const { data } = await api.post('/auth/login', { email, password });
-      login(data.accessToken, data.user);
+      login(data.accessToken, { ...data.user, collegeName: data.college?.name });
       navigate('/app', { replace: true });
     } catch (err: any) {
       const errMsg = err.response?.data?.error?.message;

@@ -31,10 +31,8 @@ export function ContestOverview() {
           let displayScore = entry.score;
           let displayTime = '--';
           if (contest.scoringMode === 'ICPC') {
-            const solved = Math.ceil(entry.score / 100000);
-            const penalty = (solved * 100000) - entry.score;
+            const solved = Math.max(0, Math.ceil(entry.score / 10000000));
             displayScore = solved;
-            displayTime = `${penalty}m`;
           }
           return {
             rank: index + 1,

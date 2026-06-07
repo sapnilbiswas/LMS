@@ -1166,7 +1166,7 @@ export function ContestArena() {
                 <X size={20} />
               </button>
             </div>
-            <div className="p-4 flex-1 overflow-auto bg-[#1e1e1e]">
+            <div className="p-4 flex-1 overflow-auto bg-surface-container-low">
               <pre className="text-sm font-mono text-gray-300">
                 <code>{viewingCode}</code>
               </pre>

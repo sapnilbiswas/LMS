@@ -918,16 +918,301 @@
 [Redis Get] took 0ms
 [Cache HIT] Total time: 0ms
 [Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Mega Query] took 610ms
+[End] Total time: 2244ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 852ms
+[End] Total time: 2058ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Mega Query] took 1027ms
+[End] Total time: 1034ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 0ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 660ms
+[End] Total time: 2601ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 0ms
+[Start] Dashboard request
+[Redis Get] took 4ms
+[Cache HIT] Total time: 5ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Mega Query] took 727ms
+[End] Total time: 1751ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 0ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 671ms
+[End] Total time: 2584ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 664ms
+[End] Total time: 669ms
+[Start] Dashboard request
+[Redis Get] took 4ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 659ms
+[End] Total time: 1732ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 8ms
+[Cache HIT] Total time: 9ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 0ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 805ms
+[End] Total time: 1860ms
+[Start] Dashboard request
+[Redis Get] took 6ms
+[Cache HIT] Total time: 8ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Mega Query] took 1733ms
+[End] Total time: 1736ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 689ms
+[End] Total time: 692ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Mega Query] took 787ms
+[End] Total time: 791ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 665ms
+[End] Total time: 1727ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 699ms
+[End] Total time: 703ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 789ms
+[End] Total time: 793ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 832ms
+[End] Total time: 835ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
 [Redis Get] took 1ms
 [Cache HIT] Total time: 2ms
 [Start] Dashboard request
 [Redis Get] took 0ms
-[Mega Query] took 730ms
-[End] Total time: 1926ms
+[Cache HIT] Total time: 1ms
 [Start] Dashboard request
 [Redis Get] took 0ms
-[Mega Query] took 683ms
-[End] Total time: 2619ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 722ms
+[End] Total time: 2861ms
+[Start] Dashboard request
+[Redis Get] took 4ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 4ms
+[Mega Query] took 818ms
+[End] Total time: 2681ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 0ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 4ms
+[Cache HIT] Total time: 5ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Mega Query] took 658ms
+[End] Total time: 1585ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 707ms
+[End] Total time: 710ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Mega Query] took 738ms
+[End] Total time: 744ms
+[Start] Dashboard request
+[Redis Get] took 4ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 588ms
+[End] Total time: 1404ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 1549ms
+[End] Total time: 1551ms
 [Start] Dashboard request
 [Redis Get] took 1ms
 [Cache HIT] Total time: 1ms
@@ -937,3 +1222,581 @@
 [Start] Dashboard request
 [Redis Get] took 1ms
 [Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Mega Query] took 716ms
+[End] Total time: 722ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Mega Query] took 584ms
+[End] Total time: 1703ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 6ms
+[Cache HIT] Total time: 7ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Mega Query] took 627ms
+[End] Total time: 1587ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 804ms
+[End] Total time: 807ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 4ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Mega Query] took 594ms
+[End] Total time: 1539ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 797ms
+[End] Total time: 803ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Mega Query] took 915ms
+[End] Total time: 2026ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 4ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 597ms
+[End] Total time: 600ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 4ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 625ms
+[End] Total time: 629ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Mega Query] took 1178ms
+[End] Total time: 1183ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 753ms
+[End] Total time: 757ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 4ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 1087ms
+[End] Total time: 2256ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Mega Query] took 663ms
+[End] Total time: 667ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 645ms
+[End] Total time: 649ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 707ms
+[End] Total time: 709ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 0ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Mega Query] took 809ms
+[End] Total time: 815ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 0ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 0ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 0ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 0ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Mega Query] took 588ms
+[End] Total time: 1420ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 580ms
+[End] Total time: 581ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 0ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 601ms
+[End] Total time: 1567ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Mega Query] took 594ms
+[End] Total time: 1429ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Mega Query] took 594ms
+[End] Total time: 1538ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 1593ms
+[End] Total time: 1596ms
+[Start] Dashboard request
+[Redis Get] took 4ms
+[Cache HIT] Total time: 6ms
+[Start] Dashboard request
+[Redis Get] took 4ms
+[Cache HIT] Total time: 5ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 12ms
+[Cache HIT] Total time: 14ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 747ms
+[End] Total time: 2475ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 0ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 587ms
+[End] Total time: 1529ms
+[Start] Dashboard request
+[Redis Get] took 4ms
+[Cache HIT] Total time: 5ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 4ms
+[Cache HIT] Total time: 5ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 576ms
+[End] Total time: 1386ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 666ms
+[End] Total time: 1537ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 901ms
+[End] Total time: 904ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 690ms
+[End] Total time: 691ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 779ms
+[End] Total time: 782ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 4ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Mega Query] took 890ms
+[End] Total time: 895ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 662ms
+[End] Total time: 1723ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 785ms
+[End] Total time: 787ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 6ms
+[Cache HIT] Total time: 7ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 3ms

@@ -31,10 +31,8 @@ export function LiveLeaderboard() {
         let displayTime = '--';
         
         if (scoringMode === 'ICPC') {
-          const solved = Math.ceil(entry.score / 100000);
-          const penalty = (solved * 100000) - entry.score;
+          const solved = Math.max(0, Math.ceil(entry.score / 10000000));
           displayScore = solved; 
-          displayTime = `${penalty}m`; 
         }
 
         return {
@@ -74,7 +72,6 @@ export function LiveLeaderboard() {
                 <th className="px-6 py-4 font-label-caps text-on-surface-variant">Rank</th>
                 <th className="px-6 py-4 font-label-caps text-on-surface-variant">User</th>
                 <th className="px-6 py-4 font-label-caps text-on-surface-variant">Score</th>
-                <th className="px-6 py-4 font-label-caps text-on-surface-variant">Penalty/Time</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant">
@@ -83,7 +80,6 @@ export function LiveLeaderboard() {
                   <tr key={i} className="animate-pulse">
                     <td className="px-6 py-4"><Skeleton className="h-6 w-12" /></td>
                     <td className="px-6 py-4"><Skeleton className="h-6 w-32" /></td>
-                    <td className="px-6 py-4"><Skeleton className="h-6 w-16" /></td>
                     <td className="px-6 py-4"><Skeleton className="h-6 w-16" /></td>
                   </tr>
                 ))
@@ -97,12 +93,11 @@ export function LiveLeaderboard() {
                   </td>
                   <td className="px-6 py-4 font-body-md text-on-surface">{entry.user}</td>
                   <td className="px-6 py-4 font-code-md text-[green]">{entry.score}</td>
-                  <td className="px-6 py-4 font-code-sm text-on-surface-variant">{entry.time}</td>
                 </tr>
               ))}
               {!isLoading && leaderboard.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-6 py-12 text-center text-on-surface-variant font-body-md">
+                  <td colSpan={3} className="px-6 py-12 text-center text-on-surface-variant font-body-md">
                     No participants yet.
                   </td>
                 </tr>

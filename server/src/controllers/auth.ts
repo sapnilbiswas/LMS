@@ -21,6 +21,7 @@ export class AuthController {
       }
 
       const { user, tokens } = result;
+      const { college, ...rest } = user as any;
       
       res.cookie('refreshToken', tokens.refreshToken, {
         httpOnly: true,
@@ -29,7 +30,7 @@ export class AuthController {
         maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
       });
       
-      res.status(201).json({ user: toUserDto(user), accessToken: tokens.accessToken });
+      res.status(201).json({ user: toUserDto(rest), accessToken: tokens.accessToken, college });
     } catch (err: any) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
@@ -46,6 +47,7 @@ export class AuthController {
       });
       const data = schema.parse(req.body);
       const { user, tokens } = await AuthService.login(data);
+      const { college, ...rest } = user as any;
 
       res.cookie('refreshToken', tokens.refreshToken, {
         httpOnly: true,
@@ -54,7 +56,7 @@ export class AuthController {
         maxAge: 7 * 24 * 60 * 60 * 1000
       });
 
-      res.json({ user: toUserDto(user), accessToken: tokens.accessToken });
+      res.json({ user: toUserDto(rest), accessToken: tokens.accessToken, college });
     } catch (err: any) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
@@ -70,6 +72,7 @@ export class AuthController {
       });
       const { idToken } = schema.parse(req.body);
       const { user, tokens, isNewUser } = await AuthService.googleLogin(idToken);
+      const { college, ...rest } = user as any;
 
       res.cookie('refreshToken', tokens.refreshToken, {
         httpOnly: true,
@@ -78,7 +81,7 @@ export class AuthController {
         maxAge: 7 * 24 * 60 * 60 * 1000
       });
 
-      res.json({ user: toUserDto(user), accessToken: tokens.accessToken, isNewUser });
+      res.json({ user: toUserDto(rest), accessToken: tokens.accessToken, isNewUser, college });
     } catch (err: any) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
@@ -103,13 +106,14 @@ export class AuthController {
       const userId = parts[0];
 
       AuthService.refresh(userId, refreshToken).then(({ user, tokens }) => {
+        const { college, ...rest } = user as any;
         res.cookie('refreshToken', tokens.refreshToken, {
           httpOnly: true,
           secure: process.env.NODE_ENV === 'production',
           sameSite: 'lax',
           maxAge: 7 * 24 * 60 * 60 * 1000
         });
-        res.json({ user: toUserDto(user), accessToken: tokens.accessToken });
+        res.json({ user: toUserDto(rest), accessToken: tokens.accessToken, college });
       }).catch(err => {
         res.status(401).json({ error: { code: 'UNAUTHORIZED', message: err.message } });
       });

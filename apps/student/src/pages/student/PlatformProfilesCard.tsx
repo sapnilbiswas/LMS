@@ -77,15 +77,15 @@ export function PlatformProfilesCard({
   console.log("RENDER PROFILES DATA:", profiles);
 
   if (isLoading) {
-    return <div className="bg-[#282828] rounded-xl overflow-hidden shadow-sm h-48 animate-pulse" />;
+    return <div className="bg-surface rounded-xl overflow-hidden shadow-sm h-48 animate-pulse" />;
   }
 
   return (
     <>
-      <div className="bg-[#282828] rounded-xl overflow-hidden shadow-sm">
-        <div className="bg-[#3e3e3e]/30 px-4 py-3 flex justify-between items-center cursor-pointer hover:bg-[#3e3e3e]/50 transition-colors">
-          <span className="text-sm font-bold text-[#f0f0f0]">Platform Profiles</span>
-          <ArrowRight size={16} className="text-[#8a8a8a] transform rotate-90" />
+      <div className="bg-surface rounded-xl overflow-hidden shadow-sm">
+        <div className="bg-surface-container-high/30 px-4 py-3 flex justify-between items-center cursor-pointer hover:bg-surface-container-high/50 transition-colors">
+          <span className="text-sm font-bold text-on-surface">Platform Profiles</span>
+          <ArrowRight size={16} className="text-on-surface-variant transform rotate-90" />
         </div>
         <div className="p-4 flex flex-col gap-4">
           {platformsConfig.map(config => {
@@ -99,7 +99,7 @@ export function PlatformProfilesCard({
                     onSelectView(config.id);
                   }
                 }}
-                className={`flex items-center justify-between group p-2 rounded-lg transition-colors ${profile ? 'cursor-pointer hover:bg-[#3e3e3e]/50' : ''} ${activeView === config.id ? 'bg-[#3e3e3e]/70 border border-[#4a4a4a]' : ''}`}
+                className={`flex items-center justify-between group p-2 rounded-lg transition-colors ${profile ? 'cursor-pointer hover:bg-surface-container-high/50' : ''} ${activeView === config.id ? 'bg-surface-container-high/70 border border-[#4a4a4a]' : ''}`}
               >
                 <div className="flex items-center gap-3">
                   <div 
@@ -109,7 +109,7 @@ export function PlatformProfilesCard({
                     {config.letter}
                   </div>
                   <div className="flex flex-col flex-1">
-                    <span className="text-sm font-semibold text-[#f0f0f0]">{config.name}</span>
+                    <span className="text-sm font-semibold text-on-surface">{config.name}</span>
                   </div>
                 </div>
                 
@@ -117,7 +117,7 @@ export function PlatformProfilesCard({
                   {!profile ? (
                     <button 
                       onClick={() => handleOpenModal(config.id)}
-                      className="text-xs font-bold transition-colors cursor-pointer text-[#8a8a8a] hover:text-[#f0f0f0]"
+                      className="text-xs font-bold transition-colors cursor-pointer text-on-surface-variant hover:text-on-surface"
                     >
                       Connect
                     </button>
@@ -129,17 +129,27 @@ export function PlatformProfilesCard({
                           disconnectMutation.mutate(config.id);
                         }}
                         title="Disconnect"
-                        className="text-[#8a8a8a] hover:text-[#ef4743] transition-colors"
+                        className="text-on-surface-variant hover:text-[#ef4743] transition-colors"
                       >
                         <Unlink size={16} />
                       </button>
                       <button 
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (onSelectView) onSelectView(config.id);
+                          let url = '';
+                          if (config.id === 'leetcode') {
+                            url = `https://leetcode.com/u/${profile.username}/`;
+                          } else if (config.id === 'codeforces') {
+                            url = `https://codeforces.com/profile/${profile.username}`;
+                          } else if (config.id === 'codechef') {
+                            url = `https://www.codechef.com/users/${profile.username}`;
+                          }
+                          if (url) {
+                            window.open(url, '_blank', 'noopener,noreferrer');
+                          }
                         }}
-                        title="View Profile"
-                        className="text-[#8a8a8a] hover:text-[#f0f0f0] transition-colors"
+                        title={`View on ${config.name}`}
+                        className="text-on-surface-variant hover:text-on-surface transition-colors"
                       >
                         <ArrowRight size={16} className="-rotate-45 transform" />
                       </button>
@@ -154,9 +164,9 @@ export function PlatformProfilesCard({
 
       {modalOpen && selectedPlatform && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#1e1e1e] border border-[#3e3e3e] rounded-2xl w-full max-w-md p-6 shadow-2xl relative">
-            <h3 className="text-xl font-bold text-[#f0f0f0] mb-2">Connect {platformsConfig.find(p => p.id === selectedPlatform)?.name}</h3>
-            <p className="text-[#8a8a8a] text-sm mb-6">Enter your username to fetch your profile statistics.</p>
+          <div className="bg-surface-container-low border border-outline-variant rounded-2xl w-full max-w-md p-6 shadow-2xl relative">
+            <h3 className="text-xl font-bold text-on-surface mb-2">Connect {platformsConfig.find(p => p.id === selectedPlatform)?.name}</h3>
+            <p className="text-on-surface-variant text-sm mb-6">Enter your username to fetch your profile statistics.</p>
             
             {error && (
               <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-xs font-medium">
@@ -166,12 +176,12 @@ export function PlatformProfilesCard({
 
             <form onSubmit={handleConnect} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#8a8a8a] mb-1.5 uppercase tracking-wider">Username / Handle</label>
+                <label className="block text-xs font-bold text-on-surface-variant mb-1.5 uppercase tracking-wider">Username / Handle</label>
                 <input
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full bg-[#282828] border border-[#3e3e3e] rounded-xl px-4 py-2.5 text-[#f0f0f0] outline-none focus:border-[#ffa116] transition-colors"
+                  className="w-full bg-surface border border-outline-variant rounded-xl px-4 py-2.5 text-on-surface outline-none focus:border-[#ffa116] transition-colors"
                   placeholder={`Enter ${selectedPlatform} handle`}
                   autoFocus
                 />
@@ -181,7 +191,7 @@ export function PlatformProfilesCard({
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="flex-1 py-2.5 bg-[#282828] text-[#f0f0f0] rounded-xl font-bold text-sm hover:bg-[#3e3e3e] transition-colors"
+                  className="flex-1 py-2.5 bg-surface text-on-surface rounded-xl font-bold text-sm hover:bg-surface-container-high transition-colors"
                   disabled={connectMutation.isPending}
                 >
                   Cancel

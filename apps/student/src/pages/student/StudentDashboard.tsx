@@ -77,7 +77,7 @@ function StudentDashboardContent() {
         linkedinUrl: linkedinUrl.trim() === '' ? undefined : linkedinUrl,
         personalSiteUrl: personalSiteUrl.trim() === '' ? undefined : personalSiteUrl
       });
-      setUser(data.user);
+      setUser({ ...data.user, collegeName: data.college?.name });
       setIsEditing(false);
     } catch (err: any) {
       alert(err.response?.data?.error?.message || 'Failed to update profile');
@@ -113,7 +113,7 @@ function StudentDashboardContent() {
       const { data } = await api.post('/auth/upload-avatar', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
-      setUser(data.user);
+      setUser({ ...data.user, collegeName: data.college?.name });
       setAvatarUrl(data.user.avatarUrl || '');
     } catch (err: any) {
       alert(err.response?.data?.error?.message || 'Failed to upload image');
@@ -167,7 +167,7 @@ function StudentDashboardContent() {
 
   if (statsError) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-[#1a1a1a] w-full h-full p-8 text-[#f0f0f0]">
+      <div className="flex-1 flex items-center justify-center bg-background w-full h-full p-8 text-on-surface">
         <div className="bg-red-900/20 border border-red-500/50 p-8 rounded-xl text-center max-w-md">
           <h2 className="text-xl font-bold text-red-400 mb-2">Could not load dashboard</h2>
           <p className="text-sm text-gray-400">There was a problem communicating with the server. Please check your connection and try again.</p>
@@ -179,21 +179,21 @@ function StudentDashboardContent() {
   const renderStatsSkeleton = () => (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 mt-4">
       <div className="lg:col-span-3 lg:col-start-1">
-        <Skeleton className="w-full h-[600px] rounded-xl bg-[#282828]" />
+        <Skeleton className="w-full h-[600px] rounded-xl bg-surface" />
       </div>
       <div className="lg:col-span-9 lg:col-start-4 flex flex-col gap-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Skeleton className="h-[200px] rounded-xl bg-[#282828]" />
-          <Skeleton className="h-[200px] rounded-xl bg-[#282828]" />
+          <Skeleton className="h-[200px] rounded-xl bg-surface" />
+          <Skeleton className="h-[200px] rounded-xl bg-surface" />
         </div>
-        <Skeleton className="h-[200px] rounded-xl bg-[#282828]" />
-        <Skeleton className="h-[300px] rounded-xl bg-[#282828]" />
+        <Skeleton className="h-[200px] rounded-xl bg-surface" />
+        <Skeleton className="h-[300px] rounded-xl bg-surface" />
       </div>
     </div>
   );
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-[#1a1a1a] w-full text-[#eff2f699]">
+    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-background w-full text-on-surface-variant">
       <div className="p-4 md:p-6 lg:p-8 max-w-[1200px] mx-auto w-full flex flex-col">
 
         {statsLoading ? renderStatsSkeleton() : !stats ? null : (
@@ -212,7 +212,7 @@ function StudentDashboardContent() {
                     <img
                       src={isEditing && avatarUrl ? avatarUrl : currentAvatar}
                       alt="Profile"
-                      className="w-20 h-20 rounded-xl object-cover bg-[#282828]"
+                      className="w-20 h-20 rounded-xl object-cover bg-surface"
                       referrerPolicy="no-referrer"
                     />
                     {isEditing && (
@@ -229,8 +229,8 @@ function StudentDashboardContent() {
                     />
                   </div>
                   <div className="flex flex-col">
-                    <h1 className="text-xl font-bold text-[#f0f0f0] leading-tight">{user?.name}</h1>
-                    <span className="text-sm text-[#eff2f699]">@{user?.name?.toLowerCase().replace(/\s+/g, '') || 'student'}</span>
+                    <h1 className="text-xl font-bold text-on-surface leading-tight">{user?.name}</h1>
+                    <span className="text-sm text-on-surface-variant">@{user?.name?.toLowerCase().replace(/\s+/g, '') || 'student'}</span>
                     <span className="text-xs font-semibold text-[#ffa116] mt-1 flex items-center gap-1">
                       Rank {stats.totalSolved >= 50 ? 'Expert' : stats.totalSolved >= 20 ? 'Intermediate' : 'Beginner'}
                     </span>
@@ -252,10 +252,10 @@ function StudentDashboardContent() {
                       onChange={(e) => setBio(e.target.value)}
                       placeholder="Add a bio..."
                       rows={3}
-                      className="w-full bg-[#282828] border border-[#3e3e3e] focus:border-[#ffa116] rounded-lg p-2.5 text-sm text-[#f0f0f0] transition-all resize-none outline-none"
+                      className="w-full bg-surface border border-outline-variant focus:border-[#ffa116] rounded-lg p-2.5 text-sm text-on-surface transition-all resize-none outline-none"
                     />
                     <div className="flex gap-2">
-                      <button onClick={handleCancelEdit} disabled={isSaving} className="flex-1 py-2 rounded-lg text-sm font-semibold bg-[#3e3e3e] hover:bg-[#4a4a4a] text-white transition-colors">
+                      <button onClick={handleCancelEdit} disabled={isSaving} className="flex-1 py-2 rounded-lg text-sm font-semibold bg-surface-container-high hover:bg-[#4a4a4a] text-white transition-colors">
                         Cancel
                       </button>
                       <button onClick={handleSaveProfile} disabled={isSaving} className="flex-1 py-2 rounded-lg text-sm font-semibold bg-[#2cbb5d] hover:bg-[#25a04e] text-white transition-colors flex items-center justify-center gap-2">
@@ -266,58 +266,58 @@ function StudentDashboardContent() {
                 )}
 
                 {!isEditing && (
-                  <p className="text-sm text-[#eff2f699] mb-6 whitespace-pre-wrap leading-relaxed">
-                    {user?.bio || <span className="italic text-[#8a8a8a]">No bio provided.</span>}
+                  <p className="text-sm text-on-surface-variant mb-6 whitespace-pre-wrap leading-relaxed">
+                    {user?.bio || <span className="italic text-on-surface-variant">No bio provided.</span>}
                   </p>
                 )}
 
                 {/* Social Links */}
                 {isEditing ? (
-                  <div className="flex flex-col gap-3 text-xs mb-8 pb-6 border-b border-[#3e3e3e]">
-                    <div className="flex items-center gap-3"><Target size={14} className="text-[#8a8a8a]" /> Earth</div>
+                  <div className="flex flex-col gap-3 text-xs mb-8 pb-6 border-b border-outline-variant">
+                    <div className="flex items-center gap-3"><Target size={14} className="text-on-surface-variant" /> Earth</div>
                     <div className="flex items-center gap-3">
-                      <Code2 size={14} className="text-[#8a8a8a]" />
-                      <input type="text" value={githubUrl} onChange={e => setGithubUrl(e.target.value)} placeholder="github.com/username" className="flex-1 bg-[#282828] border border-[#3e3e3e] focus:border-[#ffa116] rounded p-1.5 text-xs text-[#f0f0f0] outline-none" />
+                      <Code2 size={14} className="text-on-surface-variant" />
+                      <input type="text" value={githubUrl} onChange={e => setGithubUrl(e.target.value)} placeholder="github.com/username" className="flex-1 bg-surface border border-outline-variant focus:border-[#ffa116] rounded p-1.5 text-xs text-on-surface outline-none" />
                     </div>
                     <div className="flex items-center gap-3">
-                      <User size={14} className="text-[#8a8a8a]" />
-                      <input type="text" value={linkedinUrl} onChange={e => setLinkedinUrl(e.target.value)} placeholder="linkedin.com/in/username" className="flex-1 bg-[#282828] border border-[#3e3e3e] focus:border-[#ffa116] rounded p-1.5 text-xs text-[#f0f0f0] outline-none" />
+                      <User size={14} className="text-on-surface-variant" />
+                      <input type="text" value={linkedinUrl} onChange={e => setLinkedinUrl(e.target.value)} placeholder="linkedin.com/in/username" className="flex-1 bg-surface border border-outline-variant focus:border-[#ffa116] rounded p-1.5 text-xs text-on-surface outline-none" />
                     </div>
                     <div className="flex items-center gap-3">
-                      <ArrowRight size={14} className="text-[#8a8a8a] -rotate-45 transform" />
-                      <input type="text" value={personalSiteUrl} onChange={e => setPersonalSiteUrl(e.target.value)} placeholder="personal-site.com" className="flex-1 bg-[#282828] border border-[#3e3e3e] focus:border-[#ffa116] rounded p-1.5 text-xs text-[#f0f0f0] outline-none" />
+                      <ArrowRight size={14} className="text-on-surface-variant -rotate-45 transform" />
+                      <input type="text" value={personalSiteUrl} onChange={e => setPersonalSiteUrl(e.target.value)} placeholder="personal-site.com" className="flex-1 bg-surface border border-outline-variant focus:border-[#ffa116] rounded p-1.5 text-xs text-on-surface outline-none" />
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-3 text-xs mb-8 pb-6 border-b border-[#3e3e3e]">
-                    <div className="flex items-center gap-3"><Target size={14} className="text-[#8a8a8a]" /> Earth</div>
+                  <div className="flex flex-col gap-3 text-xs mb-8 pb-6 border-b border-outline-variant">
+                    <div className="flex items-center gap-3"><Target size={14} className="text-on-surface-variant" /> Earth</div>
                     {(githubUrl || !isEditing) && (
-                      <a href={githubUrl.startsWith('http') ? githubUrl : `https://${githubUrl || 'github.com'}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-[#f0f0f0] hover:text-[#ffa116] transition-colors">
-                        <Code2 size={14} className="text-[#8a8a8a]" /> {githubUrl ? githubUrl.replace(/^https?:\/\//, '').replace(/\/$/, '') : 'github.com'}
+                      <a href={githubUrl.startsWith('http') ? githubUrl : `https://${githubUrl || 'github.com'}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-on-surface hover:text-[#ffa116] transition-colors">
+                        <Code2 size={14} className="text-on-surface-variant" /> {githubUrl ? githubUrl.replace(/^https?:\/\//, '').replace(/\/$/, '') : 'github.com'}
                       </a>
                     )}
                     {(linkedinUrl || !isEditing) && (
-                      <a href={linkedinUrl.startsWith('http') ? linkedinUrl : `https://${linkedinUrl || 'linkedin.com'}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-[#f0f0f0] hover:text-[#ffa116] transition-colors">
-                        <User size={14} className="text-[#8a8a8a]" /> {linkedinUrl ? linkedinUrl.replace(/^https?:\/\//, '').replace(/\/$/, '') : 'linkedin.com'}
+                      <a href={linkedinUrl.startsWith('http') ? linkedinUrl : `https://${linkedinUrl || 'linkedin.com'}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-on-surface hover:text-[#ffa116] transition-colors">
+                        <User size={14} className="text-on-surface-variant" /> {linkedinUrl ? linkedinUrl.replace(/^https?:\/\//, '').replace(/\/$/, '') : 'linkedin.com'}
                       </a>
                     )}
                     {(personalSiteUrl || !isEditing) && (
-                      <a href={personalSiteUrl.startsWith('http') ? personalSiteUrl : `https://${personalSiteUrl || 'personal-site.com'}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-[#f0f0f0] hover:text-[#ffa116] transition-colors">
-                        <ArrowRight size={14} className="text-[#8a8a8a] -rotate-45 transform" /> {personalSiteUrl ? personalSiteUrl.replace(/^https?:\/\//, '').replace(/\/$/, '') : 'personal-site.com'}
+                      <a href={personalSiteUrl.startsWith('http') ? personalSiteUrl : `https://${personalSiteUrl || 'personal-site.com'}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-on-surface hover:text-[#ffa116] transition-colors">
+                        <ArrowRight size={14} className="text-on-surface-variant -rotate-45 transform" /> {personalSiteUrl ? personalSiteUrl.replace(/^https?:\/\//, '').replace(/\/$/, '') : 'personal-site.com'}
                       </a>
                     )}
                   </div>
                 )}
 
                 <div className="flex flex-col gap-4">
-                  <h3 className="text-sm font-bold text-[#f0f0f0]">Community Stats</h3>
+                  <h3 className="text-sm font-bold text-on-surface">Community Stats</h3>
                   <div className="flex items-center justify-between text-xs">
                     <span className="flex items-center gap-2"><CheckCircle2 size={14} className="text-[#3ea8ff]" /> Solutions</span>
-                    <span className="font-semibold text-[#f0f0f0]">{stats?.totalSubmissions || 0}</span>
+                    <span className="font-semibold text-on-surface">{stats?.totalSubmissions || 0}</span>
                   </div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="flex items-center gap-2"><Trophy size={14} className="text-[#ffa116]" /> Contests</span>
-                    <span className="font-semibold text-[#f0f0f0]">{stats?.contestsJoined || 0}</span>
+                    <span className="font-semibold text-on-surface">{stats?.contestsJoined || 0}</span>
                   </div>
                 </div>
 
@@ -336,36 +336,36 @@ function StudentDashboardContent() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
 
                 {/* Contest Rating & Classroom Card (Styled to look like LeetCode Rating Card) */}
-                <div className="bg-[#282828] rounded-xl p-4 flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
+                <div className="bg-surface rounded-xl p-4 flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
                   <div>
-                    <div className="flex justify-between items-start text-xs text-[#eff2f699] mb-4">
+                    <div className="flex justify-between items-start text-xs text-on-surface-variant mb-4">
                       <div>
                         <div className="mb-1 text-sm font-medium">Contest Rating</div>
-                        <div className="text-2xl font-bold text-[#f0f0f0]">
+                        <div className="text-2xl font-bold text-on-surface">
                           {profiles?.leetcode ? profiles.leetcode.rating : (profiles?.codeforces ? profiles.codeforces.rating : 'N/A')}
                         </div>
                       </div>
                       <div>
                         <div className="mb-1">Global Ranking</div>
-                        <div className="text-[#f0f0f0] font-bold">
+                        <div className="text-on-surface font-bold">
                           {profiles?.leetcode?.globalRank ? profiles.leetcode.globalRank.toLocaleString() : '-'} 
                         </div>
                       </div>
                       <div>
                         <div className="mb-1">Attended</div>
-                        <div className="text-[#f0f0f0] font-bold">{stats.contestsJoined}</div>
+                        <div className="text-on-surface font-bold">{stats.contestsJoined}</div>
                       </div>
                     </div>
 
-                    <h3 className="text-sm font-bold text-[#f0f0f0] mb-3 mt-6"><GraduationCap className="inline mr-1" size={16} /> College / Institution</h3>
-                    <div className="flex gap-2 w-full bg-[#1a1a1a] border border-[#3e3e3e] rounded-lg px-4 py-2 text-[#f0f0f0] font-medium text-sm truncate" title={user?.collegeName || 'Not specified'}>
+                    <h3 className="text-sm font-bold text-on-surface mb-3 mt-6"><GraduationCap className="inline mr-1" size={16} /> College / Institution</h3>
+                    <div className="flex gap-2 w-full bg-background border border-outline-variant rounded-lg px-4 py-2 text-on-surface font-medium text-sm truncate" title={user?.collegeName || 'Not specified'}>
                       {user?.collegeName || 'Not specified'}
                     </div>
                   </div>
                 </div>
 
                 {/* Problem Solving Circular Progress Card (Exact match to screenshot) */}
-                <div className="bg-[#282828] rounded-xl p-4 flex items-center shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
+                <div className="bg-surface rounded-xl p-4 flex items-center shadow-[0_1px_3px_rgba(0,0,0,0.3)]">
                   <div className="flex flex-1 items-center justify-center relative w-32 h-32">
                     <svg className="w-28 h-28 transform -rotate-90" viewBox="0 0 100 100">
                       {(() => {
@@ -408,8 +408,8 @@ function StudentDashboardContent() {
                       })()}
                     </svg>
                     <div className="absolute flex flex-col items-center justify-center">
-                      <span className="text-2xl font-bold text-[#f0f0f0] leading-none">{stats.totalSolved}</span>
-                      <span className="text-[10px] text-[#eff2f699] mt-0.5 border-t border-[#3e3e3e] pt-0.5 px-1 font-medium">/{stats.grandTotalProblems}</span>
+                      <span className="text-2xl font-bold text-on-surface leading-none">{stats.totalSolved}</span>
+                      <span className="text-[10px] text-on-surface-variant mt-0.5 border-t border-outline-variant pt-0.5 px-1 font-medium">/{stats.grandTotalProblems}</span>
                     </div>
                   </div>
 
@@ -418,9 +418,9 @@ function StudentDashboardContent() {
                     <div className="flex flex-col gap-1 w-full">
                       <div className="flex justify-between font-medium">
                         <span className="text-[#2cbb5d]">Easy</span>
-                        <span><span className="text-[#f0f0f0] font-bold">{stats.easySolved}</span><span className="text-[#8a8a8a]">/{stats.totalEasyCount}</span></span>
+                        <span><span className="text-on-surface font-bold">{stats.easySolved}</span><span className="text-on-surface-variant">/{stats.totalEasyCount}</span></span>
                       </div>
-                      <div className="h-1.5 w-full bg-[#1a1a1a] rounded-full overflow-hidden">
+                      <div className="h-1.5 w-full bg-background rounded-full overflow-hidden">
                         <div className="h-full bg-[#2cbb5d] rounded-full" style={{ width: `${(stats.easySolved / (stats.totalEasyCount || 1)) * 100}%` }}></div>
                       </div>
                     </div>
@@ -428,9 +428,9 @@ function StudentDashboardContent() {
                     <div className="flex flex-col gap-1 w-full">
                       <div className="flex justify-between font-medium">
                         <span className="text-[#ffc01e]">Med.</span>
-                        <span><span className="text-[#f0f0f0] font-bold">{stats.mediumSolved}</span><span className="text-[#8a8a8a]">/{stats.totalMediumCount}</span></span>
+                        <span><span className="text-on-surface font-bold">{stats.mediumSolved}</span><span className="text-on-surface-variant">/{stats.totalMediumCount}</span></span>
                       </div>
-                      <div className="h-1.5 w-full bg-[#1a1a1a] rounded-full overflow-hidden">
+                      <div className="h-1.5 w-full bg-background rounded-full overflow-hidden">
                         <div className="h-full bg-[#ffc01e] rounded-full" style={{ width: `${(stats.mediumSolved / (stats.totalMediumCount || 1)) * 100}%` }}></div>
                       </div>
                     </div>
@@ -438,9 +438,9 @@ function StudentDashboardContent() {
                     <div className="flex flex-col gap-1 w-full">
                       <div className="flex justify-between font-medium">
                         <span className="text-[#ef4743]">Hard</span>
-                        <span><span className="text-[#f0f0f0] font-bold">{stats.hardSolved}</span><span className="text-[#8a8a8a]">/{stats.totalHardCount}</span></span>
+                        <span><span className="text-on-surface font-bold">{stats.hardSolved}</span><span className="text-on-surface-variant">/{stats.totalHardCount}</span></span>
                       </div>
-                      <div className="h-1.5 w-full bg-[#1a1a1a] rounded-full overflow-hidden">
+                      <div className="h-1.5 w-full bg-background rounded-full overflow-hidden">
                         <div className="h-full bg-[#ef4743] rounded-full" style={{ width: `${(stats.hardSolved / (stats.totalHardCount || 1)) * 100}%` }}></div>
                       </div>
                     </div>
@@ -450,13 +450,13 @@ function StudentDashboardContent() {
               </div>
 
               {/* 365 Days Activity Map */}
-              <div className="bg-[#282828] rounded-xl p-5 shadow-[0_1px_3px_rgba(0,0,0,0.3)] flex flex-col">
+              <div className="bg-surface rounded-xl p-5 shadow-[0_1px_3px_rgba(0,0,0,0.3)] flex flex-col">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full mb-6 gap-2 text-sm">
-                  <span className="text-[#f0f0f0]">
+                  <span className="text-on-surface">
                     <span className="font-bold">{Number(Object.values(stats?.activityMap || {}).reduce((a: number, b: unknown) => a + Number(b), 0))}</span> submissions in the past one year
                   </span>
-                  <span className="text-[#8a8a8a] text-xs font-medium">
-                    Total active days: <span className="text-[#f0f0f0]">{Object.values(stats?.activityMap || {}).filter(v => Number(v) > 0).length}</span> &nbsp;&nbsp;|&nbsp;&nbsp; Max streak: <span className="text-[#f0f0f0]">{stats?.currentStreak || 0}</span>
+                  <span className="text-on-surface-variant text-xs font-medium">
+                    Total active days: <span className="text-on-surface">{Object.values(stats?.activityMap || {}).filter(v => Number(v) > 0).length}</span> &nbsp;&nbsp;|&nbsp;&nbsp; Max streak: <span className="text-on-surface">{stats?.currentStreak || 0}</span>
                   </span>
                 </div>
 
@@ -476,7 +476,7 @@ function StudentDashboardContent() {
                         const isNewMonth = w === 0 || d.getMonth() !== prevD.getMonth();
 
                         return (
-                          <div key={w} className="w-[14px] text-[10px] text-[#8a8a8a] font-medium overflow-visible whitespace-nowrap">
+                          <div key={w} className="w-[14px] text-[10px] text-on-surface-variant font-medium overflow-visible whitespace-nowrap">
                             {isNewMonth ? d.toLocaleString('default', { month: 'short' }) : ''}
                           </div>
                         );
@@ -484,7 +484,7 @@ function StudentDashboardContent() {
                     </div>
 
                     <div className="flex gap-[6px]">
-                      <div className="flex flex-col gap-[6px] text-[10px] text-[#8a8a8a] font-medium pr-2">
+                      <div className="flex flex-col gap-[6px] text-[10px] text-on-surface-variant font-medium pr-2">
                         {['', 'Mon', '', 'Wed', '', 'Fri', ''].map((day, i) => (
                           <div key={i} className="h-[14px] flex items-center justify-end leading-none w-6">{day}</div>
                         ))}
@@ -498,7 +498,7 @@ function StudentDashboardContent() {
                             if (daysAgo < 0 || daysAgo >= 365) return <div key={dayIndex} className="w-[14px] h-[14px]" />;
 
                             const val = getSubmissionsForDay(daysAgo);
-                            let color = 'bg-[#3e3e3e]';
+                            let color = 'bg-surface-container-high';
                             if (val >= 1 && val <= 2) color = 'bg-[#00441b]';
                             else if (val >= 3 && val <= 5) color = 'bg-[#006d2c]';
                             else if (val >= 6 && val <= 9) color = 'bg-[#2ca25f]';
@@ -509,7 +509,7 @@ function StudentDashboardContent() {
                             return (
                               <div
                                 key={dayIndex}
-                                className={`w-[14px] h-[14px] rounded-[3px] ${color} hover:ring-1 hover:ring-[#f0f0f0] transition-all cursor-pointer`}
+                                className={`w-[14px] h-[14px] rounded-[3px] ${color} hover:ring-1 hover:ring-on-surface transition-all cursor-pointer`}
                                 title={`${val} submissions on ${d.toDateString()}`}
                               />
                             );
@@ -520,10 +520,10 @@ function StudentDashboardContent() {
                   </div>
                 </div>
 
-                <div className="flex justify-between w-full gap-2 items-center text-[10px] mt-4 text-[#8a8a8a] min-w-max pr-4">
+                <div className="flex justify-between w-full gap-2 items-center text-[10px] mt-4 text-on-surface-variant min-w-max pr-4">
                   <div className="flex items-center gap-1">
                     <span>Less</span>
-                    <div className="w-3 h-3 rounded-[2px] bg-[#3e3e3e]" />
+                    <div className="w-3 h-3 rounded-[2px] bg-surface-container-high" />
                     <div className="w-3 h-3 rounded-[2px] bg-[#00441b]" />
                     <div className="w-3 h-3 rounded-[2px] bg-[#006d2c]" />
                     <div className="w-3 h-3 rounded-[2px] bg-[#2ca25f]" />
@@ -534,17 +534,17 @@ function StudentDashboardContent() {
               </div>
 
               {/* Recent AC & Actions */}
-              <div className="bg-[#282828] rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.3)] flex flex-col overflow-hidden">
-                <div className="flex border-b border-[#3e3e3e] px-2 pt-2 bg-[#2a2a2a]">
+              <div className="bg-surface rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.3)] flex flex-col overflow-hidden">
+                <div className="flex border-b border-outline-variant px-2 pt-2 bg-surface-container-low">
                   <div 
                     onClick={() => setActiveTab('ac')}
-                    className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold cursor-pointer transition-colors ${activeTab === 'ac' ? 'border-b-2 border-[#f0f0f0] text-[#f0f0f0]' : 'text-[#eff2f699] hover:text-[#f0f0f0]'}`}
+                    className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold cursor-pointer transition-colors ${activeTab === 'ac' ? 'border-b-2 border-on-surface text-on-surface' : 'text-on-surface-variant hover:text-on-surface'}`}
                   >
                     <CheckCircle2 size={16} /> Recent AC
                   </div>
                   <div 
                     onClick={() => setActiveTab('contests')}
-                    className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold cursor-pointer transition-colors ${activeTab === 'contests' ? 'border-b-2 border-[#f0f0f0] text-[#f0f0f0]' : 'text-[#eff2f699] hover:text-[#f0f0f0]'}`}
+                    className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold cursor-pointer transition-colors ${activeTab === 'contests' ? 'border-b-2 border-on-surface text-on-surface' : 'text-on-surface-variant hover:text-on-surface'}`}
                   >
                     <Trophy size={16} /> Contests
                   </div>
@@ -568,12 +568,12 @@ function StudentDashboardContent() {
                           <Link
                             key={sub.id}
                             to={`/app/practice/${sub.problem.id}`}
-                            className={`flex items-center justify-between py-3.5 px-4 hover:bg-[#3e3e3e]/30 transition-colors rounded-lg ${idx !== 4 ? 'border-b border-[#3e3e3e]/50' : ''}`}
+                            className={`flex items-center justify-between py-3.5 px-4 hover:bg-surface-container-high/30 transition-colors rounded-lg ${idx !== 4 ? 'border-b border-outline-variant/50' : ''}`}
                           >
-                            <span className="font-medium text-sm text-[#f0f0f0] hover:text-[#ffa116] transition-colors">
+                            <span className="font-medium text-sm text-on-surface hover:text-[#ffa116] transition-colors">
                               {sub.problem.title}
                             </span>
-                            <span className="text-xs text-[#8a8a8a]">
+                            <span className="text-xs text-on-surface-variant">
                               {timeAgoStr}
                             </span>
                           </Link>
@@ -581,7 +581,7 @@ function StudentDashboardContent() {
                       })}
                     </div>
                   ) : (
-                    <div className="text-center py-10 text-sm text-[#8a8a8a]">
+                    <div className="text-center py-10 text-sm text-on-surface-variant">
                       No recent successful submissions.
                     </div>
                   )
@@ -595,18 +595,18 @@ function StudentDashboardContent() {
                         if (days > 0) timeAgoStr = `${days} day${days > 1 ? 's' : ''} ago`;
                         
                         return (
-                          <div key={c.id} className={`flex items-center justify-between py-3.5 px-4 hover:bg-[#3e3e3e]/30 transition-colors rounded-lg ${idx !== stats.recentContests.length - 1 ? 'border-b border-[#3e3e3e]/50' : ''}`}>
-                            <span className="font-medium text-sm text-[#f0f0f0]">{c.title}</span>
+                          <div key={c.id} className={`flex items-center justify-between py-3.5 px-4 hover:bg-surface-container-high/30 transition-colors rounded-lg ${idx !== stats.recentContests.length - 1 ? 'border-b border-outline-variant/50' : ''}`}>
+                            <span className="font-medium text-sm text-on-surface">{c.title}</span>
                             <div className="flex items-center gap-4">
-                              <span className="text-[#8a8a8a] text-xs font-semibold">Score: {c.score || 0}</span>
-                              <span className="text-[#8a8a8a] text-xs min-w-[60px] text-right">{timeAgoStr}</span>
+                              <span className="text-on-surface-variant text-xs font-semibold">Score: {c.score || 0}</span>
+                              <span className="text-on-surface-variant text-xs min-w-[60px] text-right">{timeAgoStr}</span>
                             </div>
                           </div>
                         );
                       })}
                     </div>
                   ) : (
-                    <div className="text-center py-10 text-sm text-[#8a8a8a]">
+                    <div className="text-center py-10 text-sm text-on-surface-variant">
                       No recent contests.
                     </div>
                   )
@@ -615,16 +615,16 @@ function StudentDashboardContent() {
 
               {/* Active Contests (if any) */}
               {activeContests.length > 0 && (
-                <div className="bg-[#282828] rounded-xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.3)] mt-2">
-                  <h3 className="text-sm font-bold text-[#f0f0f0] mb-3"><Clock className="inline mr-1 text-[#ffa116]" size={16} /> Active Contests</h3>
+                <div className="bg-surface rounded-xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.3)] mt-2">
+                  <h3 className="text-sm font-bold text-on-surface mb-3"><Clock className="inline mr-1 text-[#ffa116]" size={16} /> Active Contests</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {activeContests.map((contest: any) => {
                       const isLive = new Date(contest.startTime) <= now && new Date(contest.endTime) > now;
                       return (
-                        <div key={contest.id} className="flex justify-between items-center p-3 bg-[#1a1a1a] rounded-lg border border-[#3e3e3e]">
+                        <div key={contest.id} className="flex justify-between items-center p-3 bg-background rounded-lg border border-outline-variant">
                           <div className="flex flex-col">
-                            <span className="text-sm font-bold text-[#f0f0f0]">{contest.title}</span>
-                            <span className="text-[10px] text-[#8a8a8a] flex items-center gap-1 mt-1">
+                            <span className="text-sm font-bold text-on-surface">{contest.title}</span>
+                            <span className="text-[10px] text-on-surface-variant flex items-center gap-1 mt-1">
                               {isLive ? <span className="text-red-500 flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" /> LIVE</span> : 'UPCOMING'} • {new Date(contest.startTime).toLocaleDateString()}
                             </span>
                           </div>
