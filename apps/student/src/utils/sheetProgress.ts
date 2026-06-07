@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 
 const STORAGE_KEY = 'academy_progress';
 
@@ -21,6 +21,7 @@ export function toggleProblem(sheetId: string, problemId: string | number): void
   if (!progress[sheetId]) progress[sheetId] = {};
   progress[sheetId][String(problemId)] = !progress[sheetId][String(problemId)];
   localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  window.dispatchEvent(new Event('academy_progress_updated'));
 }
 
 export function getSheetProgress(sheetId: string) {
@@ -33,9 +34,18 @@ export function getSheetProgress(sheetId: string) {
 export function useSheetProgress(sheetId: string) {
   const [progress, setProgress] = useState(() => getSheetProgress(sheetId));
   
+  useEffect(() => {
+    const handleUpdate = () => setProgress(getSheetProgress(sheetId));
+    window.addEventListener('academy_progress_updated', handleUpdate);
+    
+    // Also re-check on mount to ensure we have the latest
+    handleUpdate();
+    
+    return () => window.removeEventListener('academy_progress_updated', handleUpdate);
+  }, [sheetId]);
+
   const toggle = useCallback((problemId: string | number) => {
     toggleProblem(sheetId, problemId);
-    setProgress(getSheetProgress(sheetId));
   }, [sheetId]);
 
   return { ...progress, toggle };

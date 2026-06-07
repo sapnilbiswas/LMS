@@ -1,11 +1,19 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
 import { useQuery } from '@tanstack/react-query';
-import { Code2, Search, Play, Check, Clock, Filter, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Code2, Search, Play, Check, Clock, Filter, ChevronLeft, ChevronRight, Plus, ArrowRight, X as XIcon } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { DSA_SHEETS } from '../../data/dsaSheets';
 import { useSheetProgress } from '../../utils/sheetProgress';
+import { useCodeforcesSolvedSlugs } from '../../hooks/useCodeforcesSolvedSlugs';
+
+const renderSheetIcon = (icon: string, className: string = "") => {
+  if (icon === '⚡' || icon === 'Zap') return <img src="/icons/blind75.png" alt="Lightning" className={`${className} object-contain mix-blend-multiply`} />;
+  if (icon === '🚀' || icon === 'Rocket') return <img src="/icons/rocket.png" alt="Rocket" className={`${className} object-contain mix-blend-multiply`} />;
+  if (icon === '⚔️' || icon === 'Swords') return <img src="/icons/swords.png" alt="Swords" className={`${className} object-contain mix-blend-multiply`} />;
+  return <span className={`${className} flex items-center justify-center text-4xl`}>{icon}</span>;
+};
 
 const getCompanyLogo = (company: string) => {
   const domains: Record<string, string> = {
@@ -25,60 +33,92 @@ const getCompanyLogo = (company: string) => {
 
 function SheetCard({ sheet }: { sheet: any }) {
   const navigate = useNavigate();
-  const { solved } = useSheetProgress(sheet.id);
-  const total = sheet.totalProblems || sheet.problems.length;
-  const percent = total > 0 ? Math.round((solved / total) * 100) : 0;
+  const { solvedMap } = useSheetProgress(sheet.id);
+  const { solvedSet } = useCodeforcesSolvedSlugs();
+  const isCodeforcesSheet = sheet.topCompanies?.includes('Codeforces') || sheet.id === 'harsh-bhaiya-cp';
+
+  const allProblems = sheet.isCustom ? (() => {
+    try {
+      const p = JSON.parse(localStorage.getItem(`academy_sheet_${sheet.id}_problems`) || '[]');
+      return Array.isArray(p) ? p : [];
+    } catch { return []; }
+  })() : (sheet.problems || []);
+
+  const total = sheet.totalProblems || allProblems.length;
+
+  let actualSolved = 0;
+  allProblems.forEach((p: any) => {
+    let isSolved = solvedMap[String(p.id)];
+    if (isCodeforcesSheet && p.codeforcesUrl && solvedSet) {
+      const cfMatch = p.codeforcesUrl.match(/problem\/(\d+)\/([A-Z0-9]+)/);
+      if (cfMatch) {
+        const key = `${cfMatch[1]}/${cfMatch[2]}`;
+        if (solvedSet.has(key)) {
+          isSolved = true;
+        }
+      }
+    }
+    if (isSolved) actualSolved++;
+  });
+
+  const percent = total > 0 ? Math.round((actualSolved / total) * 100) : 0;
 
   return (
     <div 
       onClick={() => navigate(`/app/practice/sheet/${sheet.id}`)}
-      className="bg-surface border border-outline-variant rounded-2xl overflow-hidden cursor-pointer hover:border-primary/50 hover:shadow-xl hover:shadow-primary/5 transition-all group flex flex-col h-full"
+      className="bg-surface border border-outline-variant rounded-[20px] overflow-hidden cursor-pointer hover:border-primary/50 hover:shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:-translate-y-1.5 transition-all duration-300 group flex flex-col h-full relative"
     >
-      <div className={`h-24 bg-gradient-to-br ${sheet.bannerGradient} flex items-center justify-between p-5 relative overflow-hidden shrink-0`}>
-        <div className="relative z-10">
-          <h3 className="font-headline-sm font-bold text-on-surface text-lg leading-tight">{sheet.title}</h3>
-          <p className="text-on-surface-variant text-[11px] mt-1 font-medium">{sheet.subtitle}</p>
+      <div className={`p-5 bg-gradient-to-br ${sheet.bannerGradient} flex items-start justify-between relative overflow-hidden shrink-0`}>
+        <div className="relative z-10 max-w-[75%]">
+          <div className="flex items-center gap-2">
+            <h3 className="font-headline-sm font-bold text-on-surface text-lg leading-tight group-hover:text-primary transition-colors">{sheet.title}</h3>
+            <ArrowRight size={16} className="opacity-0 -translate-x-3 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-primary" />
+          </div>
+          <p className="text-on-surface-variant text-[11px] mt-1.5 font-medium leading-snug line-clamp-1">{sheet.subtitle}</p>
         </div>
-        <span className="text-4xl opacity-90 relative z-10">{sheet.icon}</span>
-        <div className="absolute inset-0 bg-gradient-to-t from-surface to-transparent opacity-50 pointer-events-none"></div>
+        <div className="opacity-90 relative z-10 group-hover:scale-125 group-hover:rotate-[20deg] transition-transform duration-500 drop-shadow-lg">
+          {renderSheetIcon(sheet.icon, "w-12 h-12")}
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent to-surface/60 pointer-events-none"></div>
       </div>
 
-      <div className="p-5 flex flex-col gap-4 flex-1">
-        <div className="flex items-center gap-3 text-xs">
-          <span className={`font-bold ${sheet.difficultyColor}`}>{sheet.difficulty}</span>
+      <div className="p-5 flex flex-col gap-3 flex-1 bg-surface relative z-10">
+        <div className="flex items-center gap-2 text-[11px]">
+          <span className={`px-2 py-0.5 rounded-md font-bold bg-surface-container ${sheet.difficultyColor}`}>{sheet.difficulty}</span>
           <span className="text-on-surface-variant">•</span>
-          <span className="text-on-surface-variant font-medium">{total} problems</span>
+          <span className="text-on-surface-variant font-medium">{total} challenges</span>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          {sheet.topCompanies?.map((company: string) => {
-            const logoUrl = getCompanyLogo(company);
-            return (
-              <span key={company} className="flex items-center gap-1.5 px-2 py-1 bg-surface border border-outline-variant/50 text-on-surface-variant text-[10px] rounded font-semibold tracking-wide uppercase">
-                {logoUrl && <img src={logoUrl} alt={company} className="w-3.5 h-3.5 object-contain" />}
-                {company}
-              </span>
-            );
-          })}
-        </div>
+        <p className="text-on-surface-variant text-[11px] leading-relaxed line-clamp-2 mt-1">
+          {sheet.description}
+        </p>
 
-        <p className="text-on-surface-variant text-xs leading-relaxed line-clamp-2 mt-auto">{sheet.description}</p>
-
-        {total > 0 && (
-          <div className="mt-2">
-            <div className="flex justify-between text-[10px] mb-1.5 font-bold uppercase tracking-wider">
-              <span className="text-on-surface-variant">Progress</span>
-              <span className={`${sheet.accentColor}`}>{solved}/{total} ({percent}%)</span>
-            </div>
-            <div className="h-1.5 bg-surface-container-high rounded-full overflow-hidden">
-              <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: `${percent}%` }} />
-            </div>
+        {sheet.topCompanies && sheet.topCompanies.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mt-1">
+            {sheet.topCompanies.map((company: string) => {
+              const logoUrl = getCompanyLogo(company);
+              return (
+                <span key={company} className="flex items-center gap-1 px-1.5 py-0.5 bg-surface-container border border-outline-variant/40 text-on-surface-variant text-[9px] rounded font-semibold tracking-wider uppercase group-hover:border-outline-variant/80 transition-colors">
+                  {logoUrl && <img src={logoUrl} alt={company} className="w-3 h-3 object-contain" />}
+                  {company}
+                </span>
+              );
+            })}
           </div>
         )}
 
-        <button className="w-full py-2 bg-surface-container-high text-on-surface font-bold rounded-lg text-xs hover:bg-primary hover:text-on-primary transition-colors mt-2">
-          {sheet.isCustom && total === 0 ? 'Set Up Sheet' : 'View Roadmap'}
-        </button>
+        {total > 0 && (
+          <div className="mt-auto pt-4 relative">
+            <div className="flex justify-between text-[10px] mb-1.5 font-bold uppercase tracking-wide">
+              <span className="text-on-surface-variant group-hover:text-on-surface transition-colors">Progress</span>
+              <span className={`${sheet.accentColor}`}>{actualSolved}/{total} ({percent}%)</span>
+            </div>
+            <div className="h-1.5 bg-surface-container-high rounded-full overflow-hidden relative">
+              <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <div className="h-full bg-primary rounded-full transition-all duration-700 ease-out relative z-10 shadow-[0_0_10px_rgba(0,0,0,0.2)]" style={{ width: `${percent}%` }} />
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -98,6 +138,37 @@ export function PracticeArchive() {
   const [page, setPage] = useState(1);
 
   const [debouncedParams, setDebouncedParams] = useState({ searchQuery, difficulty, selectedTags, page });
+
+  const [customSheets, setCustomSheets] = useState<any[]>([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [newSheetTitle, setNewSheetTitle] = useState('');
+  const [newSheetSubtitle, setNewSheetSubtitle] = useState('');
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem('academy_custom_sheets') || '[]');
+      setCustomSheets(Array.isArray(stored) ? stored : []);
+    } catch { }
+  }, []);
+
+  const handleCreateSheet = () => {
+    if (!newSheetTitle) return;
+    const newSheet = {
+      id: `custom_${Date.now()}`,
+      title: newSheetTitle,
+      subtitle: newSheetSubtitle,
+      isCustom: true,
+      icon: '🧠',
+      bannerGradient: 'from-blue-500/20 to-purple-500/20',
+      accentColor: 'text-blue-400'
+    };
+    const updated = [...customSheets, newSheet];
+    setCustomSheets(updated);
+    localStorage.setItem('academy_custom_sheets', JSON.stringify(updated));
+    setIsModalOpen(false);
+    navigate(`/app/practice/sheet/${newSheet.id}`);
+  };
 
   // Reset page to 1 when filters change
   useEffect(() => {
@@ -143,15 +214,40 @@ export function PracticeArchive() {
         {/* Curated Roadmaps Section */}
         <section className="shrink-0 mb-4">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-headline-sm font-bold text-on-surface text-xl">Curated Roadmaps</h2>
-            <span className="text-xs font-bold text-primary bg-primary/10 px-2 py-1 rounded-full uppercase tracking-wider">Popular</span>
+            <div className="flex items-center gap-4">
+              <h2 className="font-headline-sm font-bold text-on-surface text-xl">Curated Roadmaps</h2>
+              <span className="text-xs font-bold text-primary bg-primary/10 px-2 py-1 rounded-full uppercase tracking-wider hidden sm:inline-block">Popular</span>
+            </div>
+            <button 
+              onClick={() => setIsModalOpen(true)}
+              className="bg-primary/10 hover:bg-primary/20 text-primary font-bold py-2 px-4 rounded-lg text-sm transition-colors flex items-center gap-2"
+            >
+              <Plus size={16} /> <span className="hidden sm:inline">Create Custom Sheet</span><span className="sm:hidden">Custom</span>
+            </button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {DSA_SHEETS.map(sheet => (
+            {DSA_SHEETS.filter(s => s.id !== 'codeforces-custom').map(sheet => (
               <SheetCard key={sheet.id} sheet={sheet} />
             ))}
           </div>
         </section>
+
+        {/* My Custom Sheets Section */}
+        {customSheets.length > 0 && (
+          <section className="shrink-0 mb-4">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-4">
+                <h2 className="font-headline-sm font-bold text-on-surface text-xl">My Custom Sheets</h2>
+                <span className="text-xs font-bold bg-surface-variant text-on-surface-variant px-2 py-1 rounded-full uppercase tracking-wider hidden sm:inline-block">Personal</span>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {customSheets.map(sheet => (
+                <SheetCard key={sheet.id} sheet={sheet} />
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Standard Practice Section */}
         <div className="flex items-center justify-between mt-4 mb-2 shrink-0">
@@ -359,6 +455,38 @@ export function PracticeArchive() {
           )}
         </div>
       </div>
+
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-surface border border-outline-variant rounded-2xl w-full max-w-md shadow-2xl overflow-hidden relative">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary to-purple-500"></div>
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="font-headline-sm font-bold text-on-surface">Create Custom Sheet</h3>
+                <button onClick={() => setIsModalOpen(false)} className="text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-container transition-colors">
+                  <XIcon size={20} />
+                </button>
+              </div>
+              <div className="space-y-4">
+                <div>
+                  <label className="text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 block">Sheet Name</label>
+                  <input autoFocus placeholder="e.g. Google Interview Prep" value={newSheetTitle} onChange={e => setNewSheetTitle(e.target.value)}
+                    className="w-full px-4 py-2.5 bg-surface-container-low border border-outline-variant rounded-xl text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:ring-2 focus:ring-primary/50 outline-none transition-all" />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-1.5 block">Description (Optional)</label>
+                  <input placeholder="e.g. Problems I need to revise before Saturday" value={newSheetSubtitle} onChange={e => setNewSheetSubtitle(e.target.value)}
+                    className="w-full px-4 py-2.5 bg-surface-container-low border border-outline-variant rounded-xl text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:ring-2 focus:ring-primary/50 outline-none transition-all" />
+                </div>
+                <button onClick={handleCreateSheet} disabled={!newSheetTitle}
+                  className="w-full py-3 mt-2 bg-primary text-on-primary text-sm font-bold rounded-xl hover:shadow-lg hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:shadow-none disabled:hover:translate-y-0 transition-all">
+                  Create Sheet
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
