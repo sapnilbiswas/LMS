@@ -126,18 +126,18 @@ export function StudentLayout() {
         </nav>
 
         {/* Bottom Actions & User Card */}
-        <div className="flex flex-col">
+        <div className="flex flex-col mt-auto">
           {/* Toggle Sidebar Button */}
           <button 
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="flex items-center justify-center py-3 bg-surface hover:bg-surface-container-high text-on-surface-variant transition-colors border-t border-outline-variant"
+            className="flex items-center justify-center py-3 hover:bg-surface-container-high text-on-surface-variant transition-colors border-t border-outline-variant/50"
             title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
           >
             {isCollapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
           </button>
 
           {/* User Card */}
-          <div className="p-4 border-t border-outline-variant flex flex-col gap-3 bg-surface-container-lowest">
+          <div className="p-4 border-t border-outline-variant flex flex-col gap-3">
             <div className={`flex items-center ${isCollapsed ? 'justify-center p-2' : 'gap-3 px-3 py-2'} bg-surface-container-low rounded-xl border border-outline-variant`}>
               {user?.avatarUrl ? (
                 <img src={user.avatarUrl} alt="Avatar" className="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-primary" referrerPolicy="no-referrer" />
@@ -164,7 +164,7 @@ export function StudentLayout() {
               </button>
               <button 
                 onClick={handleLogout} 
-                className="flex items-center justify-center gap-2 flex-1 py-2.5 text-error hover:bg-error-container hover:text-on-error-container rounded-xl transition-colors font-bold text-sm"
+                className="flex items-center justify-center gap-2 flex-1 py-2.5 bg-error-container/20 text-error hover:bg-error-container hover:text-on-error-container rounded-xl transition-colors font-bold text-sm"
                 title="Logout"
               >
                 <LogOut size={18} />

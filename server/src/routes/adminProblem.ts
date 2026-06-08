@@ -12,6 +12,7 @@ router.use(withTenant);
 
 router.post('/', AdminProblemController.createProblem);
 router.get('/', AdminProblemController.listProblems);
+router.post('/generate-testcases', AdminProblemController.generateTestcases);
 router.get('/:id', AdminProblemController.getProblem);
 router.patch('/:id', AdminProblemController.updateProblem);
 router.post('/:id/testcases', AdminProblemController.uploadTestcases);

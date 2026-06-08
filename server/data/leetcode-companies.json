@@ -1,0 +1,10028 @@
+{
+  "replace-the-substring-for-balanced-string": [
+    "Accolite"
+  ],
+  "two-sum": [
+    "Adobe",
+    "Aetion",
+    "Affirm",
+    "Airbnb",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Audible",
+    "Baidu",
+    "Blackrock",
+    "Bloomberg",
+    "Bookingcom",
+    "Box",
+    "Bytedance",
+    "Cisco",
+    "Citadel",
+    "Cloudera",
+    "Deutsche Bank",
+    "Didi",
+    "Drawbridge",
+    "Dropbox",
+    "Ebay",
+    "Emc",
+    "Expedia",
+    "Facebook",
+    "Factset",
+    "Ge Digital",
+    "Godaddy",
+    "Goldman Sachs",
+    "Google",
+    "Groupon",
+    "Huawei",
+    "Ibm",
+    "Indeed",
+    "Intel",
+    "Intuit",
+    "Jpmorgan",
+    "Linkedin",
+    "Lyft",
+    "Mathworks",
+    "Microsoft",
+    "Morgan Stanley",
+    "Netease",
+    "Nvidia",
+    "Oracle",
+    "Paypal",
+    "Qualcomm",
+    "Quora",
+    "Radius",
+    "Roblox",
+    "Salesforce",
+    "Samsung",
+    "Sap",
+    "Servicenow",
+    "Snapchat",
+    "Splunk",
+    "Spotify",
+    "Tableau",
+    "Tencent",
+    "Twilio",
+    "Twitter",
+    "Uber",
+    "Valve",
+    "Visa",
+    "Vmware",
+    "Wish",
+    "Works Applications",
+    "Yahoo",
+    "Yandex",
+    "Yelp",
+    "Zillow",
+    "Zoho"
+  ],
+  "add-two-numbers": [
+    "Adobe",
+    "Aetion",
+    "Airbnb",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Baidu",
+    "Bloomberg",
+    "Bytedance",
+    "Capital One",
+    "Cisco",
+    "Dell",
+    "Docusign",
+    "Ebay",
+    "Facebook",
+    "Flipkart",
+    "Google",
+    "Grab",
+    "Huawei",
+    "Ibm",
+    "Intel",
+    "Lyft",
+    "Mathworks",
+    "Microsoft",
+    "Nvidia",
+    "Oracle",
+    "Paypal",
+    "Qualcomm",
+    "Redfin",
+    "Salesforce",
+    "Servicenow",
+    "Uber",
+    "Vmware",
+    "Wish",
+    "Yahoo",
+    "Yandex",
+    "Zoho"
+  ],
+  "median-of-two-sorted-arrays": [
+    "Adobe",
+    "Airbnb",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Didi",
+    "Dropbox",
+    "Ebay",
+    "Facebook",
+    "Garena",
+    "Godaddy",
+    "Goldman Sachs",
+    "Google",
+    "Houzz",
+    "Huawei",
+    "Jpmorgan",
+    "Microsoft",
+    "Oracle",
+    "Rubrik",
+    "Tencent",
+    "Two Sigma",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Yahoo",
+    "Yandex",
+    "Zenefits",
+    "Zillow",
+    "Zulily"
+  ],
+  "cherry-pickup": [
+    "Adobe",
+    "Akuna Capital",
+    "Amazon",
+    "Apple",
+    "Citrix",
+    "Flipkart",
+    "Google",
+    "Mathworks",
+    "Oracle",
+    "Uber"
+  ],
+  "longest-substring-without-repeating-characters": [
+    "Adobe",
+    "Alation",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Baidu",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Coupang",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Huawei",
+    "Microsoft",
+    "Oracle",
+    "Paypal",
+    "Salesforce",
+    "Samsung",
+    "Sap",
+    "Snapchat",
+    "Spotify",
+    "Twitch",
+    "Uber",
+    "Vmware",
+    "Yahoo",
+    "Yandex",
+    "Yelp",
+    "Zillow",
+    "Zoho"
+  ],
+  "reverse-integer": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Barclays",
+    "Bloomberg",
+    "Cisco",
+    "Facebook",
+    "Google",
+    "Jpmorgan",
+    "Lyft",
+    "Microsoft",
+    "Netease",
+    "Oracle",
+    "Uber",
+    "Yahoo"
+  ],
+  "combine-two-tables": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Google",
+    "Yahoo"
+  ],
+  "merge-two-sorted-lists": [
+    "Adobe",
+    "Airbnb",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Arista Networks",
+    "Atlassian",
+    "Bloomberg",
+    "Bytedance",
+    "Capital One",
+    "Cisco",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Huawei",
+    "Indeed",
+    "Intel",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Oracle",
+    "Paypal",
+    "Samsung",
+    "Tencent",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Yahoo",
+    "Yandex"
+  ],
+  "longest-palindromic-substring": [
+    "Adobe",
+    "Airbnb",
+    "Alibaba",
+    "Amazon",
+    "Appdynamics",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Ebay",
+    "Facebook",
+    "Godaddy",
+    "Google",
+    "Huawei",
+    "Jpmorgan",
+    "Mathworks",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Paypal",
+    "Pure Storage",
+    "Roblox",
+    "Samsung",
+    "Sap",
+    "Servicenow",
+    "Tencent",
+    "Uber",
+    "Vmware",
+    "Wayfair",
+    "Yahoo",
+    "Yandex"
+  ],
+  "3sum": [
+    "Adobe",
+    "Akuna Capital",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Baidu",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Citadel",
+    "Citrix",
+    "Coursera",
+    "Doordash",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Groupon",
+    "Ibm",
+    "Mathworks",
+    "Microsoft",
+    "Oracle",
+    "Paypal",
+    "Postmates",
+    "Qualtrics",
+    "Quora",
+    "Salesforce",
+    "Samsung",
+    "Servicenow",
+    "Snapchat",
+    "Splunk",
+    "Square",
+    "Tencent",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Works Applications",
+    "Yahoo",
+    "Yandex",
+    "Zoho"
+  ],
+  "roman-to-integer": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Qualtrics",
+    "Uber",
+    "Yahoo",
+    "Zillow"
+  ],
+  "zigzag-conversion": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Paypal",
+    "Uber",
+    "Wish"
+  ],
+  "tenth-line": [
+    "Adobe",
+    "Apple",
+    "Google",
+    "Oracle"
+  ],
+  "maximum-subarray": [
+    "Adobe",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Asana",
+    "Atlassian",
+    "Bloomberg",
+    "Bytedance",
+    "Capital One",
+    "Cisco",
+    "Citadel",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Ibm",
+    "Intel",
+    "Jpmorgan",
+    "Linkedin",
+    "Microsoft",
+    "Morgan Stanley",
+    "Nvidia",
+    "Oracle",
+    "Palantir Technologies",
+    "Paypal",
+    "Qualcomm",
+    "Salesforce",
+    "Sap",
+    "Two Sigma",
+    "Uber",
+    "Visa",
+    "Wayfair",
+    "Yahoo",
+    "Zillow"
+  ],
+  "word-frequency": [
+    "Adobe",
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Yelp"
+  ],
+  "container-with-most-water": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Oracle",
+    "Uber",
+    "Vmware",
+    "Yahoo"
+  ],
+  "lru-cache": [
+    "Adobe",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Asana",
+    "Baidu",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Citadel",
+    "Cloudera",
+    "Cruise Automation",
+    "Docusign",
+    "Doordash",
+    "Dropbox",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Godaddy",
+    "Goldman Sachs",
+    "Google",
+    "Groupon",
+    "Hbo",
+    "Intuit",
+    "Jpmorgan",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Morgan Stanley",
+    "Nutanix",
+    "Nvidia",
+    "Oracle",
+    "Palantir Technologies",
+    "Paypal",
+    "Pinterest",
+    "Roblox",
+    "Salesforce",
+    "Sap",
+    "Snapchat",
+    "Splunk",
+    "Spotify",
+    "Tesla",
+    "Tripadvisor",
+    "Twilio",
+    "Twitch",
+    "Twitter",
+    "Two Sigma",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Wish",
+    "Yahoo",
+    "Yandex",
+    "Zenefits",
+    "Zillow"
+  ],
+  "longest-common-prefix": [
+    "Adobe",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Ibm",
+    "Ixl",
+    "Microsoft",
+    "Oracle",
+    "Pinterest",
+    "Quora",
+    "Snapchat",
+    "Splunk",
+    "Twilio",
+    "Visa",
+    "Yelp"
+  ],
+  "palindrome-number": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Jpmorgan",
+    "Microsoft",
+    "Oracle",
+    "Yahoo"
+  ],
+  "nim-game": [
+    "Adobe",
+    "Bloomberg"
+  ],
+  "reverse-linked-list": [
+    "Adobe",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Citrix",
+    "Docusign",
+    "Ebay",
+    "Electronic Arts",
+    "Facebook",
+    "Factset",
+    "Goldman Sachs",
+    "Google",
+    "Intel",
+    "Mathworks",
+    "Microsoft",
+    "Nvidia",
+    "Oracle",
+    "Paypal",
+    "Qualcomm",
+    "Snapchat",
+    "Spotify",
+    "Tencent",
+    "Tripadvisor",
+    "Twitter",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Yahoo",
+    "Yandex",
+    "Yelp",
+    "Zenefits"
+  ],
+  "generate-parentheses": [
+    "Adobe",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Facebook",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Nutanix",
+    "Nvidia",
+    "Salesforce",
+    "Samsung",
+    "Sap",
+    "Snapchat",
+    "Spotify",
+    "Uber",
+    "Yahoo",
+    "Yandex",
+    "Yelp",
+    "Zenefits"
+  ],
+  "burst-balloons": [
+    "Adobe",
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Samsung",
+    "Snapchat"
+  ],
+  "jewels-and-stones": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Yahoo"
+  ],
+  "4sum": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Samsung",
+    "Yahoo"
+  ],
+  "reverse-string": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Ebay",
+    "Facebook",
+    "Godaddy",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Paypal",
+    "Servicenow",
+    "Snapchat",
+    "Uber"
+  ],
+  "valid-parentheses": [
+    "Adobe",
+    "Airbnb",
+    "Akuna Capital",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Audible",
+    "Barclays",
+    "Blizzard",
+    "Bloomberg",
+    "Cisco",
+    "Citadel",
+    "Doordash",
+    "Ebay",
+    "Epic Systems",
+    "Expedia",
+    "Facebook",
+    "Godaddy",
+    "Goldman Sachs",
+    "Google",
+    "Ibm",
+    "Intel",
+    "Intuit",
+    "Jpmorgan",
+    "Linkedin",
+    "Liveramp",
+    "Lyft",
+    "Mathworks",
+    "Microsoft",
+    "Morgan Stanley",
+    "Oracle",
+    "Paypal",
+    "Postmates",
+    "Riot Games",
+    "Salesforce",
+    "Samsung",
+    "Sap",
+    "Servicenow",
+    "Splunk",
+    "Spotify",
+    "Tencent",
+    "Tesla",
+    "Triplebyte",
+    "Twilio",
+    "Twitter",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Yahoo",
+    "Yandex",
+    "Zenefits",
+    "Zillow"
+  ],
+  "merge-k-sorted-lists": [
+    "Adobe",
+    "Airbnb",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Audible",
+    "Bloomberg",
+    "Box",
+    "Bytedance",
+    "Cisco",
+    "Cohesity",
+    "Cruise Automation",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Indeed",
+    "Ixl",
+    "Linkedin",
+    "Lyft",
+    "Mathworks",
+    "Microsoft",
+    "Nvidia",
+    "Oracle",
+    "Salesforce",
+    "Sap",
+    "Tableau",
+    "Twitter",
+    "Uber",
+    "Vmware",
+    "Wish",
+    "Yahoo",
+    "Yandex",
+    "Zillow"
+  ],
+  "trapping-rain-water": [
+    "Adobe",
+    "Affirm",
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Audible",
+    "Bloomberg",
+    "Bytedance",
+    "Citadel",
+    "Databricks",
+    "Dataminr",
+    "Ebay",
+    "Electronic Arts",
+    "Facebook",
+    "Flipkart",
+    "Goldman Sachs",
+    "Google",
+    "Grab",
+    "Huawei",
+    "Lyft",
+    "Microsoft",
+    "Nvidia",
+    "Oracle",
+    "Palantir Technologies",
+    "Qualtrics",
+    "Salesforce",
+    "Servicenow",
+    "Snapchat",
+    "Tableau",
+    "Twitter",
+    "Uber",
+    "Visa",
+    "Wish",
+    "Yahoo",
+    "Yandex",
+    "Zenefits"
+  ],
+  "h-index": [
+    "Adobe",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Tripadvisor",
+    "Yahoo"
+  ],
+  "big-countries": [
+    "Adobe",
+    "Bloomberg"
+  ],
+  "minimum-window-substring": [
+    "Adobe",
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Cohesity",
+    "Deutsche Bank",
+    "Ebay",
+    "Facebook",
+    "Godaddy",
+    "Goldman Sachs",
+    "Google",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Salesforce",
+    "Snapchat",
+    "Tencent",
+    "Twitter",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Yahoo"
+  ],
+  "regular-expression-matching": [
+    "Adobe",
+    "Airbnb",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Coursera",
+    "Databricks",
+    "Ebay",
+    "Facebook",
+    "Flipkart",
+    "Google",
+    "Houzz",
+    "Lyft",
+    "Microsoft",
+    "Oracle",
+    "Palantir Technologies",
+    "Pocket Gems",
+    "Twitter",
+    "Uber",
+    "Zulily"
+  ],
+  "lexicographical-numbers": [
+    "Adobe",
+    "Bloomberg",
+    "Bytedance",
+    "Google"
+  ],
+  "shortest-palindrome": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Pocket Gems"
+  ],
+  "array-partition-i": [
+    "Adobe",
+    "Amazon",
+    "Apple"
+  ],
+  "integer-to-roman": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Blackrock",
+    "Bloomberg",
+    "Evernote",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Opendoor",
+    "Oracle",
+    "Paypal",
+    "Salesforce",
+    "Twitter",
+    "Yahoo"
+  ],
+  "merge-sorted-array": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Baidu",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Ibm",
+    "Indeed",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Netflix",
+    "Oracle",
+    "Quip",
+    "Tableau",
+    "Uber",
+    "Vmware",
+    "Yahoo",
+    "Yandex"
+  ],
+  "nth-highest-salary": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Google",
+    "Uber"
+  ],
+  "string-to-integer-atoi": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Citadel",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Nvidia",
+    "Oracle",
+    "Redfin",
+    "Sap",
+    "Tencent",
+    "Uber",
+    "Vmware",
+    "Zillow"
+  ],
+  "permutations": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Ebay",
+    "Facebook",
+    "Garena",
+    "Godaddy",
+    "Goldman Sachs",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Netease",
+    "Oracle",
+    "Paypal",
+    "Salesforce",
+    "Sap",
+    "Uber",
+    "Vmware",
+    "Yahoo"
+  ],
+  "bitwise-and-of-numbers-range": [
+    "Adobe"
+  ],
+  "second-highest-salary": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Yahoo"
+  ],
+  "spiral-matrix": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Drawbridge",
+    "Ebay",
+    "Epic Systems",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Hulu",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Paypal",
+    "Quip",
+    "Robinhood",
+    "Snapchat",
+    "Uber",
+    "Visa"
+  ],
+  "product-of-array-except-self": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Asana",
+    "Blackrock",
+    "Bloomberg",
+    "Bytedance",
+    "Ebay",
+    "Evernote",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Grab",
+    "Groupon",
+    "Intel",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Paypal",
+    "Qualtrics",
+    "Salesforce",
+    "Sap",
+    "Servicenow",
+    "Snapchat",
+    "Splunk",
+    "Tableau",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Yahoo"
+  ],
+  "count-of-smaller-numbers-after-self": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Uber"
+  ],
+  "maximal-rectangle": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Citadel",
+    "Facebook",
+    "Google",
+    "Indeed",
+    "Karat",
+    "Microsoft",
+    "Samsung",
+    "Uber",
+    "Vmware",
+    "Wayfair"
+  ],
+  "first-missing-positive": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Databricks",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Grab",
+    "Microsoft",
+    "Morgan Stanley",
+    "Oracle",
+    "Pocket Gems",
+    "Salesforce",
+    "Sap",
+    "Tesla",
+    "Twitch",
+    "Uber",
+    "Vmware",
+    "Wayfair",
+    "Wish"
+  ],
+  "count-and-say": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Epic Systems",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle"
+  ],
+  "coin-change": [
+    "Adobe",
+    "Affirm",
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Blackrock",
+    "Bloomberg",
+    "Bytedance",
+    "Capital One",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Jpmorgan",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Paypal",
+    "Sap",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Yahoo",
+    "Zappos"
+  ],
+  "delete-node-in-a-linked-list": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Qualcomm",
+    "Yahoo"
+  ],
+  "best-time-to-buy-and-sell-stock": [
+    "Adobe",
+    "Akuna Capital",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Audible",
+    "Blackrock",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Citadel",
+    "Deutsche Bank",
+    "Doordash",
+    "Expedia",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Grab",
+    "Groupon",
+    "Intel",
+    "Jpmorgan",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Morgan Stanley",
+    "Oracle",
+    "Paypal",
+    "Redfin",
+    "Sap",
+    "Snapchat",
+    "Tableau",
+    "Tencent",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Yahoo",
+    "Zillow"
+  ],
+  "longest-valid-parentheses": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Citadel",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Samsung",
+    "Uber",
+    "Yahoo"
+  ],
+  "strong-password-checker": [
+    "Adobe",
+    "Amazon",
+    "Google",
+    "Uber"
+  ],
+  "single-number": [
+    "Adobe",
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Palantir Technologies",
+    "Tencent"
+  ],
+  "sort-list": [
+    "Adobe",
+    "Amazon",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "remove-duplicates-from-sorted-list-ii": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Google",
+    "Microsoft",
+    "Paypal",
+    "Salesforce"
+  ],
+  "3sum-closest": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Sap",
+    "Uber",
+    "Vmware",
+    "Yandex"
+  ],
+  "jump-game-ii": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Huawei",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Uber"
+  ],
+  "encode-and-decode-tinyurl": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Uber"
+  ],
+  "unique-binary-search-trees": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Expedia",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Snapchat",
+    "Wish"
+  ],
+  "reverse-linked-list-ii": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Docusign",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle"
+  ],
+  "substring-with-concatenation-of-all-words": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "search-in-rotated-sorted-array": [
+    "Adobe",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Baidu",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Ixl",
+    "Jpmorgan",
+    "Linkedin",
+    "Microsoft",
+    "Netease",
+    "Nutanix",
+    "Nvidia",
+    "Oracle",
+    "Paypal",
+    "Salesforce",
+    "Samsung",
+    "Snapchat",
+    "Tencent",
+    "Tesla",
+    "Tripadvisor",
+    "Twitch",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Yahoo",
+    "Yandex",
+    "Zillow",
+    "Zulily"
+  ],
+  "minimum-path-sum": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Dropbox",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Nvidia",
+    "Rubrik",
+    "Uber",
+    "Wish"
+  ],
+  "perfect-squares": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Cisco",
+    "Ebay",
+    "Facebook",
+    "Godaddy",
+    "Google",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Uber",
+    "Yandex"
+  ],
+  "swap-nodes-in-pairs": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Oracle",
+    "Sap",
+    "Uber"
+  ],
+  "integer-break": [
+    "Adobe",
+    "Apple",
+    "Google"
+  ],
+  "next-permutation": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Bytedance",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Houzz",
+    "Jpmorgan",
+    "Microsoft",
+    "Quora",
+    "Rubrik",
+    "Samsung",
+    "Sumologic",
+    "Uber"
+  ],
+  "palindrome-partitioning": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Google",
+    "Microsoft",
+    "Qualtrics",
+    "Uber",
+    "Yahoo"
+  ],
+  "linked-list-cycle": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Vmware",
+    "Yahoo"
+  ],
+  "number-of-islands": [
+    "Adobe",
+    "Affirm",
+    "Alibaba",
+    "Amazon",
+    "Appdynamics",
+    "Apple",
+    "Arista Networks",
+    "Atlassian",
+    "Audible",
+    "Blackrock",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Citadel",
+    "Citrix",
+    "Cohesity",
+    "Cruise Automation",
+    "Doordash",
+    "Ebay",
+    "Electronic Arts",
+    "Evernote",
+    "Expedia",
+    "Facebook",
+    "Godaddy",
+    "Goldman Sachs",
+    "Google",
+    "Houzz",
+    "Hulu",
+    "Jpmorgan",
+    "Linkedin",
+    "Liveramp",
+    "Lyft",
+    "Mathworks",
+    "Microsoft",
+    "Nutanix",
+    "Nvidia",
+    "Oracle",
+    "Palantir Technologies",
+    "Paypal",
+    "Qualtrics",
+    "Roblox",
+    "Salesforce",
+    "Servicenow",
+    "Snapchat",
+    "Splunk",
+    "Spotify",
+    "Square",
+    "Sumologic",
+    "Tableau",
+    "Twitch",
+    "Twitter",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Wish",
+    "Yahoo",
+    "Zenefits",
+    "Zulily"
+  ],
+  "simplify-path": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Bytedance",
+    "Docusign",
+    "Facebook",
+    "Microsoft",
+    "Oracle",
+    "Salesforce",
+    "Yandex"
+  ],
+  "copy-list-with-random-pointer": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Capital One",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Qualtrics",
+    "Uber",
+    "Visa",
+    "Yahoo"
+  ],
+  "search-a-2d-matrix": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "min-stack": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Flipkart",
+    "Goldman Sachs",
+    "Google",
+    "Groupon",
+    "Intuit",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Morgan Stanley",
+    "Netflix",
+    "Oracle",
+    "Pure Storage",
+    "Servicenow",
+    "Snapchat",
+    "Uber",
+    "Visa",
+    "Wish",
+    "Zenefits"
+  ],
+  "remove-duplicates-from-sorted-array": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Cohesity",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Hulu",
+    "Microsoft",
+    "Oracle",
+    "Servicenow",
+    "Uber",
+    "Vmware"
+  ],
+  "majority-element": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Snapchat",
+    "Tencent",
+    "Twitter",
+    "Yahoo",
+    "Zenefits"
+  ],
+  "sudoku-solver": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Arista Networks",
+    "Doordash",
+    "Expedia",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Riot Games",
+    "Roblox",
+    "Snapchat",
+    "Uber",
+    "Vmware",
+    "Wish"
+  ],
+  "rotate-image": [
+    "Adobe",
+    "Akuna Capital",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Facebook",
+    "Google",
+    "Groupon",
+    "Houzz",
+    "Lyft",
+    "Microsoft",
+    "Nvidia",
+    "Palantir Technologies",
+    "Quora",
+    "Salesforce",
+    "Uber",
+    "Wish",
+    "Yandex"
+  ],
+  "maximum-product-subarray": [
+    "Adobe",
+    "Akuna Capital",
+    "Alibaba",
+    "Amazon",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Uber"
+  ],
+  "design-hashmap": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Dell",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Nvidia",
+    "Oracle",
+    "Reddit",
+    "Salesforce",
+    "Servicenow",
+    "Tableau",
+    "Twitter",
+    "Uber",
+    "Vmware"
+  ],
+  "kth-smallest-element-in-a-sorted-matrix": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Twitter",
+    "Uber",
+    "Yahoo"
+  ],
+  "distinct-subsequences": [
+    "Adobe",
+    "Amazon",
+    "Barclays",
+    "Google",
+    "Mathworks"
+  ],
+  "wildcard-matching": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Bytedance",
+    "Coursera",
+    "Cruise Automation",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Snapchat",
+    "Twitter",
+    "Two Sigma"
+  ],
+  "house-robber": [
+    "Adobe",
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Ebay",
+    "Expedia",
+    "Goldman Sachs",
+    "Google",
+    "Hbo",
+    "Linkedin",
+    "Microsoft",
+    "Quora",
+    "Uber"
+  ],
+  "longest-increasing-path-in-a-matrix": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Snapchat",
+    "Uber"
+  ],
+  "subsets": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Bytedance",
+    "Coupang",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Uber",
+    "Yahoo"
+  ],
+  "palindrome-linked-list": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Facebook",
+    "Google",
+    "Grab",
+    "Intel",
+    "Ixl",
+    "Microsoft",
+    "Nutanix",
+    "Snapchat",
+    "Vmware"
+  ],
+  "word-break": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Audible",
+    "Bloomberg",
+    "Bytedance",
+    "Coupang",
+    "Ebay",
+    "Facebook",
+    "Godaddy",
+    "Google",
+    "Hbo",
+    "Hulu",
+    "Microsoft",
+    "Oracle",
+    "Pinterest",
+    "Pocket Gems",
+    "Qualtrics",
+    "Salesforce",
+    "Snapchat",
+    "Square",
+    "Tripadvisor",
+    "Twilio",
+    "Twitter",
+    "Uber",
+    "Vmware",
+    "Yahoo",
+    "Yelp",
+    "Zillow"
+  ],
+  "reverse-nodes-in-k-group": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bytedance",
+    "Cisco",
+    "Cohesity",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Mathworks",
+    "Microsoft",
+    "Paypal",
+    "Vmware"
+  ],
+  "unique-email-addresses": [
+    "Adobe",
+    "Amazon",
+    "Google",
+    "Microsoft"
+  ],
+  "count-primes": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Capital One",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Intel",
+    "Microsoft",
+    "Oracle",
+    "Yahoo",
+    "Yandex"
+  ],
+  "diameter-of-binary-tree": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Baidu",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Intel",
+    "Microsoft",
+    "Oracle",
+    "Qualtrics",
+    "Tencent"
+  ],
+  "rising-temperature": [
+    "Adobe"
+  ],
+  "find-all-numbers-disappeared-in-an-array": [
+    "Adobe",
+    "Apple",
+    "Bloomberg",
+    "Google",
+    "Microsoft",
+    "Yahoo"
+  ],
+  "arithmetic-slices-ii-subsequence": [
+    "Adobe",
+    "Alibaba",
+    "Baidu",
+    "Facebook"
+  ],
+  "symmetric-tree": [
+    "Adobe",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Audible",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Salesforce",
+    "Sap",
+    "Tripadvisor",
+    "Twitter",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Yandex"
+  ],
+  "climbing-stairs": [
+    "Adobe",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Baidu",
+    "Bloomberg",
+    "Citadel",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Huawei",
+    "Linkedin",
+    "Microsoft",
+    "Nvidia",
+    "Oracle",
+    "Tripadvisor",
+    "Uber",
+    "Zulily"
+  ],
+  "find-the-difference": [
+    "Adobe",
+    "Amazon",
+    "Google"
+  ],
+  "brace-expansion-ii": [
+    "Adobe",
+    "Google"
+  ],
+  "n-queens": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bytedance",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Rubrik",
+    "Tableau",
+    "Uber"
+  ],
+  "single-number-ii": [
+    "Adobe",
+    "Amazon",
+    "Facebook",
+    "Google"
+  ],
+  "merge-intervals": [
+    "Adobe",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Cohesity",
+    "Coupang",
+    "Cruise Automation",
+    "Dataminr",
+    "Doordash",
+    "Ebay",
+    "Facebook",
+    "Godaddy",
+    "Goldman Sachs",
+    "Google",
+    "Intuit",
+    "Linkedin",
+    "Microsoft",
+    "Netflix",
+    "Oracle",
+    "Palantir Technologies",
+    "Paypal",
+    "Pinterest",
+    "Postmates",
+    "Salesforce",
+    "Sap",
+    "Servicenow",
+    "Snapchat",
+    "Sumologic",
+    "Tencent",
+    "Twitch",
+    "Twitter",
+    "Two Sigma",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Wayfair",
+    "Wish",
+    "Yahoo",
+    "Yandex",
+    "Yelp",
+    "Zulily"
+  ],
+  "remove-nth-node-from-end-of-list": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Vmware",
+    "Yandex"
+  ],
+  "group-anagrams": [
+    "Adobe",
+    "Affirm",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bookingcom",
+    "Cisco",
+    "Docusign",
+    "Ebay",
+    "Electronic Arts",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Hulu",
+    "Intuit",
+    "Mathworks",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Qualtrics",
+    "Salesforce",
+    "Servicenow",
+    "Snapchat",
+    "Tesla",
+    "Twilio",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Wish",
+    "Yahoo",
+    "Yandex",
+    "Yelp",
+    "Zulily"
+  ],
+  "number-of-subarrays-with-bounded-maximum": [
+    "Adobe"
+  ],
+  "missing-number": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Arista Networks",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Ibm",
+    "Microsoft",
+    "Oracle",
+    "Servicenow",
+    "Vmware",
+    "Zillow"
+  ],
+  "construct-binary-tree-from-preorder-and-inorder-traversal": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Citadel",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Square",
+    "Twitter",
+    "Yahoo"
+  ],
+  "search-in-rotated-sorted-array-ii": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "linked-list-cycle-ii": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Ebay",
+    "Google",
+    "Linkedin",
+    "Microsoft"
+  ],
+  "reorder-list": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bytedance",
+    "Cisco",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Splunk",
+    "Tencent"
+  ],
+  "majority-element-ii": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Uber",
+    "Zenefits"
+  ],
+  "binary-tree-maximum-path-sum": [
+    "Adobe",
+    "Amazon",
+    "Appdynamics",
+    "Apple",
+    "Baidu",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Intuit",
+    "Microsoft",
+    "Twitter",
+    "Uber",
+    "Vmware"
+  ],
+  "lowest-common-ancestor-of-a-binary-tree": [
+    "Adobe",
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Bytedance",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Intuit",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Paypal",
+    "Pinterest",
+    "Salesforce",
+    "Splunk",
+    "Uber",
+    "Visa",
+    "Yahoo",
+    "Zillow"
+  ],
+  "search-a-2d-matrix-ii": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Baidu",
+    "Bloomberg",
+    "Bytedance",
+    "Citadel",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Paypal",
+    "Salesforce",
+    "Sap",
+    "Tencent",
+    "Yahoo"
+  ],
+  "longest-consecutive-sequence": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Paypal",
+    "Spotify",
+    "Uber",
+    "Wish"
+  ],
+  "contains-duplicate-iii": [
+    "Adobe",
+    "Airbnb",
+    "Apple",
+    "Google",
+    "Microsoft",
+    "Palantir Technologies"
+  ],
+  "happy-number": [
+    "Adobe",
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Ebay",
+    "Evernote",
+    "Facebook",
+    "Google",
+    "Jpmorgan",
+    "Microsoft",
+    "Nutanix",
+    "Pinterest",
+    "Pure Storage",
+    "Twitter",
+    "Uber"
+  ],
+  "self-dividing-numbers": [
+    "Adobe",
+    "Epic Systems",
+    "Tesla"
+  ],
+  "longest-substring-with-at-least-k-repeating-characters": [
+    "Adobe",
+    "Amazon",
+    "Baidu",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Uber"
+  ],
+  "rectangle-overlap": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Goldman Sachs",
+    "Google",
+    "Mathworks",
+    "Microsoft",
+    "Oracle"
+  ],
+  "valid-number": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Tripadvisor"
+  ],
+  "rank-scores": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Yahoo"
+  ],
+  "contains-duplicate-ii": [
+    "Adobe",
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Google",
+    "Microsoft",
+    "Palantir Technologies"
+  ],
+  "divide-two-integers": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Riot Games"
+  ],
+  "binary-tree-right-side-view": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Bytedance",
+    "Citadel",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Mathworks",
+    "Microsoft",
+    "Nvidia",
+    "Oracle",
+    "Paypal",
+    "Sap",
+    "Uber",
+    "Vmware"
+  ],
+  "daily-temperatures": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Expedia",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Nvidia",
+    "Uber",
+    "Zillow"
+  ],
+  "edit-distance": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Baidu",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Intuit",
+    "Linkedin",
+    "Microsoft",
+    "Paypal",
+    "Qualcomm",
+    "Square",
+    "Uber",
+    "Vmware",
+    "Yahoo"
+  ],
+  "employees-earning-more-than-their-managers": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google"
+  ],
+  "rotate-list": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Linkedin",
+    "Microsoft"
+  ],
+  "pow-x-n": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Asana",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Morgan Stanley",
+    "Oracle",
+    "Uber",
+    "Vmware"
+  ],
+  "maximal-square": [
+    "Adobe",
+    "Airbnb",
+    "Amazon",
+    "Appdynamics",
+    "Apple",
+    "Bloomberg",
+    "Citadel",
+    "Facebook",
+    "Google",
+    "Huawei",
+    "Microsoft",
+    "Oracle",
+    "Two Sigma",
+    "Uber",
+    "Vmware"
+  ],
+  "sliding-window-maximum": [
+    "Adobe",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Citadel",
+    "Coursera",
+    "Databricks",
+    "Facebook",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Pinterest",
+    "Roblox",
+    "Twitter",
+    "Uber",
+    "Vmware",
+    "Wish",
+    "Yelp",
+    "Zenefits"
+  ],
+  "path-sum": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Microsoft",
+    "Oracle",
+    "Zillow"
+  ],
+  "largest-divisible-subset": [
+    "Adobe",
+    "Amazon",
+    "Google"
+  ],
+  "add-strings": [
+    "Adobe",
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Nvidia",
+    "Oracle",
+    "Snapchat",
+    "Square"
+  ],
+  "longest-increasing-subsequence": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Salesforce",
+    "Uber",
+    "Vmware"
+  ],
+  "best-time-to-buy-and-sell-stock-ii": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Citadel",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Uber",
+    "Yahoo"
+  ],
+  "split-linked-list-in-parts": [
+    "Adobe",
+    "Amazon"
+  ],
+  "score-of-parentheses": [
+    "Adobe",
+    "Amazon",
+    "Bytedance"
+  ],
+  "subarray-sum-equals-k": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Indeed",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Quora",
+    "Snapchat",
+    "Twilio",
+    "Uber",
+    "Wish",
+    "Yahoo",
+    "Yandex"
+  ],
+  "decode-ways": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Baidu",
+    "Barclays",
+    "Bloomberg",
+    "Cisco",
+    "Databricks",
+    "Expedia",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Huawei",
+    "Lyft",
+    "Microsoft",
+    "Oracle",
+    "Pinterest",
+    "Snapchat",
+    "Square",
+    "Twitter",
+    "Uber"
+  ],
+  "fizz-buzz": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Capital One",
+    "Cisco",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Salesforce",
+    "Spotify",
+    "Wayfair"
+  ],
+  "pairs-of-songs-with-total-durations-divisible-by-60": [
+    "Adobe",
+    "Amazon",
+    "Citrix",
+    "Dropbox",
+    "Goldman Sachs",
+    "Pocket Gems",
+    "Visa"
+  ],
+  "implement-strstr": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Citadel",
+    "Dropbox",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Paypal",
+    "Pocket Gems",
+    "Vmware",
+    "Yahoo",
+    "Yandex"
+  ],
+  "unique-paths": [
+    "Adobe",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Mathworks",
+    "Microsoft",
+    "Oracle",
+    "Snapchat",
+    "Uber",
+    "Vmware"
+  ],
+  "the-skyline-problem": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Databricks",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Houzz",
+    "Microsoft",
+    "Salesforce",
+    "Tableau",
+    "Twitter",
+    "Uber",
+    "Yelp"
+  ],
+  "contains-duplicate": [
+    "Adobe",
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Microsoft",
+    "Oracle",
+    "Palantir Technologies",
+    "Yahoo"
+  ],
+  "remove-duplicates-from-sorted-list": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bytedance",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Salesforce"
+  ],
+  "excel-sheet-column-title": [
+    "Adobe",
+    "Apple",
+    "Facebook",
+    "Factset",
+    "Google",
+    "Microsoft",
+    "Yahoo",
+    "Zenefits"
+  ],
+  "unique-binary-search-trees-ii": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Microsoft",
+    "Yahoo"
+  ],
+  "jump-game": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Postmates",
+    "Uber",
+    "Vmware"
+  ],
+  "guess-number-higher-or-lower-ii": [
+    "Adobe",
+    "Google"
+  ],
+  "brick-wall": [
+    "Adobe",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Oracle"
+  ],
+  "number-of-atoms": [
+    "Adobe",
+    "Amazon",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Pinterest"
+  ],
+  "valid-palindrome": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Uber",
+    "Wayfair",
+    "Wish",
+    "Yandex",
+    "Zenefits"
+  ],
+  "vertical-order-traversal-of-a-binary-tree": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Databricks",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Reddit",
+    "Samsung"
+  ],
+  "balanced-binary-tree": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "search-insert-position": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Google",
+    "Microsoft",
+    "Sap"
+  ],
+  "reverse-substrings-between-each-pair-of-parentheses": [
+    "Adobe",
+    "Oracle",
+    "Postmates"
+  ],
+  "find-the-duplicate-number": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Intuit",
+    "Microsoft",
+    "Oracle",
+    "Salesforce",
+    "Tencent",
+    "Vmware"
+  ],
+  "first-bad-version": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "largest-rectangle-in-histogram": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Flipkart",
+    "Google",
+    "Microsoft",
+    "Twitter"
+  ],
+  "basic-calculator": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Indeed",
+    "Intuit",
+    "Jump Trading",
+    "Karat",
+    "Microsoft",
+    "Paypal",
+    "Pinterest",
+    "Robinhood",
+    "Roblox",
+    "Snapchat",
+    "Uber"
+  ],
+  "lowest-common-ancestor-of-a-binary-search-tree": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Cisco",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Twitter",
+    "Uber"
+  ],
+  "binary-tree-level-order-traversal-ii": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Microsoft",
+    "Oracle"
+  ],
+  "print-in-order": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Google",
+    "Microsoft"
+  ],
+  "restore-ip-addresses": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Microsoft",
+    "Vmware",
+    "Yahoo"
+  ],
+  "remove-duplicate-letters": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Nutanix",
+    "Yahoo"
+  ],
+  "number-of-1-bits": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Box",
+    "Cisco",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Qualcomm"
+  ],
+  "maximum-depth-of-binary-tree": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Paypal",
+    "Sap",
+    "Uber",
+    "Yahoo"
+  ],
+  "combination-sum-ii": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Nutanix",
+    "Snapchat",
+    "Uber"
+  ],
+  "defanging-an-ip-address": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Yahoo"
+  ],
+  "find-median-from-data-stream": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Bytedance",
+    "Citadel",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Netflix",
+    "Oracle",
+    "Pinterest",
+    "Qualtrics",
+    "Salesforce",
+    "Snapchat",
+    "Twitter",
+    "Uber",
+    "Vmware",
+    "Yahoo"
+  ],
+  "validate-binary-search-tree": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Asana",
+    "Atlassian",
+    "Bloomberg",
+    "Bytedance",
+    "Capital One",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Linkedin",
+    "Mathworks",
+    "Microsoft",
+    "Oracle",
+    "Salesforce",
+    "Sap",
+    "Tripadvisor",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Yahoo",
+    "Yandex"
+  ],
+  "move-zeroes": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cohesity",
+    "Dell",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Paypal",
+    "Qualcomm",
+    "Sap",
+    "Tesla",
+    "Uber",
+    "Yahoo",
+    "Yandex",
+    "Zillow"
+  ],
+  "merge-two-binary-trees": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Huawei",
+    "Oracle"
+  ],
+  "spiral-matrix-ii": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Robinhood",
+    "Uber",
+    "Yandex"
+  ],
+  "plus-one": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Capital One",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Spotify",
+    "Uber"
+  ],
+  "kth-largest-element-in-an-array": [
+    "Adobe",
+    "Airbnb",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Baidu",
+    "Bloomberg",
+    "Bytedance",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Grab",
+    "Jpmorgan",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Pocket Gems",
+    "Salesforce",
+    "Snapchat",
+    "Spotify",
+    "Tencent",
+    "Uber",
+    "Vmware",
+    "Yahoo"
+  ],
+  "binary-tree-paths": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "department-top-three-salaries": [
+    "Adobe",
+    "Amazon",
+    "Google",
+    "Netflix"
+  ],
+  "set-matrix-zeroes": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Audible",
+    "Docusign",
+    "Expedia",
+    "Facebook",
+    "Microsoft",
+    "Oracle",
+    "Paypal",
+    "Salesforce",
+    "Tripadvisor"
+  ],
+  "first-unique-character-in-a-string": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Huawei",
+    "Jpmorgan",
+    "Linkedin",
+    "Microsoft",
+    "Servicenow",
+    "Yahoo",
+    "Zillow",
+    "Zulily"
+  ],
+  "pascal-s-triangle": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Twitter",
+    "Uber"
+  ],
+  "koko-eating-bananas": [
+    "Adobe",
+    "Airbnb",
+    "Amazon",
+    "Facebook",
+    "Google"
+  ],
+  "word-search": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Coupang",
+    "Cruise Automation",
+    "Docusign",
+    "Facebook",
+    "Google",
+    "Intuit",
+    "Jpmorgan",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Oracle",
+    "Pinterest",
+    "Quantcast",
+    "Snapchat",
+    "Uber",
+    "Vmware",
+    "Yahoo",
+    "Zillow"
+  ],
+  "add-binary": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle"
+  ],
+  "contiguous-array": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Quora",
+    "Robinhood",
+    "Vmware"
+  ],
+  "evaluate-division": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "trim-a-binary-search-tree": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Yahoo"
+  ],
+  "lfu-cache": [
+    "Adobe",
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Goldman Sachs",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Salesforce",
+    "Snapchat",
+    "Uber",
+    "Vmware"
+  ],
+  "add-digits": [
+    "Adobe",
+    "Apple",
+    "Bloomberg",
+    "Microsoft"
+  ],
+  "flatten-binary-tree-to-linked-list": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Coupang",
+    "Databricks",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Nvidia",
+    "Oracle",
+    "Uber",
+    "Yahoo"
+  ],
+  "path-sum-ii": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Baidu",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Quora",
+    "Vmware",
+    "Zillow"
+  ],
+  "binary-tree-level-order-traversal": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Cisco",
+    "Citadel",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Mathworks",
+    "Microsoft",
+    "Oracle",
+    "Sap",
+    "Uber",
+    "Vmware",
+    "Yahoo"
+  ],
+  "human-traffic-of-stadium": [
+    "Adobe",
+    "Amazon",
+    "Uber"
+  ],
+  "non-decreasing-array": [
+    "Adobe",
+    "Amazon",
+    "Ebay",
+    "Google"
+  ],
+  "next-closest-time": [
+    "Adobe",
+    "Amazon",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "combinations": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Yahoo"
+  ],
+  "friend-circles": [
+    "Adobe",
+    "Amazon",
+    "Atlassian",
+    "Bloomberg",
+    "Drawbridge",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Pocket Gems",
+    "Salesforce",
+    "Twitter",
+    "Two Sigma",
+    "Uber"
+  ],
+  "middle-of-the-linked-list": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Cisco",
+    "Goldman Sachs",
+    "Microsoft",
+    "Oracle",
+    "Paypal",
+    "Samsung"
+  ],
+  "squares-of-a-sorted-array": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Ebay",
+    "Electronic Arts",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Paypal",
+    "Splunk",
+    "Twitch",
+    "Uber",
+    "Vmware"
+  ],
+  "isomorphic-strings": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Salesforce",
+    "Yahoo",
+    "Yelp"
+  ],
+  "height-checker": [
+    "Adobe",
+    "Amazon",
+    "Goldman Sachs",
+    "Google",
+    "Salesforce"
+  ],
+  "valid-sudoku": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cruise Automation",
+    "Doordash",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Pinterest",
+    "Roblox",
+    "Salesforce",
+    "Snapchat",
+    "Twitter",
+    "Uber",
+    "Vmware"
+  ],
+  "boundary-of-binary-tree": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Audible",
+    "Ebay",
+    "Google",
+    "Microsoft",
+    "Oracle"
+  ],
+  "palindromic-substrings": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Citadel",
+    "Coursera",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Linkedin",
+    "Mathworks",
+    "Microsoft",
+    "Pure Storage",
+    "Roblox",
+    "Twitter",
+    "Uber",
+    "Vmware"
+  ],
+  "binary-tree-vertical-order-traversal": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Bytedance",
+    "Databricks",
+    "Expedia",
+    "Facebook",
+    "Google",
+    "Mathworks",
+    "Microsoft",
+    "Oracle",
+    "Reddit",
+    "Salesforce",
+    "Snapchat",
+    "Wish"
+  ],
+  "repeated-string-match": [
+    "Adobe",
+    "Amazon",
+    "Facebook",
+    "Google"
+  ],
+  "remove-linked-list-elements": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Capital One",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Paypal",
+    "Pure Storage",
+    "Uber"
+  ],
+  "insert-delete-getrandom-o-1": [
+    "Adobe",
+    "Affirm",
+    "Amazon",
+    "Appdynamics",
+    "Apple",
+    "Bloomberg",
+    "Databricks",
+    "Facebook",
+    "Flipkart",
+    "Goldman Sachs",
+    "Google",
+    "Indeed",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Pinterest",
+    "Pocket Gems",
+    "Pure Storage",
+    "Quora",
+    "Salesforce",
+    "Twilio",
+    "Twitter",
+    "Two Sigma",
+    "Uber",
+    "Visa",
+    "Vmware",
+    "Yandex",
+    "Yelp"
+  ],
+  "permutations-ii": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Linkedin",
+    "Microsoft",
+    "Uber",
+    "Vmware"
+  ],
+  "remove-k-digits": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Bytedance",
+    "Didi",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Snapchat",
+    "Vmware"
+  ],
+  "find-common-characters": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Tripadvisor"
+  ],
+  "sum-of-left-leaves": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Expedia",
+    "Facebook",
+    "Google",
+    "Mathworks"
+  ],
+  "kth-largest-element-in-a-stream": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Nutanix"
+  ],
+  "rotting-oranges": [
+    "Adobe",
+    "Amazon",
+    "Ebay",
+    "Flipkart",
+    "Microsoft"
+  ],
+  "max-area-of-island": [
+    "Adobe",
+    "Affirm",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Cruise Automation",
+    "Doordash",
+    "Facebook",
+    "Google",
+    "Intuit",
+    "Mathworks",
+    "Microsoft",
+    "Oracle",
+    "Palantir Technologies",
+    "Qualtrics",
+    "Twitch",
+    "Uber",
+    "Wish",
+    "Zillow"
+  ],
+  "to-lower-case": [
+    "Adobe",
+    "Apple",
+    "Google"
+  ],
+  "longest-substring-with-at-most-two-distinct-characters": [
+    "Adobe",
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "stone-game": [
+    "Adobe"
+  ],
+  "find-minimum-in-rotated-sorted-array-ii": [
+    "Adobe",
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Uber"
+  ],
+  "cousins-in-binary-tree": [
+    "Adobe",
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Goldman Sachs",
+    "Microsoft"
+  ],
+  "how-many-numbers-are-smaller-than-the-current-number": [
+    "Adobe",
+    "Amazon",
+    "Google"
+  ],
+  "critical-connections-in-a-network": [
+    "Adobe",
+    "Amazon",
+    "Google",
+    "Microsoft"
+  ],
+  "insert-interval": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Dataminr",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Tableau",
+    "Twitter",
+    "Uber"
+  ],
+  "search-in-a-binary-search-tree": [
+    "Adobe",
+    "Apple",
+    "Google",
+    "Ibm"
+  ],
+  "top-k-frequent-words": [
+    "Adobe",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Expedia",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Pocket Gems",
+    "Salesforce",
+    "Tripadvisor",
+    "Uber",
+    "Vmware",
+    "Yelp"
+  ],
+  "binary-tree-postorder-traversal": [
+    "Adobe",
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Uber"
+  ],
+  "shuffle-the-array": [
+    "Adobe",
+    "Microsoft"
+  ],
+  "preimage-size-of-factorial-zeroes-function": [
+    "Adobe"
+  ],
+  "smallest-range-i": [
+    "Adobe"
+  ],
+  "smallest-range-ii": [
+    "Adobe"
+  ],
+  "arithmetic-slices": [
+    "Aetion",
+    "Amazon",
+    "Baidu",
+    "Bloomberg",
+    "Facebook",
+    "Microsoft"
+  ],
+  "parsing-a-boolean-expression": [
+    "Affinity"
+  ],
+  "parse-lisp-expression": [
+    "Affirm",
+    "Google"
+  ],
+  "insert-delete-getrandom-o-1-duplicates-allowed": [
+    "Affirm",
+    "Amazon",
+    "Apple",
+    "Databricks",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Uber",
+    "Yelp"
+  ],
+  "design-hit-counter": [
+    "Affirm",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Bookingcom",
+    "Dropbox",
+    "Google",
+    "Indeed",
+    "Linkedin",
+    "Microsoft",
+    "Netflix",
+    "Oracle",
+    "Pinterest",
+    "Quip",
+    "Snapchat",
+    "Uber",
+    "Visa",
+    "Yahoo",
+    "Zillow"
+  ],
+  "word-ladder": [
+    "Affirm",
+    "Amazon",
+    "Apple",
+    "Audible",
+    "Bloomberg",
+    "Cohesity",
+    "Expedia",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Oracle",
+    "Pinterest",
+    "Qualtrics",
+    "Salesforce",
+    "Samsung",
+    "Servicenow",
+    "Snapchat",
+    "Spotify",
+    "Square",
+    "Tesla",
+    "Uber",
+    "Vmware",
+    "Yelp",
+    "Zillow"
+  ],
+  "kth-smallest-element-in-a-bst": [
+    "Affirm",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Hulu",
+    "Microsoft",
+    "Oracle",
+    "Triplebyte",
+    "Uber",
+    "Vmware"
+  ],
+  "palindrome-pairs": [
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Square",
+    "Uber"
+  ],
+  "pour-water": [
+    "Airbnb",
+    "Robinhood"
+  ],
+  "ip-to-cidr": [
+    "Airbnb"
+  ],
+  "flatten-2d-vector": [
+    "Airbnb",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Lyft",
+    "Salesforce",
+    "Twitter",
+    "Uber",
+    "Zenefits"
+  ],
+  "alien-dictionary": [
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cohesity",
+    "Doordash",
+    "Facebook",
+    "Flipkart",
+    "Google",
+    "Microsoft",
+    "Pinterest",
+    "Pocket Gems",
+    "Snapchat",
+    "Square",
+    "Twitter",
+    "Uber",
+    "Vmware"
+  ],
+  "text-justification": [
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Box",
+    "Coursera",
+    "Facebook",
+    "Google",
+    "Indeed",
+    "Intuit",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Paypal",
+    "Pinterest",
+    "Robinhood",
+    "Snapchat",
+    "Twilio",
+    "Twitter",
+    "Uber"
+  ],
+  "design-file-system": [
+    "Airbnb",
+    "Amazon"
+  ],
+  "cheapest-flights-within-k-stops": [
+    "Airbnb",
+    "Amazon",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "sliding-puzzle": [
+    "Airbnb",
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "flatten-nested-list-iterator": [
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Oracle",
+    "Pinterest",
+    "Snapchat",
+    "Splunk",
+    "Twitter",
+    "Uber",
+    "Vmware"
+  ],
+  "fraction-to-recurring-decimal": [
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Cohesity",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Ixl",
+    "Microsoft",
+    "Rubrik",
+    "Uber"
+  ],
+  "combination-sum": [
+    "Airbnb",
+    "Akuna Capital",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Jpmorgan",
+    "Linkedin",
+    "Microsoft",
+    "Quora",
+    "Snapchat",
+    "Square",
+    "Uber",
+    "Vmware",
+    "Yelp"
+  ],
+  "wiggle-sort-ii": [
+    "Airbnb",
+    "Akuna Capital",
+    "Facebook",
+    "Google",
+    "Paypal"
+  ],
+  "minimize-rounding-error-to-meet-target": [
+    "Airbnb"
+  ],
+  "employee-free-time": [
+    "Airbnb",
+    "Amazon",
+    "Bloomberg",
+    "Coupang",
+    "Doordash",
+    "Facebook",
+    "Google",
+    "Intuit",
+    "Microsoft",
+    "Pinterest",
+    "Postmates",
+    "Uber",
+    "Wayfair"
+  ],
+  "pyramid-transition-matrix": [
+    "Airbnb",
+    "Amazon",
+    "Google"
+  ],
+  "shortest-path-to-get-all-keys": [
+    "Airbnb",
+    "Amazon",
+    "Google"
+  ],
+  "smallest-common-region": [
+    "Airbnb"
+  ],
+  "guess-the-word": [
+    "Airbnb",
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "word-search-ii": [
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Citadel",
+    "Facebook",
+    "Google",
+    "Houzz",
+    "Microsoft",
+    "Oracle",
+    "Roblox",
+    "Salesforce",
+    "Snapchat",
+    "Uber",
+    "Yahoo",
+    "Zillow"
+  ],
+  "design-in-memory-file-system": [
+    "Airbnb",
+    "Amazon",
+    "Baidu",
+    "Goldman Sachs"
+  ],
+  "maximum-profit-in-job-scheduling": [
+    "Airbnb",
+    "Bytedance",
+    "Cisco",
+    "Google",
+    "Ponyai"
+  ],
+  "bulls-and-cows": [
+    "Airbnb",
+    "Amazon",
+    "Google",
+    "Microsoft",
+    "Uber",
+    "Zillow"
+  ],
+  "mini-parser": [
+    "Airbnb",
+    "Google"
+  ],
+  "wiggle-sort": [
+    "Airbnb",
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "intersection-of-two-linked-lists": [
+    "Airbnb",
+    "Alibaba",
+    "Amazon",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Morgan Stanley",
+    "Oracle",
+    "Qualcomm",
+    "Redfin",
+    "Sap",
+    "Tencent",
+    "Yahoo"
+  ],
+  "convert-sorted-array-to-binary-search-tree": [
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Yahoo"
+  ],
+  "design-circular-queue": [
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Citadel",
+    "Cloudera",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Splunk"
+  ],
+  "add-and-search-word-data-structure-design": [
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Salesforce",
+    "Uber"
+  ],
+  "verifying-an-alien-dictionary": [
+    "Airbnb",
+    "Amazon",
+    "Facebook",
+    "Microsoft"
+  ],
+  "reverse-bits": [
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Google",
+    "Samsung",
+    "Tencent"
+  ],
+  "find-first-and-last-position-of-element-in-sorted-array": [
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Netflix",
+    "Oracle",
+    "Qualtrics",
+    "Quip",
+    "Uber",
+    "Visa",
+    "Yahoo",
+    "Yandex"
+  ],
+  "basic-calculator-ii": [
+    "Airbnb",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Doordash",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Houzz",
+    "Indeed",
+    "Intuit",
+    "Ixl",
+    "Microsoft",
+    "Oracle",
+    "Paypal",
+    "Postmates",
+    "Reddit",
+    "Snapchat",
+    "Tableau",
+    "Tencent",
+    "Uber"
+  ],
+  "convert-to-base-2": [
+    "Airbnb",
+    "Grab"
+  ],
+  "robot-bounded-in-circle": [
+    "Airbnb",
+    "Goldman Sachs",
+    "Paypal",
+    "Qualtrics",
+    "Twitter"
+  ],
+  "minimum-number-of-flips-to-convert-binary-matrix-to-zero-matrix": [
+    "Airbnb",
+    "Google"
+  ],
+  "maximum-candies-you-can-get-from-boxes": [
+    "Airbnb"
+  ],
+  "xor-queries-of-a-subarray": [
+    "Airtel"
+  ],
+  "n-repeated-element-in-size-2n-array": [
+    "Akamai",
+    "Apple"
+  ],
+  "subarray-product-less-than-k": [
+    "Akuna Capital",
+    "Atlassian",
+    "Coursera",
+    "Expedia",
+    "Google",
+    "Yatra"
+  ],
+  "dice-roll-simulation": [
+    "Akuna Capital",
+    "Atlassian",
+    "Bloomberg",
+    "Google"
+  ],
+  "minimum-number-of-k-consecutive-bit-flips": [
+    "Akuna Capital",
+    "Akuna",
+    "Amazon",
+    "Facebook"
+  ],
+  "number-of-ways-to-paint-n-3-grid": [
+    "Akuna Capital",
+    "Facebook"
+  ],
+  "can-make-palindrome-from-substring": [
+    "Akuna Capital"
+  ],
+  "number-of-operations-to-make-network-connected": [
+    "Akuna Capital",
+    "Mathworks"
+  ],
+  "string-compression": [
+    "Akuna Capital",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Godaddy",
+    "Goldman Sachs",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Redfin",
+    "Snapchat",
+    "Spotify",
+    "Wayfair",
+    "Yandex",
+    "Yelp",
+    "Zillow"
+  ],
+  "network-delay-time": [
+    "Akuna Capital",
+    "Amazon",
+    "Google",
+    "Microsoft"
+  ],
+  "longest-string-chain": [
+    "Akuna Capital",
+    "Amazon",
+    "Citadel",
+    "Google",
+    "Sap",
+    "Two Sigma",
+    "Vmware"
+  ],
+  "map-sum-pairs": [
+    "Akuna Capital"
+  ],
+  "delete-and-earn": [
+    "Akuna Capital",
+    "Pocket Gems",
+    "Uber"
+  ],
+  "constrained-subsequence-sum": [
+    "Akuna Capital"
+  ],
+  "minimum-number-of-taps-to-open-to-water-a-garden": [
+    "Akuna Capital",
+    "Google",
+    "Twitter"
+  ],
+  "reduce-array-size-to-the-half": [
+    "Akuna Capital"
+  ],
+  "increasing-decreasing-string": [
+    "Akuna Capital"
+  ],
+  "subarrays-with-k-different-integers": [
+    "Alibaba",
+    "Amazon",
+    "Goldman Sachs",
+    "Google",
+    "Uber"
+  ],
+  "valid-parenthesis-string": [
+    "Alibaba",
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google"
+  ],
+  "binary-tree-inorder-traversal": [
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Sap",
+    "Uber"
+  ],
+  "binary-search-tree-iterator": [
+    "Alibaba",
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Cloudera",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Qualtrics",
+    "Redfin",
+    "Splunk",
+    "Uber"
+  ],
+  "decode-string": [
+    "Alibaba",
+    "Amazon",
+    "Appdynamics",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Coupang",
+    "Cruise Automation",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Huawei",
+    "Hulu",
+    "Microsoft",
+    "Oracle",
+    "Salesforce",
+    "Snapchat",
+    "Tencent",
+    "Vmware",
+    "Yahoo",
+    "Yelp"
+  ],
+  "path-sum-iv": [
+    "Alibaba"
+  ],
+  "split-array-with-equal-sum": [
+    "Alibaba",
+    "Facebook"
+  ],
+  "split-concatenated-strings": [
+    "Alibaba"
+  ],
+  "reorder-data-in-log-files": [
+    "Amazon",
+    "Apple",
+    "Audible"
+  ],
+  "k-closest-points-to-origin": [
+    "Amazon",
+    "Apple",
+    "Asana",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Paypal",
+    "Uber",
+    "Visa",
+    "Yahoo"
+  ],
+  "most-common-word": [
+    "Amazon",
+    "Apple",
+    "Google",
+    "Microsoft",
+    "Oracle"
+  ],
+  "partition-labels": [
+    "Amazon",
+    "Apple",
+    "Facebook"
+  ],
+  "serialize-and-deserialize-binary-tree": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Citadel",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Google",
+    "Groupon",
+    "Indeed",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Qualtrics",
+    "Quora",
+    "Salesforce",
+    "Snapchat",
+    "Tableau",
+    "Uber",
+    "Vmware",
+    "Yahoo"
+  ],
+  "subtree-of-another-tree": [
+    "Amazon",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Samsung"
+  ],
+  "word-ladder-ii": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Box",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Oracle",
+    "Pinterest",
+    "Uber",
+    "Yahoo",
+    "Yelp"
+  ],
+  "concatenated-words": [
+    "Amazon",
+    "Apple",
+    "Audible",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "design-search-autocomplete-system": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Dropbox",
+    "Facebook",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Salesforce",
+    "Snapchat",
+    "Uber"
+  ],
+  "prison-cells-after-n-days": [
+    "Amazon",
+    "Bloomberg"
+  ],
+  "integer-to-english-words": [
+    "Amazon",
+    "Apple",
+    "Barclays",
+    "Bloomberg",
+    "Capital One",
+    "Citrix",
+    "Facebook",
+    "Google",
+    "Jpmorgan",
+    "Linkedin",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Palantir Technologies",
+    "Paypal",
+    "Sap",
+    "Splunk",
+    "Square",
+    "Tableau",
+    "Tesla",
+    "Uber",
+    "Visa",
+    "Yahoo",
+    "Yelp",
+    "Zillow"
+  ],
+  "meeting-rooms-ii": [
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Bookingcom",
+    "Cisco",
+    "Citadel",
+    "Citrix",
+    "Drawbridge",
+    "Ebay",
+    "Expedia",
+    "Facebook",
+    "Godaddy",
+    "Goldman Sachs",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Paypal",
+    "Postmates",
+    "Quora",
+    "Snapchat",
+    "Uber",
+    "Visa",
+    "Yelp"
+  ],
+  "letter-combinations-of-a-phone-number": [
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Cisco",
+    "Dropbox",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Jpmorgan",
+    "Lyft",
+    "Microsoft",
+    "Morgan Stanley",
+    "Nutanix",
+    "Oracle",
+    "Quip",
+    "Roblox",
+    "Salesforce",
+    "Servicenow",
+    "Square",
+    "Twilio",
+    "Uber",
+    "Vmware",
+    "Yahoo"
+  ],
+  "design-tic-tac-toe": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Doordash",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Salesforce",
+    "Triplebyte",
+    "Uber"
+  ],
+  "cut-off-trees-for-golf-event": [
+    "Amazon"
+  ],
+  "snakes-and-ladders": [
+    "Amazon",
+    "Apple",
+    "Cisco",
+    "Google",
+    "Hulu",
+    "Microsoft",
+    "Uber"
+  ],
+  "compare-version-numbers": [
+    "Amazon",
+    "Apple",
+    "Arista Networks",
+    "Google",
+    "Microsoft",
+    "Square"
+  ],
+  "analyze-user-website-visit-pattern": [
+    "Amazon"
+  ],
+  "minimum-cost-to-connect-sticks": [
+    "Amazon",
+    "Google"
+  ],
+  "find-the-celebrity": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Palantir Technologies",
+    "Pinterest",
+    "Square",
+    "Uber",
+    "Vmware"
+  ],
+  "all-nodes-distance-k-in-binary-tree": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Didi",
+    "Facebook",
+    "Google",
+    "Hulu",
+    "Microsoft",
+    "Oracle",
+    "Uber",
+    "Yahoo"
+  ],
+  "number-of-distinct-islands": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Oracle",
+    "Uber"
+  ],
+  "binary-tree-zigzag-level-order-traversal": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Qualtrics",
+    "Samsung",
+    "Servicenow",
+    "Yahoo"
+  ],
+  "flood-fill": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Palantir Technologies",
+    "Qualtrics",
+    "Snapchat",
+    "Uber",
+    "Vmware"
+  ],
+  "the-maze": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Twitter",
+    "Uber"
+  ],
+  "implement-trie-prefix-tree": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Pinterest",
+    "Qualtrics",
+    "Quip",
+    "Square",
+    "Twitter",
+    "Uber"
+  ],
+  "search-suggestions-system": [
+    "Amazon"
+  ],
+  "recover-binary-search-tree": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "game-of-life": [
+    "Amazon",
+    "Bloomberg",
+    "Dropbox",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Opendoor",
+    "Oracle",
+    "Reddit",
+    "Snapchat",
+    "Two Sigma",
+    "Uber",
+    "Zillow"
+  ],
+  "find-all-anagrams-in-a-string": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Robinhood",
+    "Uber"
+  ],
+  "populating-next-right-pointers-in-each-node": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Didi",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Sap",
+    "Vmware"
+  ],
+  "basic-calculator-iii": [
+    "Amazon",
+    "Apple",
+    "Bytedance",
+    "Doordash",
+    "Facebook",
+    "Google",
+    "Houzz",
+    "Hulu",
+    "Jingchi",
+    "Microsoft",
+    "Pinterest",
+    "Pocket Gems",
+    "Snapchat",
+    "Uber"
+  ],
+  "course-schedule": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Cohesity",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Intuit",
+    "Linkedin",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Paypal",
+    "Salesforce",
+    "Uber",
+    "Wish",
+    "Yahoo",
+    "Yelp",
+    "Zenefits"
+  ],
+  "word-break-ii": [
+    "Amazon",
+    "Apple",
+    "Audible",
+    "Bloomberg",
+    "Bookingcom",
+    "Dropbox",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Pinterest",
+    "Snapchat",
+    "Twitter",
+    "Uber",
+    "Zillow"
+  ],
+  "prime-palindrome": [
+    "Amazon"
+  ],
+  "populating-next-right-pointers-in-each-node-ii": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle"
+  ],
+  "the-maze-ii": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Oracle"
+  ],
+  "serialize-and-deserialize-bst": [
+    "Amazon",
+    "Bytedance",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Qualtrics",
+    "Uber",
+    "Yandex",
+    "Zillow"
+  ],
+  "minimum-cost-to-merge-stones": [
+    "Amazon",
+    "Google"
+  ],
+  "path-with-maximum-minimum-value": [
+    "Amazon",
+    "Google"
+  ],
+  "number-of-distinct-islands-ii": [
+    "Amazon"
+  ],
+  "add-two-numbers-ii": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Cisco",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Uber",
+    "Yahoo"
+  ],
+  "gas-station": [
+    "Amazon",
+    "Apple",
+    "Expedia",
+    "Google",
+    "Ibm",
+    "Microsoft",
+    "Paypal"
+  ],
+  "max-points-on-a-line": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Tripadvisor",
+    "Twitter",
+    "Uber"
+  ],
+  "top-k-frequent-elements": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Hulu",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Pocket Gems",
+    "Snapchat",
+    "Spotify",
+    "Uber",
+    "Vmware",
+    "Yahoo",
+    "Yelp"
+  ],
+  "design-excel-sum-formula": [
+    "Amazon",
+    "Microsoft"
+  ],
+  "design-snake-game": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Salesforce",
+    "Uber",
+    "Zillow"
+  ],
+  "shuffle-an-array": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Salesforce",
+    "Tripadvisor",
+    "Two Sigma",
+    "Yahoo"
+  ],
+  "number-of-connected-components-in-an-undirected-graph": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Twitter"
+  ],
+  "clone-graph": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Mathworks",
+    "Microsoft",
+    "Pocket Gems",
+    "Splunk",
+    "Twitter",
+    "Uber",
+    "Vmware"
+  ],
+  "baseball-game": [
+    "Amazon",
+    "Google"
+  ],
+  "zigzag-iterator": [
+    "Amazon",
+    "Apple",
+    "Cruise Automation",
+    "Google",
+    "Microsoft",
+    "Yandex"
+  ],
+  "shortest-path-in-binary-matrix": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "maximum-average-subtree": [
+    "Amazon",
+    "Atlassian"
+  ],
+  "evaluate-reverse-polish-notation": [
+    "Amazon",
+    "Atlassian",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Opendoor",
+    "Oracle",
+    "Uber",
+    "Vmware",
+    "Yandex",
+    "Zillow"
+  ],
+  "find-the-closest-palindrome": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Nutanix",
+    "Pinterest",
+    "Uber",
+    "Yelp"
+  ],
+  "two-sum-less-than-k": [
+    "Amazon",
+    "Google"
+  ],
+  "pacific-atlantic-water-flow": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle"
+  ],
+  "traffic-light-controlled-intersection": [
+    "Amazon"
+  ],
+  "maximum-frequency-stack": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Google",
+    "Microsoft",
+    "Salesforce",
+    "Uber"
+  ],
+  "interleaving-string": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Google",
+    "Microsoft",
+    "Nvidia",
+    "Uber",
+    "Vmware"
+  ],
+  "walls-and-gates": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Spotify",
+    "Uber"
+  ],
+  "solve-the-equation": [
+    "Amazon",
+    "Google",
+    "Uber"
+  ],
+  "shortest-distance-from-all-buildings": [
+    "Amazon",
+    "Bytedance",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Mathworks",
+    "Microsoft",
+    "Snapchat",
+    "Splunk",
+    "Uber",
+    "Zenefits"
+  ],
+  "minesweeper": [
+    "Amazon",
+    "Bloomberg",
+    "Cruise Automation",
+    "Facebook",
+    "Google",
+    "Liveramp",
+    "Microsoft",
+    "Oracle",
+    "Uber"
+  ],
+  "next-greater-element-ii": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Yahoo"
+  ],
+  "course-schedule-ii": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Doordash",
+    "Facebook",
+    "Google",
+    "Intuit",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Pinterest",
+    "Snapchat",
+    "Twitter",
+    "Uber",
+    "Wayfair",
+    "Zenefits"
+  ],
+  "two-sum-ii-input-array-is-sorted": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Expedia",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Paypal",
+    "Pure Storage"
+  ],
+  "meeting-rooms": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "number-of-dice-rolls-with-target-sum": [
+    "Amazon",
+    "Bloomberg",
+    "Google",
+    "Microsoft"
+  ],
+  "convert-bst-to-greater-tree": [
+    "Amazon"
+  ],
+  "graph-valid-tree": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Pinterest",
+    "Zenefits"
+  ],
+  "sort-colors": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Paypal",
+    "Pocket Gems",
+    "Pure Storage",
+    "Uber",
+    "Vmware",
+    "Yahoo"
+  ],
+  "reconstruct-itinerary": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Citadel",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Qualtrics",
+    "Snapchat",
+    "Square",
+    "Twilio",
+    "Uber",
+    "Yandex",
+    "Yelp"
+  ],
+  "longest-absolute-file-path": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Uber",
+    "Wish"
+  ],
+  "unique-paths-iii": [
+    "Amazon",
+    "Google",
+    "Limebike"
+  ],
+  "two-sum-iv-input-is-a-bst": [
+    "Amazon",
+    "Facebook",
+    "Microsoft",
+    "Samsung",
+    "Servicenow",
+    "Snapchat"
+  ],
+  "find-minimum-in-rotated-sorted-array": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Salesforce",
+    "Uber",
+    "Vmware",
+    "Wish"
+  ],
+  "summary-ranges": [
+    "Amazon",
+    "Bloomberg",
+    "Capital One",
+    "Facebook",
+    "Google",
+    "Indeed",
+    "Microsoft",
+    "Uber",
+    "Yandex"
+  ],
+  "bus-routes": [
+    "Amazon",
+    "Didi",
+    "Google",
+    "Uber"
+  ],
+  "convert-sorted-list-to-binary-search-tree": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Oracle",
+    "Vmware",
+    "Zenefits"
+  ],
+  "robot-room-cleaner": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "reorganize-string": [
+    "Amazon",
+    "Apple",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Qualtrics",
+    "Tesla",
+    "Twitch",
+    "Twitter",
+    "Uber"
+  ],
+  "best-time-to-buy-and-sell-stock-iii": [
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Citadel",
+    "Facebook",
+    "Flipkart",
+    "Google",
+    "Microsoft",
+    "Rubrik",
+    "Two Sigma"
+  ],
+  "next-greater-element-i": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Twitter"
+  ],
+  "largest-number": [
+    "Amazon",
+    "Apple",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Salesforce",
+    "Works Applications"
+  ],
+  "candy": [
+    "Amazon",
+    "Apple",
+    "Google",
+    "Microsoft",
+    "Salesforce",
+    "Uber"
+  ],
+  "largest-bst-subtree": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Lyft",
+    "Microsoft"
+  ],
+  "max-stack": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Pure Storage",
+    "Snapchat",
+    "Twitter"
+  ],
+  "minimum-cost-for-tickets": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Grab",
+    "Uber"
+  ],
+  "peeking-iterator": [
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Yahoo"
+  ],
+  "frog-jump": [
+    "Amazon",
+    "Apple",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Snapchat"
+  ],
+  "connecting-cities-with-minimum-cost": [
+    "Amazon",
+    "Uber"
+  ],
+  "path-sum-iii": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Microsoft",
+    "Oracle",
+    "Quora",
+    "Uber",
+    "Zillow"
+  ],
+  "132-pattern": [
+    "Amazon",
+    "Google",
+    "Oracle"
+  ],
+  "inorder-successor-in-bst": [
+    "Amazon",
+    "Bloomberg",
+    "Citadel",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Palantir Technologies",
+    "Pocket Gems",
+    "Quip",
+    "Zillow"
+  ],
+  "find-k-pairs-with-smallest-sums": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Uber"
+  ],
+  "best-time-to-buy-and-sell-stock-iv": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google"
+  ],
+  "moving-average-from-data-stream": [
+    "Amazon",
+    "Appdynamics",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Indeed",
+    "Microsoft",
+    "Twitter",
+    "Uber"
+  ],
+  "next-greater-element-iii": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Houzz",
+    "Microsoft",
+    "Vmware"
+  ],
+  "coin-change-2": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Ixl",
+    "Microsoft",
+    "Oracle",
+    "Uber",
+    "Yahoo"
+  ],
+  "triangle": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Goldman Sachs",
+    "Google",
+    "Houzz",
+    "Microsoft"
+  ],
+  "closest-binary-search-tree-value": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Snapchat"
+  ],
+  "single-element-in-a-sorted-array": [
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Twitter"
+  ],
+  "unique-paths-ii": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cruise Automation",
+    "Facebook",
+    "Godaddy",
+    "Goldman Sachs",
+    "Google",
+    "Mathworks",
+    "Microsoft",
+    "Snapchat",
+    "Vmware"
+  ],
+  "longest-duplicate-substring": [
+    "Amazon",
+    "Apple",
+    "Google",
+    "Microsoft",
+    "Oracle"
+  ],
+  "sliding-window-median": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Snapchat",
+    "Spotify"
+  ],
+  "implement-queue-using-stacks": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Citadel",
+    "Google",
+    "Mathworks",
+    "Microsoft",
+    "Oracle",
+    "Salesforce",
+    "Uber",
+    "Yahoo",
+    "Yandex"
+  ],
+  "maximum-product-of-three-numbers": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Citadel",
+    "Facebook",
+    "Goldman Sachs",
+    "Intuit",
+    "Redfin",
+    "Symantec"
+  ],
+  "find-all-duplicates-in-an-array": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Pocket Gems"
+  ],
+  "longest-substring-with-at-most-k-distinct-characters": [
+    "Amazon",
+    "Appdynamics",
+    "Bloomberg",
+    "Citadel",
+    "Coupang",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Snapchat",
+    "Uber",
+    "Wish"
+  ],
+  "maximum-size-subarray-sum-equals-k": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Palantir Technologies"
+  ],
+  "basic-calculator-iv": [
+    "Amazon",
+    "Google",
+    "Indeed",
+    "Intuit",
+    "Pinterest",
+    "Roblox"
+  ],
+  "binary-tree-longest-consecutive-sequence": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Uber"
+  ],
+  "find-the-shortest-superstring": [
+    "Amazon",
+    "Google"
+  ],
+  "exclusive-time-of-functions": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Uber"
+  ],
+  "plus-one-linked-list": [
+    "Amazon",
+    "Google"
+  ],
+  "find-duplicate-subtrees": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Oracle",
+    "Uber"
+  ],
+  "longest-palindromic-subsequence": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Linkedin",
+    "Microsoft",
+    "Uber"
+  ],
+  "valid-anagram": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Docusign",
+    "Expedia",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Morgan Stanley",
+    "Oracle",
+    "Paypal",
+    "Servicenow",
+    "Snapchat",
+    "Uber",
+    "Yahoo",
+    "Yelp",
+    "Zulily"
+  ],
+  "intersection-of-two-arrays": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Indeed",
+    "Jpmorgan",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Oracle",
+    "Two Sigma",
+    "Uber",
+    "Yelp"
+  ],
+  "knight-probability-in-chessboard": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft"
+  ],
+  "time-based-key-value-store": [
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Databricks",
+    "Facebook",
+    "Flexport",
+    "Google",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Netflix",
+    "Oracle",
+    "Square",
+    "Sumologic",
+    "Twitter",
+    "Uber",
+    "Vmware",
+    "Zillow"
+  ],
+  "capacity-to-ship-packages-within-d-days": [
+    "Amazon",
+    "Apple",
+    "Google",
+    "Uber"
+  ],
+  "remove-invalid-parentheses": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Houzz",
+    "Ponyai",
+    "Postmates",
+    "Uber"
+  ],
+  "binary-search-tree-to-greater-sum-tree": [
+    "Amazon",
+    "Apple",
+    "Microsoft",
+    "Uber"
+  ],
+  "find-k-length-substrings-with-no-repeated-characters": [
+    "Amazon"
+  ],
+  "find-the-town-judge": [
+    "Amazon",
+    "Arista",
+    "Facebook",
+    "Google"
+  ],
+  "split-array-with-same-average": [
+    "Amazon",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "implement-stack-using-queues": [
+    "Amazon",
+    "Bloomberg",
+    "Citadel",
+    "Mathworks",
+    "Microsoft",
+    "Twilio",
+    "Yahoo"
+  ],
+  "k-similar-strings": [
+    "Amazon",
+    "Google"
+  ],
+  "accounts-merge": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Houzz",
+    "Linkedin",
+    "Microsoft",
+    "Oracle"
+  ],
+  "longest-palindrome": [
+    "Amazon",
+    "Google",
+    "Intuit"
+  ],
+  "01-matrix": [
+    "Amazon",
+    "Apple",
+    "Google",
+    "Uber"
+  ],
+  "convert-binary-search-tree-to-sorted-doubly-linked-list": [
+    "Amazon",
+    "Bloomberg",
+    "Databricks",
+    "Facebook",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Oracle",
+    "Uber",
+    "Vmware"
+  ],
+  "data-stream-as-disjoint-intervals": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Oracle"
+  ],
+  "valid-tic-tac-toe-state": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle"
+  ],
+  "flatten-a-multilevel-doubly-linked-list": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "surrounded-regions": [
+    "Amazon",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Splunk",
+    "Uber"
+  ],
+  "repeated-dna-sequences": [
+    "Amazon",
+    "Apple",
+    "Google",
+    "Linkedin",
+    "Microsoft"
+  ],
+  "palindrome-permutation": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "diagonal-traverse": [
+    "Amazon",
+    "Apple",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Quora",
+    "Splunk"
+  ],
+  "path-with-maximum-gold": [
+    "Amazon",
+    "Facebook",
+    "Goldman Sachs",
+    "Google"
+  ],
+  "partition-list": [
+    "Amazon",
+    "Apple",
+    "Microsoft"
+  ],
+  "stream-of-characters": [
+    "Amazon",
+    "Facebook",
+    "Google"
+  ],
+  "most-frequent-subtree-sum": [
+    "Amazon"
+  ],
+  "invert-binary-tree": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Salesforce",
+    "Vmware"
+  ],
+  "web-crawler": [
+    "Amazon",
+    "Dropbox",
+    "Facebook",
+    "Microsoft",
+    "Oracle"
+  ],
+  "two-sum-bsts": [
+    "Amazon"
+  ],
+  "design-log-storage-system": [
+    "Amazon",
+    "Google",
+    "Snapchat",
+    "Twitter"
+  ],
+  "reverse-words-in-a-string-ii": [
+    "Amazon",
+    "Microsoft",
+    "Uber",
+    "Vmware"
+  ],
+  "closest-binary-search-tree-value-ii": [
+    "Amazon",
+    "Facebook",
+    "Forusall",
+    "Google",
+    "Linkedin"
+  ],
+  "shortest-path-visiting-all-nodes": [
+    "Amazon",
+    "Google",
+    "Meituan"
+  ],
+  "shortest-word-distance": [
+    "Amazon",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Paypal",
+    "Uber",
+    "Vmware"
+  ],
+  "sqrt-x": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Huawei",
+    "Linkedin",
+    "Lyft",
+    "Microsoft",
+    "Qualtrics",
+    "Uber",
+    "Wayfair"
+  ],
+  "battleships-in-a-board": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "last-stone-weight": [
+    "Amazon"
+  ],
+  "island-perimeter": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "queue-reconstruction-by-height": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "longest-turbulent-subarray": [
+    "Amazon",
+    "Bloomberg"
+  ],
+  "find-peak-element": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Ixl",
+    "Lyft",
+    "Microsoft",
+    "Quora",
+    "Uber",
+    "Vmware",
+    "Yahoo"
+  ],
+  "find-leaves-of-binary-tree": [
+    "Amazon",
+    "Atlassian",
+    "Ebay",
+    "Google",
+    "Linkedin",
+    "Pocket Gems"
+  ],
+  "employee-importance": [
+    "Amazon",
+    "Google",
+    "Uber"
+  ],
+  "partition-to-k-equal-sum-subsets": [
+    "Amazon",
+    "Bytedance",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Houzz",
+    "Linkedin",
+    "Microsoft",
+    "Pinterest",
+    "Vmware"
+  ],
+  "random-pick-with-weight": [
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Doordash",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Rubrik",
+    "Tripadvisor",
+    "Twitter",
+    "Two Sigma",
+    "Uber",
+    "Wish",
+    "Yelp"
+  ],
+  "interval-list-intersections": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cruise Automation",
+    "Doordash",
+    "Facebook",
+    "Google",
+    "Oracle",
+    "Pinterest",
+    "Snapchat",
+    "Uber"
+  ],
+  "falling-squares": [
+    "Amazon",
+    "Square",
+    "Uber"
+  ],
+  "insert-into-a-sorted-circular-linked-list": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Quip"
+  ],
+  "video-stitching": [
+    "Amazon",
+    "Google"
+  ],
+  "serialize-and-deserialize-n-ary-tree": [
+    "Amazon",
+    "Apple",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Pinterest",
+    "Uber"
+  ],
+  "bomb-enemy": [
+    "Amazon",
+    "Google",
+    "Uber"
+  ],
+  "number-of-digit-one": [
+    "Amazon",
+    "Apple"
+  ],
+  "find-k-closest-elements": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Snapchat",
+    "Uber"
+  ],
+  "sort-characters-by-frequency": [
+    "Amazon",
+    "Bloomberg",
+    "Expedia",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Uber"
+  ],
+  "android-unlock-patterns": [
+    "Amazon",
+    "Apple",
+    "Bytedance",
+    "Google",
+    "Microsoft"
+  ],
+  "intersection-of-two-arrays-ii": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Databricks",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Salesforce",
+    "Uber",
+    "Yandex"
+  ],
+  "smallest-range-covering-elements-from-k-lists": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Pinterest",
+    "Snapchat"
+  ],
+  "maximum-xor-of-two-numbers-in-an-array": [
+    "Amazon",
+    "Google"
+  ],
+  "all-o-one-data-structure": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Uber"
+  ],
+  "is-graph-bipartite": [
+    "Amazon",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Liveramp",
+    "Microsoft"
+  ],
+  "house-robber-iii": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Uber"
+  ],
+  "max-increase-to-keep-city-skyline": [
+    "Amazon",
+    "Google"
+  ],
+  "optimal-account-balancing": [
+    "Amazon",
+    "Bytedance",
+    "Google",
+    "Uber"
+  ],
+  "split-array-largest-sum": [
+    "Amazon",
+    "Baidu",
+    "Facebook",
+    "Google"
+  ],
+  "rotate-array": [
+    "Amazon",
+    "Bloomberg",
+    "Cisco",
+    "Ebay",
+    "Facebook",
+    "Goldman Sachs",
+    "Microsoft",
+    "Paypal",
+    "Snapchat",
+    "Uber"
+  ],
+  "minimum-knight-moves": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Indeed",
+    "Microsoft",
+    "Oracle"
+  ],
+  "maximum-width-of-binary-tree": [
+    "Amazon",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "sales-analysis-ii": [
+    "Amazon"
+  ],
+  "stepping-numbers": [
+    "Amazon",
+    "Epic Systems"
+  ],
+  "asteroid-collision": [
+    "Amazon",
+    "Bytedance",
+    "Ebay",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Paypal",
+    "Uber",
+    "Visa"
+  ],
+  "minimum-height-trees": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Snapchat"
+  ],
+  "sentence-similarity-ii": [
+    "Amazon",
+    "Bloomberg",
+    "Google"
+  ],
+  "sum-root-to-leaf-numbers": [
+    "Amazon",
+    "Bloomberg",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "excel-sheet-column-number": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Factset",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "odd-even-linked-list": [
+    "Amazon",
+    "Bloomberg",
+    "Capital One",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "first-unique-number": [
+    "Amazon"
+  ],
+  "high-five": [
+    "Amazon",
+    "Goldman Sachs"
+  ],
+  "power-of-two": [
+    "Amazon",
+    "Apple",
+    "Google",
+    "Microsoft",
+    "Nvidia"
+  ],
+  "reverse-words-in-a-string": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Citadel",
+    "Facebook",
+    "Google",
+    "Huawei",
+    "Microsoft",
+    "Nvidia",
+    "Oracle",
+    "Qualcomm",
+    "Salesforce",
+    "Snapchat",
+    "Vmware",
+    "Yelp",
+    "Zillow"
+  ],
+  "maximum-gap": [
+    "Amazon"
+  ],
+  "line-reflection": [
+    "Amazon",
+    "Google"
+  ],
+  "fibonacci-number": [
+    "Amazon",
+    "Apple",
+    "Barclays",
+    "Facebook",
+    "Mathworks",
+    "Microsoft",
+    "Sap",
+    "Yahoo"
+  ],
+  "one-edit-distance": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Snapchat",
+    "Twitter",
+    "Uber"
+  ],
+  "online-stock-span": [
+    "Amazon",
+    "Google",
+    "Microsoft"
+  ],
+  "meeting-scheduler": [
+    "Amazon",
+    "Apple",
+    "Doordash",
+    "Google",
+    "Microsoft",
+    "Paypal",
+    "Pramp",
+    "Uber"
+  ],
+  "super-washing-machines": [
+    "Amazon"
+  ],
+  "find-winner-on-a-tic-tac-toe-game": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Zoho"
+  ],
+  "sum-of-root-to-leaf-binary-numbers": [
+    "Amazon"
+  ],
+  "subsets-ii": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Microsoft"
+  ],
+  "global-and-local-inversions": [
+    "Amazon"
+  ],
+  "minimum-genetic-mutation": [
+    "Amazon",
+    "Google",
+    "Twitter"
+  ],
+  "department-highest-salary": [
+    "Amazon",
+    "Apple",
+    "Oracle",
+    "Wayfair"
+  ],
+  "max-consecutive-ones-iii": [
+    "Amazon",
+    "Facebook",
+    "Microsoft",
+    "Yandex"
+  ],
+  "trapping-rain-water-ii": [
+    "Amazon",
+    "Apple",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Twitter"
+  ],
+  "combination-sum-iv": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Snapchat",
+    "Visa"
+  ],
+  "construct-binary-tree-from-inorder-and-postorder-traversal": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Mathworks",
+    "Microsoft",
+    "Twitter"
+  ],
+  "find-the-derangement-of-an-array": [
+    "Amazon",
+    "Ixl"
+  ],
+  "my-calendar-i": [
+    "Amazon",
+    "Apple",
+    "Google",
+    "Intuit",
+    "Microsoft",
+    "Qualtrics",
+    "Uber"
+  ],
+  "palindrome-partitioning-ii": [
+    "Amazon",
+    "Google"
+  ],
+  "count-univalue-subtrees": [
+    "Amazon",
+    "Bloomberg",
+    "Box",
+    "Ebay",
+    "Facebook",
+    "Google"
+  ],
+  "permutation-sequence": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Twitter",
+    "Yahoo"
+  ],
+  "best-meeting-point": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Snapchat",
+    "Twitter"
+  ],
+  "design-twitter": [
+    "Amazon",
+    "Doordash",
+    "Oracle",
+    "Twitter",
+    "Yelp"
+  ],
+  "range-module": [
+    "Amazon",
+    "Coupang",
+    "Google",
+    "Linkedin",
+    "Machine Zone",
+    "Oracle"
+  ],
+  "couples-holding-hands": [
+    "Amazon",
+    "Google"
+  ],
+  "valid-triangle-number": [
+    "Amazon",
+    "Bloomberg",
+    "Expedia",
+    "Facebook",
+    "Linkedin",
+    "Microsoft",
+    "Uber"
+  ],
+  "minimum-size-subarray-sum": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Sap"
+  ],
+  "reverse-words-in-a-string-iii": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Microsoft",
+    "Paypal",
+    "Salesforce",
+    "Snapchat",
+    "Yahoo",
+    "Zappos"
+  ],
+  "find-k-th-smallest-pair-distance": [
+    "Amazon",
+    "Google"
+  ],
+  "self-crossing": [
+    "Amazon",
+    "Google"
+  ],
+  "utf-8-validation": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Palantir Technologies"
+  ],
+  "campus-bikes": [
+    "Amazon",
+    "Bytedance",
+    "Facebook",
+    "Google"
+  ],
+  "insert-into-a-binary-search-tree": [
+    "Amazon",
+    "Atlassian",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "reverse-string-ii": [
+    "Amazon",
+    "Google",
+    "Microsoft"
+  ],
+  "average-of-levels-in-binary-tree": [
+    "Amazon",
+    "Facebook"
+  ],
+  "missing-ranges": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Oracle"
+  ],
+  "water-and-jug-problem": [
+    "Amazon",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Uber"
+  ],
+  "bulb-switcher": [
+    "Amazon",
+    "Facebook",
+    "Mathworks"
+  ],
+  "nested-list-weight-sum": [
+    "Amazon",
+    "Cloudera",
+    "Facebook",
+    "Linkedin",
+    "Uber"
+  ],
+  "maximum-sum-of-two-non-overlapping-subarrays": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Snapchat"
+  ],
+  "relative-sort-array": [
+    "Amazon",
+    "De Shaw",
+    "Ebay",
+    "Google",
+    "Microsoft"
+  ],
+  "gray-code": [
+    "Amazon",
+    "Microsoft"
+  ],
+  "minimum-depth-of-binary-tree": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Microsoft"
+  ],
+  "sum-of-two-integers": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Hulu"
+  ],
+  "logical-or-of-two-binary-grids-represented-as-quad-trees": [
+    "Amazon",
+    "Google",
+    "Sumologic"
+  ],
+  "backspace-string-compare": [
+    "Amazon",
+    "Atlassian",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Uber"
+  ],
+  "russian-doll-envelopes": [
+    "Amazon",
+    "Google",
+    "Microsoft"
+  ],
+  "maximum-level-sum-of-a-binary-tree": [
+    "Amazon",
+    "Google"
+  ],
+  "find-largest-value-in-each-tree-row": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Linkedin",
+    "Microsoft"
+  ],
+  "construct-quad-tree": [
+    "Amazon",
+    "Apple",
+    "Google",
+    "Uber"
+  ],
+  "delete-node-in-a-bst": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Cisco",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Uber",
+    "Yahoo"
+  ],
+  "same-tree": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft"
+  ],
+  "validate-ip-address": [
+    "Amazon",
+    "Cisco",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Twitter",
+    "Uber"
+  ],
+  "number-of-islands-ii": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Snapchat",
+    "Uber"
+  ],
+  "dinner-plate-stacks": [
+    "Amazon",
+    "Bytedance"
+  ],
+  "number-of-days-between-two-dates": [
+    "Amazon",
+    "Facebook"
+  ],
+  "next-greater-node-in-linked-list": [
+    "Amazon",
+    "Facebook",
+    "Microsoft",
+    "Uber"
+  ],
+  "matchsticks-to-square": [
+    "Amazon",
+    "Rackspace"
+  ],
+  "minimum-window-subsequence": [
+    "Amazon",
+    "Bloomberg",
+    "Ebay",
+    "Google",
+    "Houzz",
+    "Microsoft"
+  ],
+  "customers-who-never-order": [
+    "Amazon"
+  ],
+  "minimum-cost-tree-from-leaf-values": [
+    "Amazon",
+    "Mathworks"
+  ],
+  "k-empty-slots": [
+    "Amazon",
+    "Google",
+    "Microsoft"
+  ],
+  "multiply-strings": [
+    "Amazon",
+    "Apple",
+    "Expedia",
+    "Facebook",
+    "Google",
+    "Houzz",
+    "Huawei",
+    "Mathworks",
+    "Microsoft",
+    "Oracle",
+    "Redfin",
+    "Twitter",
+    "Uber",
+    "Zillow"
+  ],
+  "maximize-distance-to-closest-person": [
+    "Amazon",
+    "Google"
+  ],
+  "count-complete-tree-nodes": [
+    "Amazon",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Yahoo"
+  ],
+  "range-sum-query-2d-immutable": [
+    "Amazon",
+    "Apple",
+    "Cruise Automation",
+    "Facebook",
+    "Google",
+    "Houzz",
+    "Lyft",
+    "Microsoft",
+    "Vmware"
+  ],
+  "car-pooling": [
+    "Amazon",
+    "Facebook",
+    "Lyft"
+  ],
+  "campus-bikes-ii": [
+    "Amazon",
+    "Google"
+  ],
+  "partition-equal-subset-sum": [
+    "Amazon",
+    "Apple",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Paypal",
+    "Uber",
+    "Vmware",
+    "Yahoo"
+  ],
+  "minimum-difficulty-of-a-job-schedule": [
+    "Amazon",
+    "Turvo"
+  ],
+  "different-ways-to-add-parentheses": [
+    "Amazon",
+    "Cisco",
+    "Citadel",
+    "Facebook",
+    "Google"
+  ],
+  "maximum-sum-bst-in-binary-tree": [
+    "Amazon"
+  ],
+  "longest-univalue-path": [
+    "Amazon",
+    "Apple",
+    "Google"
+  ],
+  "design-bounded-blocking-queue": [
+    "Amazon",
+    "Bloomberg",
+    "Cloudera",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Oracle",
+    "Uber"
+  ],
+  "number-of-submatrices-that-sum-to-target": [
+    "Amazon",
+    "Google"
+  ],
+  "maximum-length-of-pair-chain": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Uber"
+  ],
+  "minimize-malware-spread": [
+    "Amazon",
+    "Bloomberg",
+    "Dropbox",
+    "Google"
+  ],
+  "create-maximum-number": [
+    "Amazon",
+    "Google"
+  ],
+  "sales-analysis-iii": [
+    "Amazon"
+  ],
+  "permutation-in-string": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Uber",
+    "Yahoo",
+    "Yandex"
+  ],
+  "range-sum-query-mutable": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Twitter"
+  ],
+  "pancake-sorting": [
+    "Amazon",
+    "Facebook",
+    "Microsoft",
+    "Square",
+    "Uber"
+  ],
+  "construct-binary-tree-from-preorder-and-postorder-traversal": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Uber"
+  ],
+  "smallest-subsequence-of-distinct-characters": [
+    "Amazon",
+    "Factset"
+  ],
+  "longest-common-subsequence": [
+    "Amazon",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Indeed",
+    "Microsoft",
+    "Tencent"
+  ],
+  "reverse-vowels-of-a-string": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google"
+  ],
+  "minimum-distance-between-bst-nodes": [
+    "Amazon",
+    "Google"
+  ],
+  "ugly-number-ii": [
+    "Amazon",
+    "Oracle",
+    "Uber"
+  ],
+  "consecutive-numbers": [
+    "Amazon",
+    "Apple"
+  ],
+  "students-report-by-geography": [
+    "Amazon"
+  ],
+  "sort-array-by-parity": [
+    "Amazon",
+    "Apple",
+    "Cisco",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Vmware"
+  ],
+  "lemonade-change": [
+    "Amazon",
+    "Atlassian"
+  ],
+  "shortest-unsorted-continuous-subarray": [
+    "Amazon",
+    "Bloomberg",
+    "Google",
+    "Liveramp",
+    "Redfin",
+    "Uber"
+  ],
+  "increasing-triplet-subsequence": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Uber",
+    "Yahoo"
+  ],
+  "elimination-game": [
+    "Amazon",
+    "Bloomberg",
+    "Quora"
+  ],
+  "find-cumulative-salary-of-an-employee": [
+    "Amazon"
+  ],
+  "trips-and-users": [
+    "Amazon",
+    "Uber"
+  ],
+  "longest-happy-string": [
+    "Amazon",
+    "Wayfair"
+  ],
+  "making-a-large-island": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Uber"
+  ],
+  "sum-of-nodes-with-even-valued-grandparent": [
+    "Amazon",
+    "Apple"
+  ],
+  "longest-repeating-substring": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "number-of-boomerangs": [
+    "Amazon",
+    "Google"
+  ],
+  "k-diff-pairs-in-an-array": [
+    "Amazon",
+    "Bloomberg",
+    "Goldman Sachs",
+    "Microsoft",
+    "Oracle",
+    "Paypal",
+    "Salesforce",
+    "Twilio",
+    "Twitter"
+  ],
+  "get-watched-videos-by-your-friends": [
+    "Amazon"
+  ],
+  "word-pattern": [
+    "Amazon",
+    "Capital One",
+    "Dropbox",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "random-pick-with-blacklist": [
+    "Amazon",
+    "Google",
+    "Two Sigma",
+    "Uber"
+  ],
+  "maximum-sum-circular-subarray": [
+    "Amazon",
+    "Facebook",
+    "Two Sigma",
+    "Uber"
+  ],
+  "length-of-longest-fibonacci-subsequence": [
+    "Amazon",
+    "Baidu"
+  ],
+  "customer-placing-the-largest-number-of-orders": [
+    "Amazon",
+    "Twitter"
+  ],
+  "ransom-note": [
+    "Amazon",
+    "Apple",
+    "Microsoft",
+    "Spotify"
+  ],
+  "dungeon-game": [
+    "Amazon",
+    "Google",
+    "Microsoft"
+  ],
+  "robot-return-to-origin": [
+    "Amazon",
+    "Goldman Sachs",
+    "Google"
+  ],
+  "keys-and-rooms": [
+    "Amazon",
+    "Google"
+  ],
+  "design-a-leaderboard": [
+    "Amazon",
+    "Bloomberg",
+    "Google",
+    "Wayfair"
+  ],
+  "range-sum-of-bst": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle"
+  ],
+  "logger-rate-limiter": [
+    "Amazon",
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Uber"
+  ],
+  "complete-binary-tree-inserter": [
+    "Amazon",
+    "Google"
+  ],
+  "rotate-string": [
+    "Amazon",
+    "Apple",
+    "Ebay",
+    "Linkedin",
+    "Microsoft",
+    "Oracle"
+  ],
+  "maximum-depth-of-n-ary-tree": [
+    "Amazon",
+    "Bloomberg",
+    "Google",
+    "Sap"
+  ],
+  "read-n-characters-given-read4-ii-call-multiple-times": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Lyft",
+    "Microsoft",
+    "Pinterest",
+    "Uber"
+  ],
+  "path-in-zigzag-labelled-binary-tree": [
+    "Amazon",
+    "Bloomberg",
+    "Microsoft"
+  ],
+  "linked-list-random-node": [
+    "Amazon",
+    "Facebook",
+    "Google"
+  ],
+  "my-calendar-iii": [
+    "Amazon",
+    "Google"
+  ],
+  "minimum-domino-rotations-for-equal-row": [
+    "Amazon",
+    "Google"
+  ],
+  "shortest-word-distance-ii": [
+    "Amazon",
+    "Ebay",
+    "Linkedin",
+    "Uber"
+  ],
+  "third-maximum-number": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "partition-array-into-three-parts-with-equal-sum": [
+    "Amazon",
+    "Microsoft"
+  ],
+  "pascal-s-triangle-ii": [
+    "Amazon",
+    "Goldman Sachs",
+    "Google",
+    "Oracle",
+    "Qualtrics"
+  ],
+  "largest-1-bordered-square": [
+    "Amazon",
+    "Samsung"
+  ],
+  "min-cost-climbing-stairs": [
+    "Amazon",
+    "Bloomberg",
+    "Yahoo"
+  ],
+  "minimum-moves-to-equal-array-elements": [
+    "Amazon",
+    "Apple",
+    "Coursera",
+    "Drawbridge",
+    "Indeed"
+  ],
+  "count-the-repetitions": [
+    "Amazon"
+  ],
+  "managers-with-at-least-5-direct-reports": [
+    "Amazon",
+    "Bloomberg"
+  ],
+  "find-duplicate-file-in-system": [
+    "Amazon",
+    "Apple",
+    "Dropbox",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle",
+    "Vmware"
+  ],
+  "prime-number-of-set-bits-in-binary-representation": [
+    "Amazon"
+  ],
+  "boats-to-save-people": [
+    "Amazon",
+    "Factset",
+    "Google"
+  ],
+  "minimum-number-of-arrows-to-burst-balloons": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Quora"
+  ],
+  "my-calendar-ii": [
+    "Amazon",
+    "Google"
+  ],
+  "remove-all-adjacent-duplicates-in-string": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Oracle",
+    "Paypal",
+    "Paytm"
+  ],
+  "k-th-symbol-in-grammar": [
+    "Amazon",
+    "Google"
+  ],
+  "all-people-report-to-the-given-manager": [
+    "Amazon",
+    "Google"
+  ],
+  "perfect-number": [
+    "Amazon",
+    "Fallible"
+  ],
+  "integer-replacement": [
+    "Amazon",
+    "Baidu",
+    "Bloomberg",
+    "Google",
+    "Microsoft"
+  ],
+  "subdomain-visit-count": [
+    "Amazon",
+    "Apple",
+    "Citrix",
+    "Google",
+    "Indeed",
+    "Intuit",
+    "Karat",
+    "Pinterest",
+    "Roblox",
+    "Wayfair"
+  ],
+  "sparse-matrix-multiplication": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Microsoft",
+    "Snapchat",
+    "Uber"
+  ],
+  "minimum-area-rectangle": [
+    "Amazon",
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft",
+    "Nvidia"
+  ],
+  "non-overlapping-intervals": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "exchange-seats": [
+    "Amazon"
+  ],
+  "shortest-subarray-with-sum-at-least-k": [
+    "Amazon",
+    "Facebook",
+    "Goldman Sachs",
+    "Google"
+  ],
+  "minimum-remove-to-make-valid-parentheses": [
+    "Amazon",
+    "Bloomberg",
+    "Bytedance",
+    "Facebook",
+    "Microsoft"
+  ],
+  "smallest-string-with-swaps": [
+    "Amazon",
+    "Bytedance",
+    "Phonepe"
+  ],
+  "design-compressed-string-iterator": [
+    "Amazon",
+    "Google"
+  ],
+  "construct-binary-search-tree-from-preorder-traversal": [
+    "Amazon",
+    "Facebook",
+    "Microsoft",
+    "Oracle"
+  ],
+  "number-of-closed-islands": [
+    "Amazon",
+    "Facebook",
+    "Google"
+  ],
+  "bulb-switcher-iii": [
+    "Amazon",
+    "Microsoft"
+  ],
+  "missing-element-in-sorted-array": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Lyft"
+  ],
+  "find-smallest-common-element-in-all-rows": [
+    "Amazon",
+    "Microsoft"
+  ],
+  "rearrange-string-k-distance-apart": [
+    "Amazon",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "binary-tree-longest-consecutive-sequence-ii": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google"
+  ],
+  "rle-iterator": [
+    "Amazon",
+    "Google",
+    "Wish"
+  ],
+  "redundant-connection": [
+    "Amazon",
+    "Google"
+  ],
+  "number-of-matching-subsequences": [
+    "Amazon",
+    "Facebook",
+    "Google"
+  ],
+  "peak-index-in-a-mountain-array": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Quora",
+    "Uber"
+  ],
+  "construct-binary-tree-from-string": [
+    "Amazon",
+    "Facebook"
+  ],
+  "string-transforms-into-another-string": [
+    "Amazon",
+    "Google"
+  ],
+  "tree-diameter": [
+    "Amazon",
+    "Facebook",
+    "Google"
+  ],
+  "minimum-number-of-refueling-stops": [
+    "Amazon",
+    "Baidu",
+    "Google",
+    "Microsoft"
+  ],
+  "predict-the-winner": [
+    "Amazon",
+    "Apple",
+    "Google",
+    "Uber"
+  ],
+  "longest-arithmetic-sequence": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Quora",
+    "Snapdeal"
+  ],
+  "continuous-subarray-sum": [
+    "Amazon",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Samsung"
+  ],
+  "maximum-swap": [
+    "Amazon",
+    "Apple",
+    "Bytedance",
+    "Facebook",
+    "Microsoft",
+    "Uber"
+  ],
+  "count-number-of-nice-subarrays": [
+    "Amazon",
+    "Roblox"
+  ],
+  "design-linked-list": [
+    "Amazon",
+    "Microsoft",
+    "Oracle"
+  ],
+  "as-far-from-land-as-possible": [
+    "Amazon",
+    "Uipath"
+  ],
+  "check-if-a-string-is-a-valid-sequence-from-root-to-leaves-path-in-a-binary-tree": [
+    "Amazon"
+  ],
+  "maximum-difference-between-node-and-ancestor": [
+    "Amazon",
+    "Facebook",
+    "Google"
+  ],
+  "minimum-area-rectangle-ii": [
+    "Amazon",
+    "Facebook",
+    "Google"
+  ],
+  "reverse-pairs": [
+    "Amazon",
+    "Bytedance",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "counting-bits": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Mathworks",
+    "Microsoft",
+    "Uber"
+  ],
+  "longest-word-in-dictionary": [
+    "Amazon",
+    "Goldman Sachs",
+    "Google",
+    "Pinterest"
+  ],
+  "find-pivot-index": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Citadel",
+    "Coupang",
+    "Expedia",
+    "Facebook",
+    "Godaddy",
+    "Goldman Sachs",
+    "Google",
+    "Indeed",
+    "Microsoft",
+    "Radius",
+    "Salesforce",
+    "Tesla"
+  ],
+  "minimum-time-difference": [
+    "Amazon",
+    "Palantir Technologies"
+  ],
+  "distribute-coins-in-binary-tree": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "web-crawler-multithreaded": [
+    "Amazon",
+    "Databricks",
+    "Dropbox",
+    "Facebook",
+    "Oracle"
+  ],
+  "count-number-of-teams": [
+    "Amazon",
+    "Goldman Sachs"
+  ],
+  "flip-equivalent-binary-trees": [
+    "Amazon",
+    "Ebay",
+    "Google"
+  ],
+  "di-string-match": [
+    "Amazon",
+    "Goldman Sachs",
+    "Google"
+  ],
+  "house-robber-ii": [
+    "Amazon",
+    "Ebay",
+    "Google",
+    "Microsoft"
+  ],
+  "best-time-to-buy-and-sell-stock-with-transaction-fee": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google"
+  ],
+  "wiggle-subsequence": [
+    "Amazon",
+    "Facebook",
+    "Uber"
+  ],
+  "number-of-longest-increasing-subsequence": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook"
+  ],
+  "maximize-sum-of-array-after-k-negations": [
+    "Amazon",
+    "Druva"
+  ],
+  "exam-room": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Quip",
+    "Quora",
+    "Uber"
+  ],
+  "search-in-a-sorted-array-of-unknown-size": [
+    "Amazon",
+    "Ebay",
+    "Google",
+    "Microsoft"
+  ],
+  "n-ary-tree-level-order-traversal": [
+    "Amazon"
+  ],
+  "is-subsequence": [
+    "Amazon",
+    "Bloomberg",
+    "Coursera",
+    "Facebook",
+    "Google",
+    "Pinterest"
+  ],
+  "sales-by-day-of-the-week": [
+    "Amazon"
+  ],
+  "find-words-that-can-be-formed-by-characters": [
+    "Amazon"
+  ],
+  "best-time-to-buy-and-sell-stock-with-cooldown": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google"
+  ],
+  "check-completeness-of-a-binary-tree": [
+    "Amazon",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Oracle"
+  ],
+  "subarray-sums-divisible-by-k": [
+    "Amazon",
+    "Bytedance",
+    "Expedia",
+    "Twilio",
+    "Yandex"
+  ],
+  "building-h2o": [
+    "Amazon",
+    "Linkedin"
+  ],
+  "all-paths-from-source-lead-to-destination": [
+    "Amazon",
+    "Google"
+  ],
+  "heaters": [
+    "Amazon",
+    "Google"
+  ],
+  "remove-sub-folders-from-the-filesystem": [
+    "Amazon",
+    "Facebook",
+    "Google"
+  ],
+  "task-scheduler": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Nutanix",
+    "Oracle",
+    "Pinterest",
+    "Uber",
+    "Vmware"
+  ],
+  "find-and-replace-pattern": [
+    "Amazon",
+    "Apple",
+    "Google"
+  ],
+  "sort-an-array": [
+    "Amazon",
+    "Apple",
+    "Bloomberg"
+  ],
+  "maximum-binary-tree": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "letter-case-permutation": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Microsoft",
+    "Spotify",
+    "Yelp"
+  ],
+  "similar-string-groups": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Snapchat"
+  ],
+  "fruit-into-baskets": [
+    "Amazon",
+    "Google"
+  ],
+  "replace-elements-with-greatest-element-on-right-side": [
+    "Amazon"
+  ],
+  "reformat-department-table": [
+    "Amazon",
+    "Google"
+  ],
+  "binary-tree-preorder-traversal": [
+    "Amazon",
+    "Bloomberg",
+    "Cisco",
+    "Google",
+    "Microsoft"
+  ],
+  "24-game": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Twitter",
+    "Uber"
+  ],
+  "second-minimum-node-in-a-binary-tree": [
+    "Amazon",
+    "Linkedin",
+    "Microsoft",
+    "Uber"
+  ],
+  "product-sales-analysis-i": [
+    "Amazon"
+  ],
+  "split-array-into-fibonacci-sequence": [
+    "Amazon"
+  ],
+  "delete-duplicate-emails": [
+    "Amazon"
+  ],
+  "closest-leaf-in-a-binary-tree": [
+    "Amazon",
+    "Databricks",
+    "Facebook",
+    "Google"
+  ],
+  "vowel-spellchecker": [
+    "Amazon",
+    "Facebook",
+    "Thumbtack"
+  ],
+  "group-shifted-strings": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Uber"
+  ],
+  "factorial-trailing-zeroes": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Microsoft",
+    "Wish"
+  ],
+  "minimum-time-visiting-all-points": [
+    "Amazon",
+    "Facebook",
+    "Medianet"
+  ],
+  "rotate-function": [
+    "Amazon"
+  ],
+  "palindrome-permutation-ii": [
+    "Amazon",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "max-consecutive-ones": [
+    "Amazon",
+    "Google",
+    "Microsoft"
+  ],
+  "remove-element": [
+    "Amazon",
+    "Bloomberg",
+    "Google",
+    "Microsoft"
+  ],
+  "delete-nodes-and-return-forest": [
+    "Amazon",
+    "Google"
+  ],
+  "image-smoother": [
+    "Amazon",
+    "Apple"
+  ],
+  "camelcase-matching": [
+    "Amazon",
+    "Google"
+  ],
+  "hamming-distance": [
+    "Amazon",
+    "Facebook"
+  ],
+  "open-the-lock": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Uber"
+  ],
+  "can-place-flowers": [
+    "Amazon",
+    "Cisco",
+    "Facebook",
+    "Linkedin",
+    "Yahoo"
+  ],
+  "most-profit-assigning-work": [
+    "Amazon",
+    "Netease",
+    "Nutanix",
+    "Uber"
+  ],
+  "valid-perfect-square": [
+    "Amazon",
+    "Google",
+    "Linkedin",
+    "Microsoft"
+  ],
+  "custom-sort-string": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Uber"
+  ],
+  "combination-sum-iii": [
+    "Amazon",
+    "Bloomberg",
+    "Google",
+    "Microsoft"
+  ],
+  "minimum-swaps-to-make-strings-equal": [
+    "Amazon",
+    "Jp Morgan Chase"
+  ],
+  "word-subsets": [
+    "Amazon",
+    "Facebook",
+    "Google"
+  ],
+  "kill-process": [
+    "Amazon",
+    "Apple",
+    "Bloomberg",
+    "Google"
+  ],
+  "minimum-add-to-make-parentheses-valid": [
+    "Amazon",
+    "Facebook",
+    "Servicenow"
+  ],
+  "repeated-substring-pattern": [
+    "Amazon",
+    "Google",
+    "Microsoft"
+  ],
+  "uncommon-words-from-two-sentences": [
+    "Amazon",
+    "Expedia",
+    "Facebook",
+    "Microsoft"
+  ],
+  "design-hashset": [
+    "Amazon",
+    "Google"
+  ],
+  "longest-continuous-increasing-subsequence": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "sales-analysis-i": [
+    "Amazon"
+  ],
+  "single-number-iii": [
+    "Amazon",
+    "Apple",
+    "Facebook",
+    "Yahoo"
+  ],
+  "snapshot-array": [
+    "Amazon",
+    "Apple",
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Snapchat",
+    "Uber"
+  ],
+  "binary-tree-pruning": [
+    "Amazon",
+    "Capital One",
+    "Google",
+    "Hulu",
+    "Twitter"
+  ],
+  "the-k-weakest-rows-in-a-matrix": [
+    "Amazon"
+  ],
+  "friendly-movies-streamed-last-month": [
+    "Amazon"
+  ],
+  "leaf-similar-trees": [
+    "Amazon",
+    "Atlassian",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "find-customer-referee": [
+    "Amazon"
+  ],
+  "remove-palindromic-subsequences": [
+    "Amazon"
+  ],
+  "two-city-scheduling": [
+    "Amazon",
+    "Bloomberg",
+    "Google"
+  ],
+  "average-selling-price": [
+    "Amazon"
+  ],
+  "minimum-swaps-to-make-sequences-increasing": [
+    "Amazon",
+    "Facebook",
+    "Google"
+  ],
+  "product-sales-analysis-ii": [
+    "Amazon"
+  ],
+  "minimum-falling-path-sum": [
+    "Amazon",
+    "Apple",
+    "Goldman Sachs",
+    "Google"
+  ],
+  "n-queens-ii": [
+    "Amazon",
+    "Zenefits"
+  ],
+  "remove-duplicates-from-sorted-array-ii": [
+    "Amazon",
+    "Facebook",
+    "Google",
+    "Vmware"
+  ],
+  "sort-array-by-parity-ii": [
+    "Amazon"
+  ],
+  "split-a-string-in-balanced-strings": [
+    "Amazon",
+    "Apple"
+  ],
+  "find-the-team-size": [
+    "Amazon"
+  ],
+  "maximum-product-of-splitted-binary-tree": [
+    "Amazon",
+    "Bytedance",
+    "Microsoft"
+  ],
+  "number-of-equivalent-domino-pairs": [
+    "Amazon"
+  ],
+  "count-servers-that-communicate": [
+    "Amazon",
+    "Google"
+  ],
+  "balance-a-binary-search-tree": [
+    "Amazon"
+  ],
+  "maximum-number-of-vowels-in-a-substring-of-given-length": [
+    "Amazon"
+  ],
+  "binary-search": [
+    "Amazon",
+    "Microsoft"
+  ],
+  "univalued-binary-tree": [
+    "Amazon",
+    "Box",
+    "Google",
+    "Oracle",
+    "Twilio"
+  ],
+  "n-ary-tree-postorder-traversal": [
+    "Amazon"
+  ],
+  "last-stone-weight-ii": [
+    "Amazon"
+  ],
+  "all-paths-from-source-to-target": [
+    "Amazon",
+    "Bloomberg"
+  ],
+  "customer-order-frequency": [
+    "Amazon"
+  ],
+  "construct-string-from-binary-tree": [
+    "Amazon"
+  ],
+  "find-n-unique-integers-sum-up-to-zero": [
+    "Amazon",
+    "Facebook",
+    "Microsoft"
+  ],
+  "delete-leaves-with-a-given-value": [
+    "Amazon",
+    "Google"
+  ],
+  "angle-between-hands-of-a-clock": [
+    "Amazon",
+    "Microsoft"
+  ],
+  "find-mode-in-binary-search-tree": [
+    "Amazon",
+    "Google"
+  ],
+  "range-sum-query-immutable": [
+    "Amazon",
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Palantir Technologies"
+  ],
+  "maximum-number-of-non-overlapping-substrings": [
+    "Amazon"
+  ],
+  "count-negative-numbers-in-a-sorted-matrix": [
+    "Amazon"
+  ],
+  "kids-with-the-greatest-number-of-candies": [
+    "Amazon"
+  ],
+  "equal-tree-partition": [
+    "Amazon",
+    "Facebook"
+  ],
+  "complex-number-multiplication": [
+    "Amazon"
+  ],
+  "optimal-division": [
+    "Amazon"
+  ],
+  "set-mismatch": [
+    "Amazon"
+  ],
+  "monotone-increasing-digits": [
+    "Amazon",
+    "Sap"
+  ],
+  "split-bst": [
+    "Amazon",
+    "Coupang",
+    "Facebook",
+    "Google"
+  ],
+  "loud-and-rich": [
+    "Amazon"
+  ],
+  "orderly-queue": [
+    "Amazon"
+  ],
+  "numbers-at-most-n-given-digit-set": [
+    "Amazon"
+  ],
+  "digit-count-in-range": [
+    "Amazon"
+  ],
+  "index-pairs-of-a-string": [
+    "Amazon"
+  ],
+  "sum-of-digits-in-the-minimum-number": [
+    "Amazon"
+  ],
+  "number-of-days-in-a-month": [
+    "Amazon"
+  ],
+  "remove-vowels-from-a-string": [
+    "Amazon"
+  ],
+  "armstrong-number": [
+    "Amazon"
+  ],
+  "recover-a-tree-from-preorder-traversal": [
+    "Amazon",
+    "Linkedin"
+  ],
+  "largest-unique-number": [
+    "Amazon"
+  ],
+  "uncrossed-lines": [
+    "Amazon"
+  ],
+  "customers-who-bought-all-products": [
+    "Amazon"
+  ],
+  "actors-and-directors-who-cooperated-at-least-three-times": [
+    "Amazon"
+  ],
+  "distant-barcodes": [
+    "Amazon",
+    "Bloomberg"
+  ],
+  "product-sales-analysis-iii": [
+    "Amazon"
+  ],
+  "insufficient-nodes-in-root-to-leaf-paths": [
+    "Amazon"
+  ],
+  "handshakes-that-don-t-cross": [
+    "Amazon"
+  ],
+  "remove-covered-intervals": [
+    "Amazon"
+  ],
+  "shortest-path-with-alternating-colors": [
+    "Amazon"
+  ],
+  "closest-divisors": [
+    "Amazon"
+  ],
+  "largest-multiple-of-three": [
+    "Amazon"
+  ],
+  "prime-arrangements": [
+    "Amazon"
+  ],
+  "diet-plan-performance": [
+    "Amazon"
+  ],
+  "maximum-score-words-formed-by-letters": [
+    "Amazon"
+  ],
+  "shift-2d-grid": [
+    "Amazon"
+  ],
+  "all-elements-in-two-binary-search-trees": [
+    "Amazon",
+    "Facebook",
+    "Oracle"
+  ],
+  "list-the-products-ordered-in-a-period": [
+    "Amazon"
+  ],
+  "students-with-invalid-departments": [
+    "Amazon"
+  ],
+  "number-of-steps-to-reduce-a-number-in-binary-representation-to-one": [
+    "Amazon"
+  ],
+  "string-matching-in-an-array": [
+    "Amazon"
+  ],
+  "queries-on-a-permutation-with-key": [
+    "Amazon"
+  ],
+  "npv-queries": [
+    "Amazon"
+  ],
+  "pseudo-palindromic-paths-in-a-binary-tree": [
+    "Amazon"
+  ],
+  "find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree": [
+    "Amazon"
+  ],
+  "path-crossing": [
+    "Amazon"
+  ],
+  "clone-binary-tree-with-random-pointer": [
+    "Amazon"
+  ],
+  "can-make-arithmetic-progression-from-sequence": [
+    "Amazon"
+  ],
+  "clone-n-ary-tree": [
+    "Amazon"
+  ],
+  "find-the-index-of-the-large-integer": [
+    "Amazon"
+  ],
+  "ugly-number-iii": [
+    "American Express"
+  ],
+  "maximum-equal-frequency": [
+    "American Express"
+  ],
+  "find-a-value-of-a-mysterious-function-closest-to-target": [
+    "American Express"
+  ],
+  "perfect-rectangle": [
+    "Apple",
+    "Google",
+    "Uber"
+  ],
+  "find-in-mountain-array": [
+    "Apple",
+    "Google"
+  ],
+  "largest-palindrome-product": [
+    "Apple",
+    "Yahoo"
+  ],
+  "valid-phone-numbers": [
+    "Apple"
+  ],
+  "binary-watch": [
+    "Apple",
+    "Google"
+  ],
+  "number-of-squareful-arrays": [
+    "Apple"
+  ],
+  "rectangle-area": [
+    "Apple",
+    "Facebook",
+    "Microsoft",
+    "Nvidia"
+  ],
+  "new-21-game": [
+    "Apple",
+    "Google",
+    "Uber"
+  ],
+  "online-election": [
+    "Apple",
+    "Google"
+  ],
+  "palindrome-partitioning-iii": [
+    "Apple",
+    "Uber"
+  ],
+  "shortest-distance-to-a-character": [
+    "Apple",
+    "Atlassian",
+    "Bloomberg",
+    "Facebook",
+    "Google"
+  ],
+  "implement-rand10-using-rand7": [
+    "Apple",
+    "Bloomberg",
+    "Bytedance",
+    "Linkedin",
+    "Microsoft"
+  ],
+  "remove-boxes": [
+    "Apple",
+    "Tencent"
+  ],
+  "4sum-ii": [
+    "Apple"
+  ],
+  "transpose-matrix": [
+    "Apple",
+    "Microsoft",
+    "Servicenow"
+  ],
+  "scramble-string": [
+    "Apple",
+    "Google"
+  ],
+  "expression-add-operators": [
+    "Apple",
+    "Bytedance",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Snapchat",
+    "Uber"
+  ],
+  "paint-house": [
+    "Apple",
+    "Linkedin",
+    "Microsoft",
+    "Tencent",
+    "Twitter"
+  ],
+  "power-of-three": [
+    "Apple",
+    "Goldman Sachs",
+    "Google",
+    "Hulu"
+  ],
+  "longest-harmonious-subsequence": [
+    "Apple",
+    "Liveramp"
+  ],
+  "sum-of-subarray-minimums": [
+    "Apple",
+    "Hulu",
+    "Microsoft"
+  ],
+  "remove-outermost-parentheses": [
+    "Apple",
+    "Facebook",
+    "Google"
+  ],
+  "guess-number-higher-or-lower": [
+    "Apple",
+    "Google"
+  ],
+  "possible-bipartition": [
+    "Apple",
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "minimum-absolute-difference-in-bst": [
+    "Apple",
+    "Google"
+  ],
+  "unique-morse-code-words": [
+    "Apple",
+    "Google"
+  ],
+  "toeplitz-matrix": [
+    "Apple",
+    "Facebook",
+    "Google"
+  ],
+  "array-nesting": [
+    "Apple",
+    "Bloomberg"
+  ],
+  "greatest-common-divisor-of-strings": [
+    "Atlassian",
+    "Capital One"
+  ],
+  "rank-teams-by-votes": [
+    "Atlassian",
+    "Google"
+  ],
+  "valid-palindrome-ii": [
+    "Atlassian",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Yahoo"
+  ],
+  "verbal-arithmetic-puzzle": [
+    "Atlassian"
+  ],
+  "missing-number-in-arithmetic-progression": [
+    "Audible"
+  ],
+  "minimum-absolute-difference": [
+    "Audible"
+  ],
+  "zuma-game": [
+    "Baidu",
+    "Bloomberg"
+  ],
+  "out-of-boundary-paths": [
+    "Baidu"
+  ],
+  "design-underground-system": [
+    "Bloomberg"
+  ],
+  "candy-crush": [
+    "Bloomberg",
+    "Facebook",
+    "Google",
+    "Rubrik",
+    "Twitch"
+  ],
+  "invalid-transactions": [
+    "Bloomberg"
+  ],
+  "number-of-ships-in-a-rectangle": [
+    "Bloomberg"
+  ],
+  "remove-all-adjacent-duplicates-in-string-ii": [
+    "Bloomberg",
+    "Facebook",
+    "Factset",
+    "Goldman Sachs",
+    "Google",
+    "Vmware"
+  ],
+  "encode-and-decode-strings": [
+    "Bloomberg",
+    "Google",
+    "Microsoft",
+    "Square",
+    "Twitter"
+  ],
+  "design-browser-history": [
+    "Bloomberg"
+  ],
+  "valid-word-square": [
+    "Bloomberg",
+    "Google"
+  ],
+  "find-bottom-left-tree-value": [
+    "Bloomberg",
+    "Microsoft"
+  ],
+  "inorder-successor-in-bst-ii": [
+    "Bloomberg",
+    "Google",
+    "Microsoft",
+    "Quip"
+  ],
+  "flip-binary-tree-to-match-preorder-traversal": [
+    "Bloomberg"
+  ],
+  "base-7": [
+    "Bloomberg",
+    "Google"
+  ],
+  "minimum-number-of-steps-to-make-two-strings-anagram": [
+    "Bloomberg",
+    "Twitter"
+  ],
+  "broken-calculator": [
+    "Bloomberg",
+    "Nutanix"
+  ],
+  "minimum-cost-to-hire-k-workers": [
+    "Bloomberg",
+    "Google"
+  ],
+  "largest-sum-of-averages": [
+    "Bloomberg",
+    "Google"
+  ],
+  "maximum-number-of-occurrences-of-a-substring": [
+    "Bloomberg",
+    "Paypal",
+    "Roblox"
+  ],
+  "binary-tree-coloring-game": [
+    "Bloomberg",
+    "Google",
+    "Microsoft"
+  ],
+  "hand-of-straights": [
+    "Bloomberg",
+    "Ebay",
+    "Google"
+  ],
+  "filling-bookcase-shelves": [
+    "Bloomberg",
+    "Google"
+  ],
+  "minimum-insertion-steps-to-make-a-string-palindrome": [
+    "Bloomberg",
+    "Google"
+  ],
+  "number-of-recent-calls": [
+    "Bloomberg",
+    "Google",
+    "Yandex"
+  ],
+  "2-keys-keyboard": [
+    "Bloomberg",
+    "Microsoft"
+  ],
+  "lowest-common-ancestor-of-deepest-leaves": [
+    "Bloomberg",
+    "Facebook",
+    "Google"
+  ],
+  "insertion-sort-list": [
+    "Bloomberg",
+    "Microsoft"
+  ],
+  "longest-repeating-character-replacement": [
+    "Bloomberg",
+    "Google",
+    "Pocket Gems"
+  ],
+  "divisor-game": [
+    "Bloomberg",
+    "Google",
+    "Visa"
+  ],
+  "running-sum-of-1d-array": [
+    "Bloomberg",
+    "Google"
+  ],
+  "contain-virus": [
+    "Bloomberg"
+  ],
+  "allocate-mailboxes": [
+    "Bloomberg"
+  ],
+  "maximum-nesting-depth-of-two-valid-parentheses-strings": [
+    "Bloomreach"
+  ],
+  "coloring-a-border": [
+    "Booking"
+  ],
+  "knight-dialer": [
+    "Box",
+    "Citadel",
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Pinterest",
+    "Twilio"
+  ],
+  "k-th-smallest-in-lexicographical-order": [
+    "Bytedance",
+    "Google",
+    "Hulu"
+  ],
+  "swap-adjacent-in-lr-string": [
+    "Bytedance",
+    "Google"
+  ],
+  "greatest-sum-divisible-by-three": [
+    "Bytedance",
+    "De Shaw"
+  ],
+  "find-the-smallest-divisor-given-a-threshold": [
+    "Bytedance",
+    "Expedia",
+    "Salesforce",
+    "Sap"
+  ],
+  "generalized-abbreviation": [
+    "Bytedance",
+    "Google"
+  ],
+  "stone-game-ii": [
+    "Bytedancetoutiao",
+    "Google"
+  ],
+  "binary-subarrays-with-sum": [
+    "C3 Iot"
+  ],
+  "largest-perimeter-triangle": [
+    "C3 Iot"
+  ],
+  "count-vowels-permutation": [
+    "C3ai"
+  ],
+  "minimum-number-of-frogs-croaking": [
+    "C3ai"
+  ],
+  "four-divisors": [
+    "Capital One"
+  ],
+  "convert-binary-number-in-a-linked-list-to-integer": [
+    "Cisco",
+    "Roblox",
+    "Servicenow"
+  ],
+  "strobogrammatic-number": [
+    "Cisco",
+    "Facebook",
+    "Google"
+  ],
+  "strobogrammatic-number-ii": [
+    "Cisco",
+    "Facebook",
+    "Google"
+  ],
+  "consecutive-numbers-sum": [
+    "Citadel",
+    "Citrix",
+    "Indeed",
+    "Roblox",
+    "Uber",
+    "Visa",
+    "Vmware"
+  ],
+  "maximum-length-of-repeated-subarray": [
+    "Citadel",
+    "Indeed",
+    "Intuit",
+    "Karat",
+    "Pinterest",
+    "Wayfair"
+  ],
+  "best-position-for-a-service-centre": [
+    "Citadel"
+  ],
+  "special-binary-string": [
+    "Citrix",
+    "Coursera",
+    "Quip",
+    "Visa"
+  ],
+  "degree-of-an-array": [
+    "Citrix",
+    "Ge Digital",
+    "Ixl",
+    "Mathworks",
+    "Robinhood",
+    "Visa",
+    "Vmware"
+  ],
+  "maximum-performance-of-a-team": [
+    "Citrix"
+  ],
+  "number-complement": [
+    "Cloudera"
+  ],
+  "complement-of-base-10-integer": [
+    "Cloudera"
+  ],
+  "before-and-after-puzzle": [
+    "Clutter"
+  ],
+  "reverse-subarray-to-maximize-array-value": [
+    "Codenation"
+  ],
+  "longest-mountain-in-array": [
+    "Cohesity",
+    "Google",
+    "Microsoft",
+    "Wish"
+  ],
+  "divide-array-in-sets-of-k-consecutive-numbers": [
+    "Coupang",
+    "Google"
+  ],
+  "number-of-music-playlists": [
+    "Coursera",
+    "Google",
+    "Twitter"
+  ],
+  "reaching-points": [
+    "Coursera",
+    "Goldman Sachs",
+    "Google",
+    "Quora",
+    "Salesforce",
+    "Twitter",
+    "Uber"
+  ],
+  "highest-grade-for-each-student": [
+    "Coursera"
+  ],
+  "minimum-increment-to-make-array-unique": [
+    "Coursera",
+    "Ixl",
+    "Twitter"
+  ],
+  "n-th-tribonacci-number": [
+    "Coursera",
+    "Facebook"
+  ],
+  "synonymous-sentences": [
+    "Cruise Automation"
+  ],
+  "remove-comments": [
+    "Databricks",
+    "Goldman Sachs",
+    "Google",
+    "Hbo",
+    "Microsoft",
+    "Oracle",
+    "Qualtrics",
+    "Uber"
+  ],
+  "second-degree-follower": [
+    "Databricks",
+    "Facebook"
+  ],
+  "spiral-matrix-iii": [
+    "Dataminr",
+    "Facebook"
+  ],
+  "number-of-substrings-containing-all-three-characters": [
+    "De Shaw"
+  ],
+  "number-of-burgers-with-no-waste-of-ingredients": [
+    "Deliveryhero"
+  ],
+  "nested-list-weight-sum-ii": [
+    "Didi",
+    "Facebook",
+    "Linkedin"
+  ],
+  "shortest-path-in-a-grid-with-obstacles-elimination": [
+    "Didi",
+    "Google"
+  ],
+  "generate-a-string-with-characters-that-have-odd-counts": [
+    "Didi"
+  ],
+  "count-all-valid-pickup-and-delivery-options": [
+    "Doordash"
+  ],
+  "immediate-food-delivery-ii": [
+    "Doordash"
+  ],
+  "immediate-food-delivery-i": [
+    "Doordash"
+  ],
+  "set-intersection-size-at-least-two": [
+    "Drawbridge",
+    "Uber"
+  ],
+  "design-phone-directory": [
+    "Dropbox",
+    "Google",
+    "Microsoft"
+  ],
+  "word-pattern-ii": [
+    "Dropbox",
+    "Facebook",
+    "Ponyai",
+    "Uber"
+  ],
+  "minimize-malware-spread-ii": [
+    "Dropbox"
+  ],
+  "number-of-valid-words-for-each-puzzle": [
+    "Dropbox"
+  ],
+  "grid-illumination": [
+    "Dropbox"
+  ],
+  "check-if-it-is-a-good-array": [
+    "Dropbox"
+  ],
+  "binary-tree-cameras": [
+    "Ebay",
+    "Facebook",
+    "Google",
+    "Uber"
+  ],
+  "maximum-width-ramp": [
+    "Ebay",
+    "Facebook",
+    "Google"
+  ],
+  "longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit": [
+    "Ebay",
+    "Google"
+  ],
+  "binary-gap": [
+    "Ebay",
+    "Twitter"
+  ],
+  "design-skiplist": [
+    "Ebay",
+    "Google",
+    "Microsoft",
+    "Pure Storage",
+    "Twitter"
+  ],
+  "additive-number": [
+    "Epic Systems"
+  ],
+  "the-earliest-moment-when-everyone-become-friends": [
+    "Expedia"
+  ],
+  "minimum-swaps-to-group-all-1-s-together": [
+    "Expedia"
+  ],
+  "break-a-palindrome": [
+    "Expedia",
+    "Jpmorgan",
+    "Roblox",
+    "Vmware"
+  ],
+  "rearrange-words-in-a-sentence": [
+    "Expedia"
+  ],
+  "the-kth-factor-of-n": [
+    "Expedia"
+  ],
+  "sequential-digits": [
+    "F5 Networks"
+  ],
+  "read-n-characters-given-read4": [
+    "Facebook",
+    "Google"
+  ],
+  "maximum-sum-of-3-non-overlapping-subarrays": [
+    "Facebook",
+    "Google"
+  ],
+  "monotonic-array": [
+    "Facebook"
+  ],
+  "random-pick-index": [
+    "Facebook",
+    "Google",
+    "Uber"
+  ],
+  "sort-transformed-array": [
+    "Facebook",
+    "Google"
+  ],
+  "friends-of-appropriate-ages": [
+    "Facebook"
+  ],
+  "goat-latin": [
+    "Facebook",
+    "Square"
+  ],
+  "friend-requests-i-overall-acceptance-rate": [
+    "Facebook"
+  ],
+  "leftmost-column-with-at-least-a-one": [
+    "Facebook"
+  ],
+  "target-sum": [
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "friend-requests-ii-who-has-the-most-friends": [
+    "Facebook"
+  ],
+  "range-sum-query-2d-mutable": [
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "total-hamming-distance": [
+    "Facebook",
+    "Google"
+  ],
+  "valid-word-abbreviation": [
+    "Facebook",
+    "Google"
+  ],
+  "smallest-subtree-with-all-the-deepest-nodes": [
+    "Facebook"
+  ],
+  "maximum-vacation-days": [
+    "Facebook",
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "add-bold-tag-in-string": [
+    "Facebook",
+    "Google",
+    "Wish"
+  ],
+  "stickers-to-spell-word": [
+    "Facebook",
+    "Ixl"
+  ],
+  "nth-digit": [
+    "Facebook",
+    "Google"
+  ],
+  "shortest-bridge": [
+    "Facebook",
+    "Google",
+    "Mckinsey",
+    "Microsoft",
+    "Uber"
+  ],
+  "reported-posts": [
+    "Facebook"
+  ],
+  "valid-palindrome-iii": [
+    "Facebook"
+  ],
+  "convert-a-number-to-hexadecimal": [
+    "Facebook",
+    "Microsoft"
+  ],
+  "decode-ways-ii": [
+    "Facebook",
+    "Google"
+  ],
+  "max-sum-of-rectangle-no-larger-than-k": [
+    "Facebook",
+    "Google"
+  ],
+  "number-of-ways-to-stay-in-the-same-place-after-some-steps": [
+    "Facebook",
+    "Google"
+  ],
+  "strobogrammatic-number-iii": [
+    "Facebook",
+    "Google"
+  ],
+  "user-activity-for-the-past-30-days-ii": [
+    "Facebook"
+  ],
+  "reported-posts-ii": [
+    "Facebook"
+  ],
+  "intersection-of-three-sorted-arrays": [
+    "Facebook",
+    "Tripadvisor"
+  ],
+  "increasing-subsequences": [
+    "Facebook",
+    "Yahoo"
+  ],
+  "page-recommendations": [
+    "Facebook"
+  ],
+  "diagonal-traverse-ii": [
+    "Facebook",
+    "Google"
+  ],
+  "generate-random-point-in-a-circle": [
+    "Facebook",
+    "Leap Motion"
+  ],
+  "stamping-the-sequence": [
+    "Facebook",
+    "Google",
+    "Uber"
+  ],
+  "design-circular-deque": [
+    "Facebook"
+  ],
+  "count-different-palindromic-subsequences": [
+    "Facebook",
+    "Google",
+    "Linkedin",
+    "Pure Storage"
+  ],
+  "print-binary-tree": [
+    "Facebook",
+    "Linkedin",
+    "Microsoft",
+    "Poynt",
+    "Uber"
+  ],
+  "number-of-corner-rectangles": [
+    "Facebook",
+    "Google"
+  ],
+  "previous-permutation-with-one-swap": [
+    "Facebook",
+    "Microsoft",
+    "Quora"
+  ],
+  "get-highest-answer-rate-question": [
+    "Facebook"
+  ],
+  "valid-square": [
+    "Facebook",
+    "Google",
+    "Pure Storage"
+  ],
+  "implement-magic-dictionary": [
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "partition-array-for-maximum-sum": [
+    "Facebook"
+  ],
+  "shifting-letters": [
+    "Facebook"
+  ],
+  "find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows": [
+    "Facebook"
+  ],
+  "paint-house-ii": [
+    "Facebook",
+    "Google",
+    "Linkedin"
+  ],
+  "find-a-corresponding-node-of-a-binary-tree-in-a-clone-of-that-tree": [
+    "Facebook"
+  ],
+  "user-activity-for-the-past-30-days-i": [
+    "Facebook"
+  ],
+  "project-employees-iii": [
+    "Facebook"
+  ],
+  "number-of-comments-per-post": [
+    "Facebook"
+  ],
+  "rotated-digits": [
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "game-play-analysis-iv": [
+    "Facebook",
+    "Gsn Games"
+  ],
+  "super-egg-drop": [
+    "Facebook",
+    "Goldman Sachs",
+    "Google",
+    "Microsoft"
+  ],
+  "check-if-word-is-valid-after-substitutions": [
+    "Facebook",
+    "Nutanix"
+  ],
+  "shortest-way-to-form-string": [
+    "Facebook",
+    "Google"
+  ],
+  "swim-in-rising-water": [
+    "Facebook",
+    "Google"
+  ],
+  "element-appearing-more-than-25-in-sorted-array": [
+    "Facebook",
+    "Google"
+  ],
+  "apples-oranges": [
+    "Facebook"
+  ],
+  "number-of-subsequences-that-satisfy-the-given-sum-condition": [
+    "Facebook",
+    "Google"
+  ],
+  "flipping-an-image": [
+    "Facebook",
+    "Google",
+    "Microsoft"
+  ],
+  "shuffle-string": [
+    "Facebook",
+    "Microsoft"
+  ],
+  "h-index-ii": [
+    "Facebook"
+  ],
+  "prefix-and-suffix-search": [
+    "Facebook",
+    "Google"
+  ],
+  "largest-plus-sign": [
+    "Facebook",
+    "Google"
+  ],
+  "groups-of-special-equivalent-strings": [
+    "Facebook"
+  ],
+  "add-to-array-form-of-integer": [
+    "Facebook",
+    "Google"
+  ],
+  "maximum-binary-tree-ii": [
+    "Facebook"
+  ],
+  "moving-stones-until-consecutive": [
+    "Facebook"
+  ],
+  "moving-stones-until-consecutive-ii": [
+    "Facebook"
+  ],
+  "project-employees-i": [
+    "Facebook"
+  ],
+  "project-employees-ii": [
+    "Facebook"
+  ],
+  "validate-binary-tree-nodes": [
+    "Facebook"
+  ],
+  "queries-quality-and-percentage": [
+    "Facebook"
+  ],
+  "report-contiguous-dates": [
+    "Facebook"
+  ],
+  "ads-performance": [
+    "Facebook"
+  ],
+  "apply-discount-every-n-orders": [
+    "Facebook"
+  ],
+  "customers-who-bought-products-a-and-b-but-not-c": [
+    "Facebook"
+  ],
+  "minimum-time-to-collect-all-apples-in-a-tree": [
+    "Facebook"
+  ],
+  "make-two-arrays-equal-by-reversing-sub-arrays": [
+    "Facebook"
+  ],
+  "maximum-number-of-darts-inside-of-a-circular-dartboard": [
+    "Facebook"
+  ],
+  "diameter-of-n-ary-tree": [
+    "Facebook"
+  ],
+  "fair-candy-swap": [
+    "Fidessa"
+  ],
+  "numbers-with-same-consecutive-differences": [
+    "Flipkart"
+  ],
+  "triples-with-bitwise-and-equal-to-zero": [
+    "Flipkart",
+    "Google"
+  ],
+  "maximum-points-you-can-obtain-from-cards": [
+    "Flipkart",
+    "Google"
+  ],
+  "count-unique-characters-of-all-substrings-of-a-given-string": [
+    "Forusall",
+    "Microsoft",
+    "Twitch"
+  ],
+  "chalkboard-xor-game": [
+    "Garena"
+  ],
+  "add-one-row-to-tree": [
+    "Gilt Groupe"
+  ],
+  "arranging-coins": [
+    "Godaddy"
+  ],
+  "fraction-addition-and-subtraction": [
+    "Goldman Sachs",
+    "Ixl"
+  ],
+  "last-substring-in-lexicographical-order": [
+    "Goldman Sachs",
+    "Mathworks",
+    "Roblox",
+    "Two Sigma"
+  ],
+  "longest-word-in-dictionary-through-deleting": [
+    "Goldman Sachs",
+    "Google"
+  ],
+  "corporate-flight-bookings": [
+    "Goldman Sachs"
+  ],
+  "print-zero-even-odd": [
+    "Goldman Sachs",
+    "Microsoft"
+  ],
+  "perform-string-shifts": [
+    "Goldman Sachs"
+  ],
+  "license-key-formatting": [
+    "Google",
+    "Twitter"
+  ],
+  "unique-word-abbreviation": [
+    "Google"
+  ],
+  "odd-even-jump": [
+    "Google"
+  ],
+  "sentence-screen-fitting": [
+    "Google",
+    "Robinhood"
+  ],
+  "cracking-the-safe": [
+    "Google"
+  ],
+  "most-stones-removed-with-same-row-or-column": [
+    "Google"
+  ],
+  "minimize-max-distance-to-gas-station": [
+    "Google"
+  ],
+  "sentence-similarity": [
+    "Google"
+  ],
+  "word-squares": [
+    "Google",
+    "Oracle"
+  ],
+  "expressive-words": [
+    "Google"
+  ],
+  "encode-string-with-shortest-length": [
+    "Google"
+  ],
+  "bricks-falling-when-hit": [
+    "Google"
+  ],
+  "find-and-replace-in-string": [
+    "Google",
+    "Linkedin",
+    "Microsoft"
+  ],
+  "confusing-number-ii": [
+    "Google"
+  ],
+  "divide-chocolate": [
+    "Google"
+  ],
+  "race-car": [
+    "Google"
+  ],
+  "longest-line-of-consecutive-one-in-matrix": [
+    "Google"
+  ],
+  "optimize-water-distribution-in-a-village": [
+    "Google",
+    "Yahoo"
+  ],
+  "brace-expansion": [
+    "Google"
+  ],
+  "3sum-smaller": [
+    "Google",
+    "Ibm",
+    "Mathworks"
+  ],
+  "output-contest-matches": [
+    "Google"
+  ],
+  "word-abbreviation": [
+    "Google",
+    "Grab",
+    "Snapchat",
+    "Uber"
+  ],
+  "flip-game-ii": [
+    "Google"
+  ],
+  "cat-and-mouse": [
+    "Google"
+  ],
+  "student-attendance-record-ii": [
+    "Google",
+    "Uber"
+  ],
+  "paint-fence": [
+    "Google"
+  ],
+  "split-array-into-consecutive-subsequences": [
+    "Google"
+  ],
+  "circular-array-loop": [
+    "Google",
+    "Microsoft",
+    "Nutanix"
+  ],
+  "rectangle-area-ii": [
+    "Google",
+    "Sumologic"
+  ],
+  "compare-strings-by-frequency-of-the-smallest-character": [
+    "Google",
+    "Oracle"
+  ],
+  "maximum-product-of-word-lengths": [
+    "Google"
+  ],
+  "image-overlap": [
+    "Google"
+  ],
+  "sequence-reconstruction": [
+    "Google"
+  ],
+  "find-permutation": [
+    "Google"
+  ],
+  "validate-stack-sequences": [
+    "Google",
+    "Linkedin"
+  ],
+  "flip-game": [
+    "Google"
+  ],
+  "random-point-in-non-overlapping-rectangles": [
+    "Google"
+  ],
+  "linked-list-components": [
+    "Google"
+  ],
+  "redundant-connection-ii": [
+    "Google"
+  ],
+  "similar-rgb-color": [
+    "Google"
+  ],
+  "tiling-a-rectangle-with-the-fewest-squares": [
+    "Google"
+  ],
+  "minimum-unique-word-abbreviation": [
+    "Google"
+  ],
+  "car-fleet": [
+    "Google"
+  ],
+  "tag-validator": [
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "range-addition": [
+    "Google"
+  ],
+  "max-chunks-to-make-sorted": [
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "smallest-rectangle-enclosing-black-pixels": [
+    "Google"
+  ],
+  "the-maze-iii": [
+    "Google"
+  ],
+  "all-possible-full-binary-trees": [
+    "Google",
+    "Oracle"
+  ],
+  "magic-squares-in-grid": [
+    "Google",
+    "Wayfair"
+  ],
+  "time-needed-to-inform-all-employees": [
+    "Google"
+  ],
+  "convex-polygon": [
+    "Google"
+  ],
+  "confusing-number": [
+    "Google"
+  ],
+  "count-of-range-sum": [
+    "Google"
+  ],
+  "find-anagram-mappings": [
+    "Google"
+  ],
+  "minimum-cost-to-cut-a-stick": [
+    "Google"
+  ],
+  "remove-9": [
+    "Google",
+    "Houzz"
+  ],
+  "minimum-distance-to-type-a-word-using-two-fingers": [
+    "Google"
+  ],
+  "stone-game-iii": [
+    "Google"
+  ],
+  "beautiful-array": [
+    "Google"
+  ],
+  "student-attendance-record-i": [
+    "Google"
+  ],
+  "binary-tree-upside-down": [
+    "Google",
+    "Linkedin"
+  ],
+  "factor-combinations": [
+    "Google",
+    "Linkedin",
+    "Pinterest",
+    "Uber"
+  ],
+  "maximum-side-length-of-a-square-with-sum-less-than-or-equal-to-threshold": [
+    "Google"
+  ],
+  "product-of-the-last-k-numbers": [
+    "Google"
+  ],
+  "divide-array-into-increasing-sequences": [
+    "Google"
+  ],
+  "escape-a-large-maze": [
+    "Google",
+    "Uipath"
+  ],
+  "x-of-a-kind-in-a-deck-of-cards": [
+    "Google"
+  ],
+  "count-square-submatrices-with-all-ones": [
+    "Google"
+  ],
+  "find-eventual-safe-states": [
+    "Google"
+  ],
+  "valid-mountain-array": [
+    "Google",
+    "Uber"
+  ],
+  "smallest-sufficient-team": [
+    "Google"
+  ],
+  "number-of-ways-of-cutting-a-pizza": [
+    "Google"
+  ],
+  "find-two-non-overlapping-sub-arrays-each-with-target-sum": [
+    "Google"
+  ],
+  "course-schedule-iii": [
+    "Google",
+    "Microsoft",
+    "Works Applications"
+  ],
+  "minimum-cost-to-make-at-least-one-valid-path-in-a-grid": [
+    "Google"
+  ],
+  "shortest-completing-word": [
+    "Google"
+  ],
+  "single-row-keyboard": [
+    "Google"
+  ],
+  "parallel-courses": [
+    "Google",
+    "Microsoft",
+    "Uber"
+  ],
+  "print-immutable-linked-list-in-reverse": [
+    "Google"
+  ],
+  "positions-of-large-groups": [
+    "Google"
+  ],
+  "erect-the-fence": [
+    "Google"
+  ],
+  "champagne-tower": [
+    "Google"
+  ],
+  "can-i-win": [
+    "Google",
+    "Linkedin"
+  ],
+  "number-of-lines-to-write-string": [
+    "Google"
+  ],
+  "lonely-pixel-i": [
+    "Google"
+  ],
+  "online-majority-element-in-subarray": [
+    "Google",
+    "Nutanix"
+  ],
+  "maximum-of-absolute-value-expression": [
+    "Google",
+    "Microsoft"
+  ],
+  "reveal-cards-in-increasing-order": [
+    "Google",
+    "Microsoft"
+  ],
+  "count-submatrices-with-all-ones": [
+    "Google"
+  ],
+  "flip-string-to-monotone-increasing": [
+    "Google"
+  ],
+  "domino-and-tromino-tiling": [
+    "Google"
+  ],
+  "sum-of-distances-in-tree": [
+    "Google"
+  ],
+  "cherry-pickup-ii": [
+    "Google"
+  ],
+  "jump-game-iv": [
+    "Google"
+  ],
+  "buddy-strings": [
+    "Google"
+  ],
+  "smallest-good-base": [
+    "Google"
+  ],
+  "delete-columns-to-make-sorted-iii": [
+    "Google"
+  ],
+  "bold-words-in-string": [
+    "Google"
+  ],
+  "find-positive-integer-solution-for-a-given-equation": [
+    "Google"
+  ],
+  "sort-items-by-groups-respecting-dependencies": [
+    "Google"
+  ],
+  "largest-time-for-given-digits": [
+    "Google",
+    "Liveramp"
+  ],
+  "largest-number-at-least-twice-of-others": [
+    "Google"
+  ],
+  "long-pressed-name": [
+    "Google"
+  ],
+  "max-chunks-to-make-sorted-ii": [
+    "Google",
+    "Microsoft"
+  ],
+  "super-ugly-number": [
+    "Google"
+  ],
+  "largest-component-size-by-common-factor": [
+    "Google"
+  ],
+  "alphabet-board-path": [
+    "Google",
+    "Zulily"
+  ],
+  "iterator-for-combination": [
+    "Google"
+  ],
+  "reorder-routes-to-make-all-paths-lead-to-the-city-zero": [
+    "Google"
+  ],
+  "verify-preorder-serialization-of-a-binary-tree": [
+    "Google"
+  ],
+  "distinct-subsequences-ii": [
+    "Google"
+  ],
+  "patching-array": [
+    "Google"
+  ],
+  "kth-ancestor-of-a-tree-node": [
+    "Google"
+  ],
+  "kth-smallest-number-in-multiplication-table": [
+    "Google",
+    "Uber"
+  ],
+  "longest-arithmetic-subsequence-of-given-difference": [
+    "Google"
+  ],
+  "bag-of-tokens": [
+    "Google"
+  ],
+  "largest-triangle-area": [
+    "Google"
+  ],
+  "max-consecutive-ones-ii": [
+    "Google",
+    "Yandex"
+  ],
+  "simplified-fractions": [
+    "Google"
+  ],
+  "unique-substrings-in-wraparound-string": [
+    "Google",
+    "Maq Software"
+  ],
+  "1-bit-and-2-bit-characters": [
+    "Google",
+    "Ixl",
+    "Microsoft",
+    "Quora"
+  ],
+  "delete-operation-for-two-strings": [
+    "Google"
+  ],
+  "ones-and-zeroes": [
+    "Google"
+  ],
+  "sum-of-mutated-array-closest-to-target": [
+    "Google"
+  ],
+  "count-numbers-with-unique-digits": [
+    "Google"
+  ],
+  "maximum-average-subarray-i": [
+    "Google",
+    "Microsoft"
+  ],
+  "letter-tile-possibilities": [
+    "Google",
+    "Microsoft"
+  ],
+  "reverse-only-letters": [
+    "Google",
+    "Microsoft",
+    "Sap"
+  ],
+  "number-of-steps-to-reduce-a-number-to-zero": [
+    "Google",
+    "Hrt"
+  ],
+  "duplicate-zeros": [
+    "Google"
+  ],
+  "decompress-run-length-encoded-list": [
+    "Google"
+  ],
+  "subtract-the-product-and-sum-of-digits-of-an-integer": [
+    "Google",
+    "Quora",
+    "Uber"
+  ],
+  "number-of-good-leaf-nodes-pairs": [
+    "Google"
+  ],
+  "maximum-average-subarray-ii": [
+    "Google"
+  ],
+  "magical-string": [
+    "Google"
+  ],
+  "relative-ranks": [
+    "Google"
+  ],
+  "freedom-trail": [
+    "Google"
+  ],
+  "detect-capital": [
+    "Google"
+  ],
+  "longest-uncommon-subsequence-i": [
+    "Google"
+  ],
+  "longest-uncommon-subsequence-ii": [
+    "Google"
+  ],
+  "beautiful-arrangement": [
+    "Google",
+    "Mathworks"
+  ],
+  "lonely-pixel-ii": [
+    "Google"
+  ],
+  "median-employee-salary": [
+    "Google"
+  ],
+  "shopping-offers": [
+    "Google"
+  ],
+  "4-keys-keyboard": [
+    "Google",
+    "Microsoft"
+  ],
+  "coin-path": [
+    "Google"
+  ],
+  "beautiful-arrangement-ii": [
+    "Google"
+  ],
+  "transform-to-chessboard": [
+    "Google"
+  ],
+  "escape-the-ghosts": [
+    "Google"
+  ],
+  "soup-servings": [
+    "Google"
+  ],
+  "ambiguous-coordinates": [
+    "Google"
+  ],
+  "push-dominoes": [
+    "Google"
+  ],
+  "profitable-schemes": [
+    "Google",
+    "Linkedin"
+  ],
+  "random-flip-matrix": [
+    "Google"
+  ],
+  "super-palindromes": [
+    "Google"
+  ],
+  "delete-columns-to-make-sorted": [
+    "Google"
+  ],
+  "array-of-doubled-pairs": [
+    "Google",
+    "Uber"
+  ],
+  "delete-columns-to-make-sorted-ii": [
+    "Google"
+  ],
+  "smallest-string-starting-from-leaf": [
+    "Google"
+  ],
+  "numbers-with-repeated-digits": [
+    "Google"
+  ],
+  "smallest-integer-divisible-by-k": [
+    "Google"
+  ],
+  "binary-string-with-substrings-representing-1-to-n": [
+    "Google"
+  ],
+  "number-of-enclaves": [
+    "Google"
+  ],
+  "valid-boomerang": [
+    "Google"
+  ],
+  "shortest-distance-to-target-color": [
+    "Google"
+  ],
+  "minimum-time-to-build-blocks": [
+    "Google"
+  ],
+  "occurrences-after-bigram": [
+    "Google"
+  ],
+  "largest-values-from-labels": [
+    "Google"
+  ],
+  "remove-interval": [
+    "Google"
+  ],
+  "minimum-falling-path-sum-ii": [
+    "Google"
+  ],
+  "matrix-block-sum": [
+    "Google"
+  ],
+  "distinct-echo-substrings": [
+    "Google"
+  ],
+  "decrease-elements-to-make-array-zigzag": [
+    "Google"
+  ],
+  "longest-chunked-palindrome-decomposition": [
+    "Google"
+  ],
+  "deepest-leaves-sum": [
+    "Google"
+  ],
+  "rank-transform-of-an-array": [
+    "Google"
+  ],
+  "distance-between-bus-stops": [
+    "Google"
+  ],
+  "unique-number-of-occurrences": [
+    "Google"
+  ],
+  "path-with-maximum-probability": [
+    "Google"
+  ],
+  "find-elements-in-a-contaminated-binary-tree": [
+    "Google"
+  ],
+  "check-if-n-and-its-double-exist": [
+    "Google"
+  ],
+  "sort-integers-by-the-power-value": [
+    "Google"
+  ],
+  "pizza-with-3n-slices": [
+    "Google"
+  ],
+  "frog-position-after-t-seconds": [
+    "Google"
+  ],
+  "circle-and-rectangle-overlapping": [
+    "Google"
+  ],
+  "longest-happy-prefix": [
+    "Google"
+  ],
+  "find-the-minimum-number-of-fibonacci-numbers-whose-sum-is-k": [
+    "Google"
+  ],
+  "maximum-score-after-splitting-a-string": [
+    "Google"
+  ],
+  "form-largest-integer-with-digits-that-add-up-to-target": [
+    "Google"
+  ],
+  "build-an-array-with-stack-operations": [
+    "Google"
+  ],
+  "check-if-a-string-contains-all-binary-codes-of-size-k": [
+    "Google"
+  ],
+  "people-whose-list-of-favorite-companies-is-not-a-subset-of-another-list": [
+    "Google"
+  ],
+  "the-k-strongest-values-in-an-array": [
+    "Google"
+  ],
+  "parallel-courses-ii": [
+    "Google"
+  ],
+  "minimum-number-of-days-to-make-m-bouquets": [
+    "Google"
+  ],
+  "avoid-flood-in-the-city": [
+    "Google"
+  ],
+  "range-sum-of-sorted-subarray-sums": [
+    "Google"
+  ],
+  "minimum-difference-between-largest-and-smallest-value-in-three-moves": [
+    "Google"
+  ],
+  "max-value-of-equation": [
+    "Google"
+  ],
+  "last-moment-before-all-ants-fall-out-of-a-plank": [
+    "Google"
+  ],
+  "number-of-good-ways-to-split-a-string": [
+    "Google"
+  ],
+  "minimum-number-of-increments-on-subarrays-to-form-a-target-array": [
+    "Google"
+  ],
+  "number-of-substrings-with-only-1s": [
+    "Google"
+  ],
+  "maximum-number-of-non-overlapping-subarrays-with-sum-equals-target": [
+    "Google"
+  ],
+  "find-root-of-n-ary-tree": [
+    "Google"
+  ],
+  "move-sub-tree-of-n-ary-tree": [
+    "Google"
+  ],
+  "make-the-string-great": [
+    "Google"
+  ],
+  "guess-the-majority-in-a-hidden-array": [
+    "Google"
+  ],
+  "string-without-aaa-or-bbb": [
+    "Grab",
+    "Zalando"
+  ],
+  "partition-array-into-disjoint-intervals": [
+    "Grab",
+    "Tandemg"
+  ],
+  "reconstruct-a-2-row-binary-matrix": [
+    "Grab"
+  ],
+  "adding-two-negabinary-numbers": [
+    "Grab"
+  ],
+  "game-play-analysis-i": [
+    "Gsn Games"
+  ],
+  "game-play-analysis-ii": [
+    "Gsn Games"
+  ],
+  "game-play-analysis-iii": [
+    "Gsn Games"
+  ],
+  "game-play-analysis-v": [
+    "Gsn Games"
+  ],
+  "count-binary-substrings": [
+    "Helix"
+  ],
+  "maximum-length-of-a-concatenated-string-with-unique-characters": [
+    "Honey",
+    "Microsoft",
+    "Tesla"
+  ],
+  "three-equal-parts": [
+    "Hotstar"
+  ],
+  "maximum-69-number": [
+    "Hrt"
+  ],
+  "convert-integer-to-the-sum-of-two-no-zero-integers": [
+    "Hrt"
+  ],
+  "number-of-valid-subarrays": [
+    "Hulu"
+  ],
+  "activity-participants": [
+    "Ibm"
+  ],
+  "score-after-flipping-matrix": [
+    "Iit Bombay"
+  ],
+  "binary-tree-tilt": [
+    "Indeed"
+  ],
+  "sum-of-even-numbers-after-queries": [
+    "Indeed"
+  ],
+  "longest-well-performing-interval": [
+    "Infosys"
+  ],
+  "can-convert-string-in-k-moves": [
+    "Infosys"
+  ],
+  "reach-a-number": [
+    "Inmobi"
+  ],
+  "range-addition-ii": [
+    "Ixl"
+  ],
+  "walking-robot-simulation": [
+    "Jane Street"
+  ],
+  "minimum-moves-to-reach-target-with-rotations": [
+    "Kakao"
+  ],
+  "two-sum-iii-data-structure-design": [
+    "Linkedin"
+  ],
+  "shortest-word-distance-iii": [
+    "Linkedin"
+  ],
+  "find-smallest-letter-greater-than-target": [
+    "Linkedin"
+  ],
+  "article-views-i": [
+    "Linkedin"
+  ],
+  "flower-planting-with-no-adjacent": [
+    "Linkedin"
+  ],
+  "sum-of-square-numbers": [
+    "Linkedin"
+  ],
+  "new-users-daily-count": [
+    "Linkedin"
+  ],
+  "user-purchase-platform": [
+    "Linkedin"
+  ],
+  "article-views-ii": [
+    "Linkedin"
+  ],
+  "number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold": [
+    "Linkedin"
+  ],
+  "distribute-candies": [
+    "Liveramp",
+    "Microsoft"
+  ],
+  "number-of-transactions-per-visit": [
+    "Machine Zone",
+    "Machinezone"
+  ],
+  "verify-preorder-sequence-in-binary-search-tree": [
+    "Mathworks",
+    "Uber",
+    "Zenefits"
+  ],
+  "keyboard-row": [
+    "Mathworks"
+  ],
+  "reshape-the-matrix": [
+    "Mathworks"
+  ],
+  "queens-that-can-attack-the-king": [
+    "Medianet"
+  ],
+  "palindrome-removal": [
+    "Microsoft"
+  ],
+  "swap-for-longest-repeated-character-substring": [
+    "Microsoft",
+    "Nutanix"
+  ],
+  "day-of-the-week": [
+    "Microsoft",
+    "United Health Group"
+  ],
+  "encode-n-ary-tree-to-binary-tree": [
+    "Microsoft"
+  ],
+  "design-a-stack-with-increment-operation": [
+    "Microsoft"
+  ],
+  "shortest-distance-in-a-plane": [
+    "Microsoft"
+  ],
+  "cinema-seat-allocation": [
+    "Microsoft"
+  ],
+  "print-words-vertically": [
+    "Microsoft"
+  ],
+  "shortest-common-supersequence": [
+    "Microsoft"
+  ],
+  "bulb-switcher-ii": [
+    "Microsoft"
+  ],
+  "equal-rational-numbers": [
+    "Microsoft"
+  ],
+  "clumsy-factorial": [
+    "Microsoft"
+  ],
+  "statistics-from-a-large-sample": [
+    "Microsoft"
+  ],
+  "delete-tree-nodes": [
+    "Microsoft"
+  ],
+  "find-the-start-and-end-number-of-continuous-ranges": [
+    "Microsoft"
+  ],
+  "jump-game-iii": [
+    "Microsoft"
+  ],
+  "minimum-flips-to-make-a-or-b-equal-to-c": [
+    "Microsoft"
+  ],
+  "find-the-longest-substring-containing-vowels-in-even-counts": [
+    "Microsoft"
+  ],
+  "get-the-second-most-recent-activity": [
+    "Microsoft"
+  ],
+  "find-lucky-integer-in-an-array": [
+    "Microsoft"
+  ],
+  "the-k-th-lexicographical-string-of-all-happy-strings-of-length-n": [
+    "Microsoft"
+  ],
+  "reformat-the-string": [
+    "Microsoft"
+  ],
+  "count-good-nodes-in-binary-tree": [
+    "Microsoft"
+  ],
+  "max-dot-product-of-two-subsequences": [
+    "Microsoft"
+  ],
+  "find-all-the-lonely-nodes": [
+    "Microsoft"
+  ],
+  "stone-game-iv": [
+    "Microsoft"
+  ],
+  "delete-n-nodes-after-m-nodes-of-a-linked-list": [
+    "Microsoft"
+  ],
+  "count-odd-numbers-in-an-interval-range": [
+    "Microsoft"
+  ],
+  "water-bottles": [
+    "Microsoft"
+  ],
+  "kth-missing-positive-number": [
+    "Microsoft"
+  ],
+  "airplane-seat-assignment-probability": [
+    "Microstrategy"
+  ],
+  "play-with-chips": [
+    "Morgan Stanley"
+  ],
+  "decoded-string-at-index": [
+    "National Instruments"
+  ],
+  "strange-printer": [
+    "Netease"
+  ],
+  "employee-bonus": [
+    "Netsuite"
+  ],
+  "average-salary-excluding-the-minimum-and-maximum-salary": [
+    "Netsuite"
+  ],
+  "grumpy-bookstore-owner": [
+    "Nutanix"
+  ],
+  "minimum-index-sum-of-two-lists": [
+    "Oracle",
+    "Yelp"
+  ],
+  "team-scores-in-football-tournament": [
+    "Oracle",
+    "Wayfair"
+  ],
+  "lucky-numbers-in-a-matrix": [
+    "Oracle"
+  ],
+  "html-entity-parser": [
+    "Oracle"
+  ],
+  "check-if-it-is-a-straight-line": [
+    "Palantir"
+  ],
+  "paint-house-iii": [
+    "Paypal"
+  ],
+  "check-if-array-pairs-are-divisible-by-k": [
+    "Paypal"
+  ],
+  "find-median-given-frequency-of-numbers": [
+    "Pinterest"
+  ],
+  "non-negative-integers-without-consecutive-ones": [
+    "Pocket Gems"
+  ],
+  "weather-type-in-each-country": [
+    "Point72"
+  ],
+  "restaurant-growth": [
+    "Point72"
+  ],
+  "replace-employee-id-with-the-unique-identifier": [
+    "Point72"
+  ],
+  "top-travellers": [
+    "Point72"
+  ],
+  "evaluate-boolean-expression": [
+    "Point72"
+  ],
+  "k-th-smallest-prime-fraction": [
+    "Ponyai"
+  ],
+  "market-analysis-ii": [
+    "Poshmark"
+  ],
+  "market-analysis-i": [
+    "Poshmark"
+  ],
+  "maximum-number-of-ones": [
+    "Qualcomm"
+  ],
+  "decrypt-string-from-alphabet-to-integer-mapping": [
+    "Quip"
+  ],
+  "3sum-with-multiplicity": [
+    "Quora"
+  ],
+  "sort-the-matrix-diagonally": [
+    "Quora"
+  ],
+  "encode-number": [
+    "Quora"
+  ],
+  "find-numbers-with-even-number-of-digits": [
+    "Quora"
+  ],
+  "construct-target-array-with-multiple-sums": [
+    "Quora"
+  ],
+  "teemo-attacking": [
+    "Riot Games"
+  ],
+  "check-if-there-is-a-valid-path-in-a-grid": [
+    "Robinhood"
+  ],
+  "capital-gain-loss": [
+    "Robinhood"
+  ],
+  "group-the-people-given-the-group-size-they-belong-to": [
+    "Roblox"
+  ],
+  "students-and-examinations": [
+    "Roblox"
+  ],
+  "number-of-trusted-contacts-of-a-customer": [
+    "Roblox"
+  ],
+  "check-if-a-number-is-majority-element-in-a-sorted-array": [
+    "Salesforce"
+  ],
+  "number-of-paths-with-max-score": [
+    "Samsung"
+  ],
+  "maximum-product-of-two-elements-in-an-array": [
+    "Samsung"
+  ],
+  "number-of-nodes-in-the-sub-tree-with-the-same-label": [
+    "Samsung"
+  ],
+  "maximum-students-taking-exam": [
+    "Sap"
+  ],
+  "movie-rating": [
+    "Sap"
+  ],
+  "sum-of-subsequence-widths": [
+    "Sapient"
+  ],
+  "ternary-expression-parser": [
+    "Snapchat"
+  ],
+  "least-operators-to-express-number": [
+    "Snapchat"
+  ],
+  "available-captures-for-rook": [
+    "Square"
+  ],
+  "squirrel-simulation": [
+    "Square"
+  ],
+  "satisfiability-of-equality-equations": [
+    "Sumologic"
+  ],
+  "minimum-factorization": [
+    "Tencent"
+  ],
+  "maximum-number-of-balloons": [
+    "Tesla",
+    "Wayfair"
+  ],
+  "get-equal-substrings-within-budget": [
+    "Traveloka"
+  ],
+  "minimum-ascii-delete-sum-for-two-strings": [
+    "Triplebyte"
+  ],
+  "count-good-triplets": [
+    "Turvo"
+  ],
+  "reformat-date": [
+    "Twilio"
+  ],
+  "toss-strange-coins": [
+    "Twitch"
+  ],
+  "create-a-session-bar-chart": [
+    "Twitch"
+  ],
+  "design-a-file-sharing-system": [
+    "Twitch"
+  ],
+  "tree-node": [
+    "Twitter"
+  ],
+  "investments-in-2016": [
+    "Twitter"
+  ],
+  "masking-personal-information": [
+    "Twitter"
+  ],
+  "count-student-number-in-departments": [
+    "Twitter"
+  ],
+  "tweet-counts-per-frequency": [
+    "Twitter"
+  ],
+  "rectangles-area": [
+    "Twitter"
+  ],
+  "power-of-four": [
+    "Two Sigma"
+  ],
+  "maximum-subarray-sum-with-one-deletion": [
+    "Two Sigma"
+  ],
+  "regions-cut-by-slashes": [
+    "Uber"
+  ],
+  "remove-zero-sum-consecutive-nodes-from-linked-list": [
+    "Uber"
+  ],
+  "replace-words": [
+    "Uber"
+  ],
+  "find-the-distance-value-between-two-arrays": [
+    "Uber"
+  ],
+  "fixed-point": [
+    "Uber"
+  ],
+  "minimum-score-triangulation-of-polygon": [
+    "Uber"
+  ],
+  "find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance": [
+    "Uber"
+  ],
+  "construct-k-palindrome-strings": [
+    "Uber"
+  ],
+  "course-schedule-iv": [
+    "Uber"
+  ],
+  "check-if-all-1-s-are-at-least-length-k-places-away": [
+    "United Health Group"
+  ],
+  "dota2-senate": [
+    "Valve"
+  ],
+  "array-transformation": [
+    "Virtu"
+  ],
+  "hexspeak": [
+    "Virtu"
+  ],
+  "count-substrings-with-only-one-distinct-letter": [
+    "Virtu"
+  ],
+  "how-many-apples-can-you-put-into-the-basket": [
+    "Virtu"
+  ],
+  "maximum-number-of-events-that-can-be-attended": [
+    "Visa"
+  ],
+  "create-target-array-in-the-given-order": [
+    "Visa"
+  ],
+  "circular-permutation-in-binary-representation": [
+    "Walmart"
+  ],
+  "tournament-winners": [
+    "Wayfair"
+  ],
+  "last-person-to-fit-in-the-elevator": [
+    "Wayfair"
+  ],
+  "best-sightseeing-pair": [
+    "Wayfair"
+  ],
+  "monthly-transactions-i": [
+    "Wayfair",
+    "Wish"
+  ],
+  "rabbits-in-forest": [
+    "Wish"
+  ],
+  "monthly-transactions-ii": [
+    "Wish"
+  ],
+  "k-inverse-pairs-array": [
+    "Works Applications"
+  ],
+  "maximum-distance-in-arrays": [
+    "Yahoo"
+  ],
+  "binary-number-with-alternating-bits": [
+    "Yahoo"
+  ],
+  "matrix-cells-in-distance-order": [
+    "Yahoo"
+  ],
+  "longest-subarray-of-1-s-after-deleting-one-element": [
+    "Yandex"
+  ],
+  "active-businesses": [
+    "Yelp"
+  ],
+  "filter-restaurants-by-vegan-friendly-price-and-distance": [
+    "Yelp"
+  ],
+  "destination-city": [
+    "Yelp"
+  ],
+  "check-if-a-word-occurs-as-a-prefix-of-any-word-in-a-sentence": [
+    "Yelp"
+  ],
+  "day-of-the-year": [
+    "Zscaler"
+  ]
+}

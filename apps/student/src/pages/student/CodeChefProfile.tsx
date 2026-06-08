@@ -97,39 +97,39 @@ export function CodeChefPanel({ cc }: { cc: any }) {
         <h3 className="text-white font-bold mb-6 text-lg">CodeChef Statistics</h3>
         
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant/50">
+          <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant">
             <div className="text-gray-400 text-xs mb-1">Current Rating</div>
             <div className="text-xl font-bold text-on-surface">{cc.rating}</div>
           </div>
           
-          <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant/50">
+          <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant">
             <div className="text-gray-400 text-xs mb-1">Highest Rating</div>
             <div className="text-xl font-bold text-white">{cc.highestRating}</div>
           </div>
           
-          <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant/50">
+          <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant">
             <div className="text-gray-400 text-xs mb-1">Stars</div>
             <div className="text-xl font-bold text-[#ffa116] flex items-center gap-1">
               {(cc.stars || '1*').replace('*', '')} <Star size={16} fill="#ffa116" />
             </div>
           </div>
           
-          <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant/50">
+          <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant">
             <div className="text-gray-400 text-xs mb-1">Problems Solved</div>
             <div className="text-xl font-bold text-white">{cc.totalSolved}</div>
           </div>
           
-          <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant/50">
+          <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant">
             <div className="text-gray-400 text-xs mb-1">Global Rank</div>
             <div className="text-xl font-bold text-on-surface">{cc.globalRank ? cc.globalRank.toLocaleString() : '-'}</div>
           </div>
           
-          <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant/50">
+          <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant">
             <div className="text-gray-400 text-xs mb-1">Country Rank</div>
             <div className="text-xl font-bold text-on-surface">{cc.countryRank ? cc.countryRank.toLocaleString() : '-'}</div>
           </div>
           
-          <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant/50">
+          <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant">
             <div className="text-gray-400 text-xs mb-1">Badges Earned</div>
             <div className="text-xl font-bold text-white">0</div>
           </div>

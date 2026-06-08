@@ -63,6 +63,7 @@ export class ProblemController {
               tags: true,
               cpuTimeLimit: true,
               memoryLimit: true,
+              url: true,
             },
             orderBy: { displayId: 'asc' },
             skip,
@@ -170,7 +171,8 @@ export class ProblemController {
           outputFormat: true,
           constraints: true,
           explanation: true,
-          editorialMd: true // Note: You might want to hide editorial if the user hasn't solved it yet, depending on product rules.
+          editorialMd: true,
+          url: true
         }
       });
 

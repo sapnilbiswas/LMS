@@ -25,6 +25,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Tag,
+  Building2,
   X,
   RotateCcw,
   Maximize2
@@ -65,6 +66,71 @@ function getRunVerdictSummary(results: any[]) {
   if (results.some((r) => r.status?.id >= 7 && r.status?.id <= 12)) return { label: 'Runtime Error', className: 'text-red-500' };
   return { label: 'Wrong Answer', className: 'text-red-500' };
 }
+
+const COMPANY_DOMAINS: Record<string, string> = {
+  'adobe': 'adobe.com',
+  'airbnb': 'airbnb.com',
+  'amazon': 'amazon.com',
+  'apple': 'apple.com',
+  'bloomberg': 'bloomberg.com',
+  'bytedance': 'bytedance.com',
+  'cisco': 'cisco.com',
+  'ebay': 'ebay.com',
+  'expedia': 'expedia.com',
+  'goldman sachs': 'goldmansachs.com',
+  'google': 'google.com',
+  'hbo': 'hbo.com',
+  'linkedin': 'linkedin.com',
+  'microsoft': 'microsoft.com',
+  'quora': 'quora.com',
+  'uber': 'uber.com',
+  'meta': 'meta.com',
+  'netflix': 'netflix.com',
+  'codeforces': 'codeforces.com',
+  'yahoo': 'yahoo.com',
+  'snapchat': 'snapchat.com',
+  'salesforce': 'salesforce.com',
+  'paypal': 'paypal.com',
+  'oracle': 'oracle.com',
+  'intel': 'intel.com',
+  'ibm': 'ibm.com',
+  'twitter': 'twitter.com',
+  'visa': 'visa.com',
+  'walmart': 'walmart.com',
+  'yandex': 'yandex.com',
+  'zillow': 'zillow.com',
+  'zoho': 'zoho.com',
+  'zoom': 'zoom.us',
+  'byte dance': 'bytedance.com',
+  'flipkart': 'flipkart.com',
+  'make my trip': 'makemytrip.com',
+  'makemytrip': 'makemytrip.com',
+  'paytm': 'paytm.com',
+  'zomato': 'zomato.com',
+  'swiggy': 'swiggy.com',
+  'morgan stanley': 'morganstanley.com',
+  'jpmorgan': 'jpmorgan.com',
+  'jp morgan': 'jpmorgan.com',
+  'samsung': 'samsung.com',
+  'intuit': 'intuit.com',
+  'atlassian': 'atlassian.com',
+  'nutanix': 'nutanix.com',
+  'arcesium': 'arcesium.com',
+  'servicenow': 'servicenow.com',
+  'visa inc': 'visa.com',
+  'shopee': 'shopee.com',
+  'tcs': 'tcs.com',
+  'infosys': 'infosys.com',
+  'wipro': 'wipro.com',
+  'cognizant': 'cognizant.com',
+  'accenture': 'accenture.com',
+  'capgemini': 'capgemini.com',
+  'hcl': 'hcltech.com',
+  'tech mahindra': 'techmahindra.com',
+  'mindtree': 'mindtree.com',
+  'mphasis': 'mphasis.com',
+  'larsen & toubro': 'larsentoubro.com',
+};
 
 export function PracticeSolve() {
   const { theme } = useTheme();
@@ -498,20 +564,62 @@ export function PracticeSolve() {
                  )}
                 </div>
 
-                {problem.tags && problem.tags.length > 0 && (
-                  <div className="space-y-3">
-                    <h3 className="text-[13px] font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-2">
-                      <Tag size={14} /> Topics
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      {problem.tags.map((tag: string) => (
-                        <span key={tag} className="px-3 py-1 rounded-md text-[13px] font-medium bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-default border border-transparent hover:border-outline-variant">
-                          {tag}
-                        </span>
-                      ))}
+                {problem.tags && problem.tags.length > 0 && (() => {
+                  const companyTags = problem.tags.filter((tag: string) => !!COMPANY_DOMAINS[tag.toLowerCase()]);
+                  const topicTags = problem.tags.filter((tag: string) => !COMPANY_DOMAINS[tag.toLowerCase()]);
+                  
+                  return (
+                    <div className="space-y-6 pt-2">
+                      {topicTags.length > 0 && (
+                        <div className="space-y-3">
+                          <h3 className="text-[13px] font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-2">
+                            <Tag size={14} /> Topics
+                          </h3>
+                          <div className="flex flex-wrap gap-2">
+                            {topicTags.map((tag: string) => (
+                              <span key={tag} className="px-3 py-1 rounded-md text-[13px] font-medium bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-default border border-transparent hover:border-outline-variant">
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {companyTags.length > 0 && (
+                        <div className="space-y-3">
+                          <h3 className="text-[13px] font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-2">
+                            <Building2 size={14} /> Companies
+                          </h3>
+                          <div className="flex flex-wrap gap-3">
+                            {companyTags.map((tag: string) => {
+                              const domain = COMPANY_DOMAINS[tag.toLowerCase()];
+                              return (
+                                <div key={tag} className="relative group cursor-pointer flex items-center justify-center p-2 rounded-xl bg-surface-container-low hover:bg-surface-container transition-all border border-transparent hover:border-outline-variant">
+                                  <img 
+                                    src={`https://www.google.com/s2/favicons?domain=${domain}&sz=128`} 
+                                    alt={tag} 
+                                    className="w-6 h-6 object-contain rounded-md"
+                                    onError={(e) => {
+                                      (e.target as HTMLElement).style.display = 'none';
+                                      (e.target as HTMLElement).nextElementSibling!.classList.remove('hidden');
+                                    }}
+                                  />
+                                  <span className="hidden text-sm font-medium text-on-surface px-1">{tag}</span>
+                                  
+                                  {/* Tooltip */}
+                                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-inverse-surface text-inverse-on-surface text-[11px] font-bold rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none shadow-lg z-10">
+                                    {tag}
+                                    <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-inverse-surface" />
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
 
 
               </div>

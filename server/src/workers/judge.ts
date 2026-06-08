@@ -108,8 +108,14 @@ export const judgeWorker = new Worker('judge', async (job) => {
     // Invalidate the dashboard cache so the student sees their new streak/submission
     try {
       await redisConnection.del(`dashboard:stats:${updatedSubmission.userId}`);
+      
+      // Invalidate leaderboard cache
+      const keys = await redisConnection.keys('leaderboard:*');
+      if (keys.length > 0) {
+        await redisConnection.del(...keys);
+      }
     } catch (e) {
-      logger.error(`Failed to invalidate dashboard cache: ${e}`);
+      logger.error(`Failed to invalidate caches: ${e}`);
     }
 
     logger.info(`Submission ${submissionId} finished with verdict ${summary.verdict} (${summary.passedCount}/${summary.totalCount})`);

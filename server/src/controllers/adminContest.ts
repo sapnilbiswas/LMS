@@ -108,10 +108,16 @@ export class AdminContestController {
           createdById: req.user!.id
         }
       );
+      
+      const { redis } = require('../config/redis');
+      await redis.keys('contests:global:*').then((keys: string[]) => {
+        if (keys.length > 0) redis.del(...keys);
+      });
+
       res.status(201).json(contest);
     } catch (err: any) {
       if (err instanceof z.ZodError) {
-        return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
+        return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues.map(i => `${i.path.join('.')}: ${i.message}`).join(', ') } });
       }
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
@@ -163,10 +169,16 @@ export class AdminContestController {
           allowPaste: data.allowPaste
         }
       );
+      
+      const { redis } = require('../config/redis');
+      await redis.keys('contests:global:*').then((keys: string[]) => {
+        if (keys.length > 0) redis.del(...keys);
+      });
+
       res.json(updated);
     } catch (err: any) {
       if (err instanceof z.ZodError) {
-        return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
+        return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues.map(i => `${i.path.join('.')}: ${i.message}`).join(', ') } });
       }
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
@@ -199,7 +211,7 @@ export class AdminContestController {
       res.status(201).json(cp);
     } catch (err: any) {
       if (err instanceof z.ZodError) {
-        return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues } });
+        return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: err.issues.map(i => `${i.path.join('.')}: ${i.message}`).join(', ') } });
       }
       res.status(400).json({ error: { code: 'BAD_REQUEST', message: err.message } });
     }
@@ -230,6 +242,11 @@ export class AdminContestController {
 
       await req.prisma.contest.delete({
         where: { id: req.params.id }
+      });
+
+      const { redis } = require('../config/redis');
+      await redis.keys('contests:global:*').then((keys: string[]) => {
+        if (keys.length > 0) redis.del(...keys);
       });
 
       res.status(204).send();

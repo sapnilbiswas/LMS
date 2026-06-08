@@ -1,6 +1,57 @@
 import { Request, Response } from 'express';
 
 export class StudentController {
+  static async scrapeUrl(req: Request, res: Response) {
+    try {
+      const { url } = req.query;
+      if (!url || typeof url !== 'string') return res.status(400).json({ error: 'url is required' });
+      const response = await fetch(url);
+      const html = await response.text();
+      res.json({ contents: html });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  }
+
+  static async scrapeCode360(req: Request, res: Response) {
+    try {
+      const { slug } = req.query;
+      if (!slug || typeof slug !== 'string') return res.status(400).json({ error: 'slug is required' });
+      const response = await fetch(`https://api.codingninjas.com/api/v3/public_section/problem_detail?slug=${slug}`);
+      const data = await response.json();
+      res.json(data);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  }
+
+  static async scrapeLeetcode(req: Request, res: Response) {
+    try {
+      const { slug } = req.query;
+      if (!slug || typeof slug !== 'string') return res.status(400).json({ error: 'slug is required' });
+      const response = await fetch(`https://alfa-leetcode-api.onrender.com/select?titleSlug=${slug}`);
+      const data = await response.json();
+      
+      try {
+        const fs = require('fs');
+        const path = require('path');
+        const companiesPath = path.join(__dirname, '..', '..', 'data', 'leetcode-companies.json');
+        if (fs.existsSync(companiesPath)) {
+          const companyMap = JSON.parse(fs.readFileSync(companiesPath, 'utf8'));
+          if (companyMap[slug]) {
+            data.companies = companyMap[slug];
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching leetcode companies map', err);
+      }
+
+      res.json(data);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  }
+
   static async getDashboardStats(req: Request, res: Response) {
     const startTotal = Date.now();
     const logFile = require("fs").createWriteStream("latency.log", {flags: "a"});
@@ -174,6 +225,82 @@ export class StudentController {
     } catch (err: any) {
       console.error('Dashboard Stats Error:', err);
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async getCustomSheets(req: Request, res: Response) {
+    try {
+      const prisma = req.prisma as any;
+      const sheets = await prisma.customSheet.findMany({
+        where: { userId: req.user!.id },
+        orderBy: { createdAt: 'desc' }
+      });
+      res.json(sheets);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  }
+
+  static async createCustomSheet(req: Request, res: Response) {
+    try {
+      const prisma = req.prisma as any;
+      const { title, subtitle, icon, bannerGradient, accentColor } = req.body;
+      const sheet = await prisma.customSheet.create({
+        data: {
+          userId: req.user!.id,
+          title,
+          subtitle,
+          icon,
+          bannerGradient,
+          accentColor,
+          problems: []
+        }
+      });
+      res.json(sheet);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  }
+
+  static async updateCustomSheet(req: Request, res: Response) {
+    try {
+      const prisma = req.prisma as any;
+      const { id } = req.params;
+      const { problems, title } = req.body;
+      
+      const sheet = await prisma.customSheet.findUnique({ where: { id } });
+      if (!sheet || sheet.userId !== req.user!.id) {
+        return res.status(403).json({ error: 'Not authorized' });
+      }
+
+      const updateData: any = {};
+      if (problems !== undefined) updateData.problems = problems;
+      if (title !== undefined && title.trim() !== '') updateData.title = title.trim();
+
+      const updated = await prisma.customSheet.update({
+        where: { id },
+        data: updateData
+      });
+      res.json(updated);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  }
+
+  static async deleteCustomSheet(req: Request, res: Response) {
+    try {
+      const prisma = req.prisma as any;
+      const { id } = req.params;
+      
+      const sheet = await prisma.customSheet.findUnique({ where: { id } });
+      if (!sheet || sheet.userId !== req.user!.id) {
+        return res.status(403).json({ error: 'Not authorized' });
+      }
+
+      await prisma.customSheet.delete({ where: { id } });
+      res.json({ success: true });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
     }
   }
 }

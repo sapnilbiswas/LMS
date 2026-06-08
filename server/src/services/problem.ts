@@ -15,6 +15,7 @@ export class ProblemService {
     inputFormat?: string | null;
     outputFormat?: string | null;
     explanation?: string | null;
+    url?: string | null;
   }) {
     const existing = await prisma.problem.findFirst({ where: { title: data.title } });
     if (existing) {
@@ -30,7 +31,7 @@ export class ProblemService {
         slug,
         createdById,
         collegeId,
-        visibility: 'DRAFT'
+        visibility: data.url ? 'PUBLIC' : 'DRAFT'
       }
     });
   }

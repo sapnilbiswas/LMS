@@ -114,7 +114,7 @@ export function ContestOverview() {
     <div className="flex-1 flex flex-col h-full overflow-y-auto bg-background w-full">
       <div className="p-8 max-w-7xl mx-auto w-full flex flex-col gap-8">
         {/* Header */}
-        <header className="flex flex-col gap-4 shrink-0 border-b border-outline-variant/30 pb-6">
+        <header className="flex flex-col gap-4 shrink-0 border-b border-outline-variant pb-6">
           <Link to="/app/contests" className="flex items-center gap-2 text-on-surface-variant hover:text-on-surface transition-colors font-body-sm w-fit">
             <ArrowLeft size={16} /> Back to Contests
           </Link>

@@ -568,7 +568,7 @@ function StudentDashboardContent() {
                           <Link
                             key={sub.id}
                             to={`/app/practice/${sub.problem.id}`}
-                            className={`flex items-center justify-between py-3.5 px-4 hover:bg-surface-container-high/30 transition-colors rounded-lg ${idx !== 4 ? 'border-b border-outline-variant/50' : ''}`}
+                            className={`flex items-center justify-between py-3.5 px-4 hover:bg-surface-container-high/30 transition-colors rounded-lg ${idx !== 4 ? 'border-b border-outline-variant' : ''}`}
                           >
                             <span className="font-medium text-sm text-on-surface hover:text-[#ffa116] transition-colors">
                               {sub.problem.title}
@@ -595,7 +595,7 @@ function StudentDashboardContent() {
                         if (days > 0) timeAgoStr = `${days} day${days > 1 ? 's' : ''} ago`;
                         
                         return (
-                          <div key={c.id} className={`flex items-center justify-between py-3.5 px-4 hover:bg-surface-container-high/30 transition-colors rounded-lg ${idx !== stats.recentContests.length - 1 ? 'border-b border-outline-variant/50' : ''}`}>
+                          <div key={c.id} className={`flex items-center justify-between py-3.5 px-4 hover:bg-surface-container-high/30 transition-colors rounded-lg ${idx !== stats.recentContests.length - 1 ? 'border-b border-outline-variant' : ''}`}>
                             <span className="font-medium text-sm text-on-surface">{c.title}</span>
                             <div className="flex items-center gap-4">
                               <span className="text-on-surface-variant text-xs font-semibold">Score: {c.score || 0}</span>

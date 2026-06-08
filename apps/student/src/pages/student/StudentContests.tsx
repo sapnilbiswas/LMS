@@ -70,7 +70,7 @@ export function StudentContests() {
             {new Date(contest.startTime).toLocaleString()}
           </div>
 
-          <div className="mt-auto pt-4 border-t border-outline-variant/50 flex gap-3">
+          <div className="mt-auto pt-4 border-t border-outline-variant flex gap-3">
             {contest.status === 'ACTIVE' ? (
               contest.isRegistered ? (
                 contest.isSubmitted || contest.isTerminated ? (
@@ -157,14 +157,14 @@ export function StudentContests() {
         </header>
 
         {/* Tab Buttons Upside & Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/30 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-4">
           <div className="flex flex-wrap gap-3">
             <button 
               onClick={() => setActiveTab('active')}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 border ${
                 activeTab === 'active' 
                   ? 'bg-[green]/10 text-[green] border-[green]/30 shadow-sm font-bold' 
-                  : 'bg-surface hover:bg-surface-container border-outline-variant/50 text-on-surface-variant'
+                  : 'bg-surface hover:bg-surface-container border-outline-variant text-on-surface-variant'
               }`}
             >
               <Play size={16} />
@@ -178,8 +178,8 @@ export function StudentContests() {
               onClick={() => setActiveTab('upcoming')}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 border ${
                 activeTab === 'upcoming' 
-                  ? 'bg-primary-container/30 text-primary border-primary/30 shadow-sm font-bold' 
-                  : 'bg-surface hover:bg-surface-container border-outline-variant/50 text-on-surface-variant'
+                  ? 'bg-primary-container/30 text-primary border-primary shadow-sm font-bold' 
+                  : 'bg-surface hover:bg-surface-container border-outline-variant text-on-surface-variant'
               }`}
             >
               <Calendar size={16} />
@@ -194,7 +194,7 @@ export function StudentContests() {
               className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 border ${
                 activeTab === 'completed' 
                   ? 'bg-surface-variant text-on-surface border-outline-variant shadow-sm font-bold' 
-                  : 'bg-surface hover:bg-surface-container border-outline-variant/50 text-on-surface-variant'
+                  : 'bg-surface hover:bg-surface-container border-outline-variant text-on-surface-variant'
               }`}
             >
               <Trophy size={16} />
@@ -206,7 +206,7 @@ export function StudentContests() {
           </div>
 
           {/* Type Filter Option */}
-          <div className="flex items-center gap-2 bg-surface border border-outline-variant/50 rounded-lg px-3 py-1.5">
+          <div className="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-1.5">
             <Filter size={14} className="text-on-surface-variant" />
             <select
               value={typeFilter}

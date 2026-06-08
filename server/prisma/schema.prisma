@@ -40,6 +40,7 @@ model User {
   codeforcesProfile CodeforcesProfile?
   codeChefProfile   CodeChefProfile?
   platformDailyStats PlatformDailyStats[]
+  customSheets     CustomSheet[]
 
   @@index([collegeId])
 }
@@ -89,6 +90,7 @@ model Problem {
   explanation     String?
   inputFormat     String?
   outputFormat    String?
+  url             String?
   contestProblems ContestProblem[]
   college         College?          @relation(fields: [collegeId], references: [id])
   submissions     Submission[]
@@ -348,4 +350,21 @@ model PlatformDailyStats {
   @@unique([userId, platform, date])
   @@index([userId])
   @@index([platform, date])
+}
+
+model CustomSheet {
+  id              String   @id @default(cuid())
+  userId          String
+  title           String
+  subtitle        String?
+  icon            String?
+  bannerGradient  String?
+  accentColor     String?
+  isCustom        Boolean  @default(true)
+  problems        Json     @default("[]")
+  createdAt       DateTime @default(now())
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
