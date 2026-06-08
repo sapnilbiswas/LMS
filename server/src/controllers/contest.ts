@@ -229,7 +229,17 @@ export class ContestController {
       
       const solvedProblemIds = Array.from(new Set(subs.filter((s: any) => s.verdict === 'AC').map((s: any) => s.problemId)));
 
-      res.json({ ...contest, solvedProblemIds, problemScores, registration });
+      const problemSubmissionsCount = await req.prisma.submission.groupBy({
+        by: ['problemId'],
+        where: { contestId, context: 'CONTEST' },
+        _count: { problemId: true }
+      });
+      const submissionsCount: Record<string, number> = {};
+      problemSubmissionsCount.forEach((s: any) => {
+        submissionsCount[s.problemId] = s._count.problemId;
+      });
+
+      res.json({ ...contest, solvedProblemIds, problemScores, registration, submissionsCount });
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }

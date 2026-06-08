@@ -175,7 +175,7 @@ export function ContestOverview() {
                         </div>
                         <div className="w-px h-8 bg-outline-variant hidden md:block"></div>
                         <div className="flex flex-col">
-                          <span className="font-semibold text-on-surface">-</span>
+                          <span className="font-semibold text-on-surface">{contest.submissionsCount?.[cp.problem.id] || 0}</span>
                           <span className="text-xs text-outline">Submissions</span>
                         </div>
                         <div className="w-px h-8 bg-outline-variant hidden md:block"></div>

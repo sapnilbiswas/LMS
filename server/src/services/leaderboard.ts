@@ -19,7 +19,7 @@ export class LeaderboardService {
       orderBy: { createdAt: 'asc' }
     });
 
-    const submissions = allSubmissions.filter(sub => sub.context === 'CONTEST');
+    const submissions = allSubmissions.filter(sub => sub.context === 'CONTEST' && sub.createdAt <= contest.endTime);
 
     let finalScore = 0;
 

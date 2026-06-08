@@ -42,7 +42,7 @@ export class SubmissionController {
       });
       const data = schema.parse(req.body);
       const userId = req.user!.id;
-      const context = data.contestId ? 'CONTEST' : 'PRACTICE';
+      let context: 'CONTEST' | 'PRACTICE' = data.contestId ? 'CONTEST' : 'PRACTICE';
 
       const prisma = req.prisma;
 
@@ -67,6 +67,10 @@ export class SubmissionController {
         }
         const now = new Date();
         const isGloballyEnded = now >= contest.endTime;
+
+        if (isGloballyEnded) {
+          context = 'PRACTICE';
+        }
 
         if (registration.isTerminated && !isGloballyEnded) {
           return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Your contest session has been terminated' } });
