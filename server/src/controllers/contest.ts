@@ -2,6 +2,8 @@ import { Request, Response } from 'express';
 import { z } from 'zod';
 import { ContestService } from '../services/contest';
 import { getS3Text } from '../config/s3';
+import axios from 'axios';
+import * as cheerio from 'cheerio';
 
 export class ContestController {
   static async register(req: Request, res: Response) {
@@ -263,6 +265,99 @@ export class ContestController {
       });
       
       res.json({ message: 'Contest submitted successfully' });
+    } catch (err: any) {
+      res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
+    }
+  }
+
+  static async listExternalContests(req: Request, res: Response) {
+    try {
+      const { redis } = require('../config/redis');
+      const cacheKey = 'contests:external';
+      
+      let cached = null;
+      try {
+        cached = await redis.get(cacheKey);
+      } catch (redisErr) {
+        console.warn('Redis read failed, falling back to direct fetch:', redisErr);
+      }
+      
+      if (cached) {
+        return res.json(JSON.parse(cached));
+      }
+      
+      const contests: any[] = [];
+      
+      // 1. Fetch from competeapi (Codeforces, CodeChef, LeetCode)
+      try {
+        const resApi = await axios.get('https://competeapi.vercel.app/contests/upcoming/', { timeout: 8000 });
+        if (Array.isArray(resApi.data)) {
+          resApi.data.forEach((c: any) => {
+            let platform = c.site ? c.site.toLowerCase() : 'other';
+            contests.push({
+              platform,
+              title: c.title,
+              startTime: c.startTime,
+              endTime: c.endTime || (c.startTime + (c.duration || 0)),
+              url: c.url || ''
+            });
+          });
+        }
+      } catch (err: any) {
+        console.error('Failed to fetch from competeapi:', err.message);
+      }
+      
+      // 2. Fetch from AtCoder directly
+      try {
+        const resAtCoder = await axios.get('https://atcoder.jp/contests/?lang=en', {
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+          },
+          timeout: 8000
+        });
+        const $ = cheerio.load(resAtCoder.data);
+        $('#contest-table-upcoming tbody tr').each((_, el) => {
+          const timeEl = $(el).find('td:nth-child(1) a');
+          const nameEl = $(el).find('td:nth-child(2) a');
+          const durationText = $(el).find('td:nth-child(3)').text().trim();
+          
+          const timeText = timeEl.text().trim();
+          const href = nameEl.attr('href') || '';
+          const name = nameEl.text().trim();
+          const url = href ? `https://atcoder.jp${href}` : '';
+          
+          if (name && timeText) {
+            const startTime = new Date(timeText).getTime();
+            let durationMs = 0;
+            if (durationText.includes(':')) {
+              const [h, m] = durationText.split(':').map(Number);
+              durationMs = (h * 60 + m) * 60 * 1000;
+            }
+            const endTime = startTime + (durationMs || 7200000); // 2h fallback
+            
+            contests.push({
+              platform: 'atcoder',
+              title: name,
+              startTime,
+              endTime,
+              url
+            });
+          }
+        });
+      } catch (err: any) {
+        console.error('Failed to fetch from AtCoder:', err.message);
+      }
+      
+      contests.sort((a, b) => a.startTime - b.startTime);
+      
+      // Cache for 1 hour
+      try {
+        await redis.setex(cacheKey, 3600, JSON.stringify(contests));
+      } catch (redisErr) {
+        console.warn('Redis write failed:', redisErr);
+      }
+      
+      res.json(contests);
     } catch (err: any) {
       res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: err.message } });
     }
