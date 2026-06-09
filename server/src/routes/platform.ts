@@ -19,5 +19,6 @@ router.delete('/codechef/disconnect', PlatformController.disconnectCodeChef);
 
 router.get('/:platform/heatmap', PlatformController.getHeatmap);
 router.get('/:platform/rating-history', PlatformController.getRatingHistory);
+router.post('/:platform/verify', PlatformController.verifyPlatform);
 
 export default router;

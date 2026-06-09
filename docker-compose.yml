@@ -80,9 +80,31 @@ services:
       - redis
       - judge0-server
 
+  mirai-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - NODE_ENV=development
+    ports:
+      - "4000:4000"
+      - "3666:3666"
+      - "3333:3333"
+    depends_on:
+      - postgres
+      - redis
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --url http://mirai-app:4000
+    depends_on:
+      - mirai-app
+
 volumes:
   postgres_data:
   redis_data:
   minio_data:
   judge0-server-config:
   judge0-worker-config:
+

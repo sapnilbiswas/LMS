@@ -14,8 +14,8 @@ export function AdminStudents() {
       try {
         const res = await api.get('/admin/users/students');
         setData(Array.isArray(res.data) ? res.data : []);
-      } catch (err) {
-        console.error('Failed to fetch students', err);
+      } catch (err: any) {
+        console.error('Failed to fetch students', err.response?.data || err.message);
         setData([]);
       } finally {
         setIsLoading(false);

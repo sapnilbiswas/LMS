@@ -61,6 +61,23 @@ app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'Admin Backend is running' });
 });
 
+app.get('/test-user', async (req, res) => {
+  const { prisma } = require('./config/prisma');
+  try {
+    const user = await prisma.user.findUnique({
+      where: { email: 'kk@g.com' },
+      include: {
+        leetCodeProfile: true,
+        codeforcesProfile: true,
+        codeChefProfile: true,
+      }
+    });
+    res.json(user);
+  } catch(e: any) {
+    res.status(500).json({ error: e.message, stack: e.stack });
+  }
+});
+
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
   logger.error(err);
   res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: 'Internal Server Error' } });

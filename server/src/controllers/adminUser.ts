@@ -95,9 +95,9 @@ export class AdminUserController {
       });
 
       res.json(students);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Get students error:', error);
-      res.status(500).json({ error: 'Failed to fetch students' });
+      res.status(500).json({ error: error.message || 'Failed to fetch students', stack: error.stack });
     }
   }
 }

@@ -28,12 +28,12 @@ api.interceptors.request.use((config) => {
   } else if (config.url?.startsWith('/super')) {
     config.baseURL = SUPER_API_URL;
   }
-  
+
   const token = localStorage.getItem('mirai_student_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
-  
+
   return config;
 });
 
@@ -51,28 +51,28 @@ api.interceptors.response.use(
 
     // Do not attempt silent refresh for core auth endpoints to prevent infinite retry/reload loops
     const isAuthEndpoint = originalRequest.url?.includes('/auth/refresh') ||
-                           originalRequest.url?.includes('/auth/login') ||
-                           originalRequest.url?.includes('/auth/signup') ||
-                           originalRequest.url?.includes('/auth/google');
+      originalRequest.url?.includes('/auth/login') ||
+      originalRequest.url?.includes('/auth/signup') ||
+      originalRequest.url?.includes('/auth/google');
 
     if (error.response?.status === 401 && !originalRequest._retry && !isAuthEndpoint) {
       originalRequest._retry = true;
       try {
         // Attempt silent refresh
         const { data } = await axios.post(`${STUDENT_API_URL}/auth/refresh`, {}, { withCredentials: true });
-        
+
         // The new access token is returned in data.accessToken
         const newToken = data.accessToken;
-        
+
         // Update the failed request with the new token
         originalRequest.headers.Authorization = `Bearer ${newToken}`;
-        
+
         // Also update the default instance header
         api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
-        
+
         // Save the new token to localStorage so subsequent navigations don't use the expired one
         localStorage.setItem('mirai_student_token', newToken);
-        
+
         return api(originalRequest);
       } catch (refreshError) {
         localStorage.removeItem('mirai_student_token');

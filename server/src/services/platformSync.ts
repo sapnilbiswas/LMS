@@ -65,6 +65,7 @@ export class PlatformSyncService {
         solvedHard: getCount('Hard'),
         totalSolved: getCount('All'),
         streak: data.matchedUser.userCalendar?.streak || 0,
+        realName: data.matchedUser.profile?.realName || '',
       };
     } catch (error: any) {
       console.error('LeetCode fetch error:', error.message);
@@ -77,7 +78,11 @@ export class PlatformSyncService {
     
     const existing = await prisma.leetCodeProfile.findUnique({ where: { username: stats.username } });
     if (existing && existing.userId !== userId) {
-      throw new Error(`The LeetCode profile '${stats.username}' is already connected to another account.`);
+      if (existing.isVerified) {
+        throw new Error(`The LeetCode profile '${stats.username}' is already verified by another account.`);
+      } else {
+        await prisma.leetCodeProfile.delete({ where: { id: existing.id } });
+      }
     }
 
     return prisma.leetCodeProfile.upsert({
@@ -143,7 +148,9 @@ export class PlatformSyncService {
         rank: info.rank || 'Unrated',
         maxRank: info.maxRank || 'Unrated',
         contestCount,
-        totalSolved
+        totalSolved,
+        firstName: info.firstName || '',
+        lastName: info.lastName || ''
       };
 
     } catch (error: any) {
@@ -157,7 +164,11 @@ export class PlatformSyncService {
 
     const existing = await prisma.codeforcesProfile.findUnique({ where: { username: stats.username } });
     if (existing && existing.userId !== userId) {
-      throw new Error(`The Codeforces profile '${stats.username}' is already connected to another account.`);
+      if (existing.isVerified) {
+        throw new Error(`The Codeforces profile '${stats.username}' is already verified by another account.`);
+      } else {
+        await prisma.codeforcesProfile.delete({ where: { id: existing.id } });
+      }
     }
 
     return prisma.codeforcesProfile.upsert({
@@ -232,7 +243,8 @@ export class PlatformSyncService {
         stars,
         globalRank,
         countryRank,
-        totalSolved
+        totalSolved,
+        name: $('.m-details header h1').text().trim() || $('.m-details header h2').text().trim() || $('.user-details-container header h2').text().trim() || ''
       };
     } catch (error: any) {
       console.error('CodeChef fetch error:', error.message);
@@ -245,7 +257,11 @@ export class PlatformSyncService {
 
     const existing = await prisma.codeChefProfile.findUnique({ where: { username: stats.username } });
     if (existing && existing.userId !== userId) {
-      throw new Error(`The CodeChef profile '${stats.username}' is already connected to another account.`);
+      if (existing.isVerified) {
+        throw new Error(`The CodeChef profile '${stats.username}' is already verified by another account.`);
+      } else {
+        await prisma.codeChefProfile.delete({ where: { id: existing.id } });
+      }
     }
 
     return prisma.codeChefProfile.upsert({

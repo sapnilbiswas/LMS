@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api/axios';
-import { Trophy, Award, Search, ChevronLeft, ChevronRight, Star } from 'lucide-react';
+import { Trophy, Award, Search, ChevronLeft, ChevronRight, Star, AlertTriangle, CheckCircle2 } from 'lucide-react';
 
 export function GlobalLeaderboard() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -285,7 +285,14 @@ export function GlobalLeaderboard() {
                             {platform === 'lms' ? (
                               <span className="text-xs text-outline font-medium truncate max-w-[280px]">{entry.email}</span>
                             ) : (
-                              <span className="text-xs text-outline font-medium truncate max-w-[280px]">@{entry.username || entry.userId}</span>
+                              <span className="text-xs text-outline font-medium truncate max-w-[280px] flex items-center gap-1.5">
+                                @{entry.username || entry.userId}
+                                {entry.isVerified ? (
+                                  <CheckCircle2 size={12} className="text-[#2cbb5d]" title="Verified Profile" />
+                                ) : (
+                                  <AlertTriangle size={12} className="text-[#ef4743]" title="Unverified Profile" />
+                                )}
+                              </span>
                             )}
                           </div>
                         </div>

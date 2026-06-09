@@ -6,12 +6,43 @@ import { invalidateLeaderboardCache } from '../utils/cache';
 
 export class PlatformController {
 
+  static extractUsername(input: string, platform: string): string {
+    let parsedUsername = input.trim();
+    try {
+      const url = new URL(parsedUsername);
+      if (platform === 'leetcode' && url.hostname.includes('leetcode.com')) {
+        const match = url.pathname.match(/\/u\/([^\/]+)/);
+        if (match) parsedUsername = match[1];
+      } else if (platform === 'codeforces' && url.hostname.includes('codeforces.com')) {
+        const match = url.pathname.match(/\/profile\/([^\/]+)/);
+        if (match) parsedUsername = match[1];
+      } else if (platform === 'codechef' && url.hostname.includes('codechef.com')) {
+        const match = url.pathname.match(/\/users\/([^\/]+)/);
+        if (match) parsedUsername = match[1];
+      }
+    } catch (e) {
+      // Not a URL, use as is
+    }
+    if (parsedUsername.includes('leetcode.com/u/')) {
+        const match = parsedUsername.match(/leetcode\.com\/u\/([^\/]+)/);
+        if (match) parsedUsername = match[1];
+    } else if (parsedUsername.includes('codeforces.com/profile/')) {
+        const match = parsedUsername.match(/codeforces\.com\/profile\/([^\/]+)/);
+        if (match) parsedUsername = match[1];
+    } else if (parsedUsername.includes('codechef.com/users/')) {
+        const match = parsedUsername.match(/codechef\.com\/users\/([^\/]+)/);
+        if (match) parsedUsername = match[1];
+    }
+    return parsedUsername;
+  }
+
   static async connectLeetCode(req: Request, res: Response) {
     try {
       const { username } = req.body;
       if (!username) return res.status(400).json({ error: 'Username required' });
       
-      const profile = await PlatformSyncService.syncLeetCodeProfile(req.user!.id, username);
+      const parsedUsername = PlatformController.extractUsername(username, 'leetcode');
+      const profile = await PlatformSyncService.syncLeetCodeProfile(req.user!.id, parsedUsername);
       PlatformSyncService.syncDailyStatsBackground(req.user!.id); // Fire and forget
       await invalidateLeaderboardCache(req.user!.collegeId || null);
       res.json({ message: 'LeetCode connected successfully', profile });
@@ -35,7 +66,8 @@ export class PlatformController {
       const { username } = req.body;
       if (!username) return res.status(400).json({ error: 'Handle required' });
       
-      const profile = await PlatformSyncService.syncCodeforcesProfile(req.user!.id, username);
+      const parsedUsername = PlatformController.extractUsername(username, 'codeforces');
+      const profile = await PlatformSyncService.syncCodeforcesProfile(req.user!.id, parsedUsername);
       PlatformSyncService.syncDailyStatsBackground(req.user!.id); // Fire and forget
       await invalidateLeaderboardCache(req.user!.collegeId || null);
       res.json({ message: 'Codeforces connected successfully', profile });
@@ -59,7 +91,8 @@ export class PlatformController {
       const { username } = req.body;
       if (!username) return res.status(400).json({ error: 'Username required' });
       
-      const profile = await PlatformSyncService.syncCodeChefProfile(req.user!.id, username);
+      const parsedUsername = PlatformController.extractUsername(username, 'codechef');
+      const profile = await PlatformSyncService.syncCodeChefProfile(req.user!.id, parsedUsername);
       PlatformSyncService.syncDailyStatsBackground(req.user!.id); // Fire and forget
       await invalidateLeaderboardCache(req.user!.collegeId || null);
       res.json({ message: 'CodeChef connected successfully', profile });
@@ -98,6 +131,7 @@ export class PlatformController {
       fs.appendFileSync('/tmp/mirai_profiles.log', `[GET PROFILES] Time: ${new Date().toISOString()}, User ID: ${userId}, Data: ${JSON.stringify(responseData)}\n`);
       res.json(responseData);
     } catch (error) {
+      console.error('[GET PROFILES ERROR]', error);
       res.status(500).json({ error: 'Failed to fetch profiles' });
     }
   }
@@ -161,6 +195,46 @@ export class PlatformController {
       res.json(history);
     } catch (error) {
       res.status(500).json({ error: 'Failed to fetch rating history' });
+    }
+  }
+
+  static async verifyPlatform(req: Request, res: Response) {
+    try {
+      const { platform } = req.params;
+      const userId = req.user!.id;
+      const expectedCode = `MIRAI-${userId.slice(-6).toUpperCase()}`;
+
+      if (platform === 'leetcode') {
+        const profile = await prisma.leetCodeProfile.findUnique({ where: { userId } });
+        if (!profile) return res.status(404).json({ error: 'Profile not connected' });
+        
+        const stats = await PlatformSyncService.fetchLeetCodeStats(profile.username) as any;
+        if (stats.realName && stats.realName.trim() === expectedCode) {
+          await prisma.leetCodeProfile.update({ where: { userId }, data: { isVerified: true } });
+          return res.json({ message: 'Verified successfully' });
+        }
+      } else if (platform === 'codeforces') {
+        const profile = await prisma.codeforcesProfile.findUnique({ where: { userId } });
+        if (!profile) return res.status(404).json({ error: 'Profile not connected' });
+        
+        const stats = await PlatformSyncService.fetchCodeforcesStats(profile.username) as any;
+        if ((stats.firstName && stats.firstName.trim() === expectedCode) || (stats.lastName && stats.lastName.trim() === expectedCode)) {
+          await prisma.codeforcesProfile.update({ where: { userId }, data: { isVerified: true } });
+          return res.json({ message: 'Verified successfully' });
+        }
+      } else if (platform === 'codechef') {
+        const profile = await prisma.codeChefProfile.findUnique({ where: { userId } });
+        if (!profile) return res.status(404).json({ error: 'Profile not connected' });
+        
+        const stats = await PlatformSyncService.fetchCodeChefStats(profile.username) as any;
+        if (stats.name && stats.name.trim() === expectedCode) {
+          await prisma.codeChefProfile.update({ where: { userId }, data: { isVerified: true } });
+          return res.json({ message: 'Verified successfully' });
+        }
+      }
+      return res.status(400).json({ error: 'Verification code not found in profile' });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
     }
   }
 }

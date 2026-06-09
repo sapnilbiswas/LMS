@@ -165,6 +165,13 @@ function StudentDashboardContent() {
   const now = new Date();
   const activeContests = contests.filter((c: any) => new Date(c.endTime) > now);
 
+  const hasProfiles = profiles && (profiles.leetcode || profiles.codeforces || profiles.codechef);
+  const isFullyVerified = profiles && 
+    (!profiles.leetcode || profiles.leetcode.isVerified) && 
+    (!profiles.codeforces || profiles.codeforces.isVerified) && 
+    (!profiles.codechef || profiles.codechef.isVerified);
+  const needsVerification = hasProfiles && !isFullyVerified;
+
   if (statsError) {
     return (
       <div className="flex-1 flex items-center justify-center bg-background w-full h-full p-8 text-on-surface">
@@ -195,6 +202,32 @@ function StudentDashboardContent() {
   return (
     <div className="flex-1 flex flex-col h-full overflow-y-auto bg-background w-full text-on-surface-variant">
       <div className="p-4 md:p-6 lg:p-8 max-w-[1200px] mx-auto w-full flex flex-col">
+
+        {needsVerification && (
+          <div className="mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-[#e8f5e9] border border-[#a5d6a7] p-4 rounded-xl shadow-sm">
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="text-[#2cbb5d] shrink-0 mt-0.5" size={24} />
+              <div>
+                <h3 className="text-black font-bold text-lg mb-1">You aren't verified yet</h3>
+                <p className="text-black/80 text-sm">Get verified to unlock your exclusive Mirai card — your stamp of authenticity and access your rankings on the leaderboard.</p>
+              </div>
+            </div>
+            <button 
+              onClick={() => {
+                const el = document.getElementById('platform-profiles-section');
+                if (el) {
+                  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  // Add a brief highlight effect
+                  el.classList.add('ring-4', 'ring-[#ffa116]', 'rounded-xl', 'transition-all', 'duration-500');
+                  setTimeout(() => el.classList.remove('ring-4', 'ring-[#ffa116]'), 2000);
+                }
+              }}
+              className="bg-black text-white hover:bg-black/80 px-6 py-2.5 rounded-lg text-sm font-bold whitespace-nowrap transition-colors"
+            >
+              Verify Profile &rarr;
+            </button>
+          </div>
+        )}
 
         {statsLoading ? renderStatsSkeleton() : !stats ? null : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
@@ -321,7 +354,7 @@ function StudentDashboardContent() {
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-4 mt-8">
+                <div id="platform-profiles-section" className="flex flex-col gap-4 mt-8 p-1">
                   <PlatformProfilesCard activeView={activeView} onSelectView={setActiveView} />
                 </div>
               </div>
