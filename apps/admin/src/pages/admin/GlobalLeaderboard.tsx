@@ -8,6 +8,8 @@ export function GlobalLeaderboard() {
   const [platform, setPlatform] = useState('lms');
   const [timeRange, setTimeRange] = useState('all_time');
   const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [sortBy, setSortBy] = useState('rating');
+  const [sortOrder, setSortOrder] = useState('desc');
   const limit = 10;
 
   const [data, setData] = useState<any>(null);
@@ -17,7 +19,7 @@ export function GlobalLeaderboard() {
     const fetchLeaderboard = async () => {
       setLoading(true);
       try {
-        const res = await api.get(`/admin/leaderboard?page=${page}&limit=${limit}&platform=${platform}&search=${searchTerm}&timeRange=${timeRange}&date=${selectedDate}`);
+        const res = await api.get(`/admin/leaderboard?page=${page}&limit=${limit}&platform=${platform}&search=${searchTerm}&timeRange=${timeRange}&date=${selectedDate}&sortBy=${sortBy}&sortOrder=${sortOrder}`);
         setData(res.data);
       } catch (err) {
         console.error('Failed to fetch leaderboard:', err);
@@ -28,7 +30,7 @@ export function GlobalLeaderboard() {
     
     const timer = setTimeout(() => fetchLeaderboard(), 300);
     return () => clearTimeout(timer);
-  }, [page, limit, platform, searchTerm, timeRange, selectedDate]);
+  }, [page, limit, platform, searchTerm, timeRange, selectedDate, sortBy, sortOrder]);
 
   const leaderboard = data?.data || [];
   const totalPages = data?.meta?.totalPages || 1;
@@ -48,6 +50,22 @@ export function GlobalLeaderboard() {
   const getSortLabel = () => {
     if (platform === 'lms' || timeRange !== 'all_time') return 'Solved';
     return 'Rating';
+  };
+
+  const handleSort = (column: string) => {
+    if (timeRange !== 'all_time') return;
+    if (sortBy === column) {
+      setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc');
+    } else {
+      setSortBy(column);
+      setSortOrder('desc');
+    }
+  };
+
+  const SortIcon = ({ column }: { column: string }) => {
+    if (timeRange !== 'all_time') return null;
+    if (sortBy !== column) return <span className="opacity-30 ml-1 text-[10px] inline-block">↕</span>;
+    return <span className="ml-1 text-[10px] text-primary inline-block font-black">{sortOrder === 'desc' ? '↓' : '↑'}</span>;
   };
 
   return (
@@ -217,20 +235,40 @@ export function GlobalLeaderboard() {
                   
                   {platform === 'leetcode' && (
                     <>
-                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Rating</th>
-                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center text-[#2cbb5d]">E</th>
-                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center text-[#ffc01e]">M</th>
-                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center text-[#ef4743]">H</th>
-                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">{timeRange === 'all_time' ? 'Total' : 'Solved (Period)'}</th>
+                      <th className={`px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center ${timeRange === 'all_time' ? 'cursor-pointer hover:text-primary transition-colors' : ''}`} onClick={() => handleSort('rating')}>
+                        Rating<SortIcon column="rating" />
+                      </th>
+                      <th className={`px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center text-[#2cbb5d] ${timeRange === 'all_time' ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`} onClick={() => handleSort('easy')}>
+                        E<SortIcon column="easy" />
+                      </th>
+                      <th className={`px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center text-[#ffc01e] ${timeRange === 'all_time' ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`} onClick={() => handleSort('medium')}>
+                        M<SortIcon column="medium" />
+                      </th>
+                      <th className={`px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center text-[#ef4743] ${timeRange === 'all_time' ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`} onClick={() => handleSort('hard')}>
+                        H<SortIcon column="hard" />
+                      </th>
+                      <th className={`px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center ${timeRange === 'all_time' ? 'cursor-pointer hover:text-primary transition-colors' : ''}`} onClick={() => handleSort('total')}>
+                        {timeRange === 'all_time' ? 'Total' : 'Solved (Period)'}<SortIcon column="total" />
+                      </th>
+                      <th className={`px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center ${timeRange === 'all_time' ? 'cursor-pointer hover:text-primary transition-colors' : ''}`} onClick={() => handleSort('streak')}>
+                        Streak<SortIcon column="streak" />
+                      </th>
                     </>
                   )}
 
                   {platform === 'codeforces' && (
                     <>
-                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Rating</th>
+                      <th className={`px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center ${timeRange === 'all_time' ? 'cursor-pointer hover:text-primary transition-colors' : ''}`} onClick={() => handleSort('rating')}>
+                        Rating<SortIcon column="rating" />
+                      </th>
                       <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Max Rating</th>
                       <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">Contests</th>
-                      <th className="px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center">{timeRange === 'all_time' ? 'Solved' : 'Solved (Period)'}</th>
+                      <th className={`px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center ${timeRange === 'all_time' ? 'cursor-pointer hover:text-primary transition-colors' : ''}`} onClick={() => handleSort('total')}>
+                        {timeRange === 'all_time' ? 'Solved' : 'Solved (Period)'}<SortIcon column="total" />
+                      </th>
+                      <th className={`px-6 py-4.5 text-xs font-bold text-on-surface-variant uppercase tracking-widest text-center ${timeRange === 'all_time' ? 'cursor-pointer hover:text-primary transition-colors' : ''}`} onClick={() => handleSort('streak')}>
+                        Streak<SortIcon column="streak" />
+                      </th>
                     </>
                   )}
 
@@ -315,6 +353,9 @@ export function GlobalLeaderboard() {
                           <td className="px-6 py-5 text-center font-bold text-white">
                             {timeRange === 'all_time' ? entry.totalSolved : <span className="bg-primary/20 text-primary px-3 py-1 rounded-full font-black shadow-[0_0_10px_rgba(0,0,0,0.5)]">{entry.solvedCount}</span>}
                           </td>
+                          <td className="px-6 py-5 text-center font-bold text-orange-400">
+                            {entry.streak || 0} <span className="text-sm">🔥</span>
+                          </td>
                         </>
                       )}
 
@@ -325,6 +366,9 @@ export function GlobalLeaderboard() {
                           <td className="px-6 py-5 text-center font-medium text-gray-300">{entry.contestCount || 0}</td>
                           <td className="px-6 py-5 text-center font-bold text-white">
                             {timeRange === 'all_time' ? entry.totalSolved : <span className="bg-primary/20 text-primary px-3 py-1 rounded-full font-black shadow-[0_0_10px_rgba(0,0,0,0.5)]">{entry.solvedCount}</span>}
+                          </td>
+                          <td className="px-6 py-5 text-center font-bold text-orange-400">
+                            {entry.streak || 0} <span className="text-sm">🔥</span>
                           </td>
                         </>
                       )}

@@ -19,9 +19,11 @@ router.get('/', async (req, res, next) => {
     const search = (req.query.search as string) || '';
     const timeRange = (req.query.timeRange as string) || 'all_time';
     const dateParam = req.query.date as string;
+    const sortBy = (req.query.sortBy as string) || 'rating';
+    const sortOrder = (req.query.sortOrder as string) === 'asc' ? 'asc' : 'desc';
 
     const { redis } = require('../config/redis');
-    const cacheKey = `leaderboard:${platform}:${timeRange}:${dateParam || 'none'}:${req.collegeId || 'public'}:${page}:${limit}:${search}`;
+    const cacheKey = `leaderboard:${platform}:${timeRange}:${dateParam || 'none'}:${req.collegeId || 'public'}:${page}:${limit}:${search}:${sortBy}:${sortOrder}`;
     
     const cached = await redis.get(cacheKey);
     if (cached) {
@@ -90,10 +92,17 @@ router.get('/', async (req, res, next) => {
 
       if (profileModelName) {
         if (timeRange === 'all_time') {
+          let orderByObj: any = { rating: sortOrder };
+          if (sortBy === 'easy' && platform === 'leetcode') orderByObj = { solvedEasy: sortOrder };
+          if (sortBy === 'medium' && platform === 'leetcode') orderByObj = { solvedMedium: sortOrder };
+          if (sortBy === 'hard' && platform === 'leetcode') orderByObj = { solvedHard: sortOrder };
+          if (sortBy === 'total') orderByObj = { totalSolved: sortOrder };
+          if (sortBy === 'streak' && platform !== 'codechef') orderByObj = { streak: sortOrder };
+
           const profiles = await (req.prisma as any)[profileModelName].findMany({
             where: { user: { role: 'USER', collegeId: req.collegeId, ...userSearchFilter } },
             include: { user: { select: { name: true, email: true, avatarUrl: true } } },
-            orderBy: { rating: 'desc' }
+            orderBy: orderByObj
           });
           const totalPages = Math.ceil(profiles.length / limit) || 1;
           const startIndex = (page - 1) * limit;

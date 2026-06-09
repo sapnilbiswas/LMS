@@ -39,9 +39,21 @@ const NotFound = () => (
 import { Loader } from './components/ui/Loader';
 
 function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode, allowedRoles?: string[] }) {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, logout } = useAuth();
   if (isLoading) return <Loader fullScreen message="Loading Platform..." />;
   if (!user) return <Navigate to="/auth/login" replace />;
+  
+  if (user.role === 'STUDENT') {
+    if (user.approvalStatus === 'PENDING' || user.approvalStatus === 'REJECTED') {
+      logout();
+      return <Navigate to="/auth/login" replace />;
+    }
+    if (!user.collegeId && !localStorage.getItem('has_completed_onboarding')) {
+      logout();
+      return <Navigate to="/auth/login" replace />;
+    }
+  }
+
   if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to="/app" replace />;
   return <>{children}</>;
 }

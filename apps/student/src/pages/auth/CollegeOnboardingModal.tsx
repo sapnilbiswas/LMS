@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { Loader2 } from 'lucide-react';
 
 export function CollegeOnboardingModal({ onClose, onSuccess }: { onClose: () => void, onSuccess: () => void }) {
-  const { setUser } = useAuth();
+  const { setUser, logout } = useAuth();
   const [colleges, setColleges] = useState<any[]>([]);
   const [collegeCode, setCollegeCode] = useState('');
   const [loading, setLoading] = useState(false);
@@ -29,8 +29,7 @@ export function CollegeOnboardingModal({ onClose, onSuccess }: { onClose: () => 
       
       if (data.user.approvalStatus === 'PENDING') {
         setPendingApproval(true);
-        await api.post('/auth/logout');
-        setUser(null);
+        await logout();
       } else {
         localStorage.setItem('has_completed_onboarding', 'true');
         setUser(data.user);
@@ -56,7 +55,7 @@ export function CollegeOnboardingModal({ onClose, onSuccess }: { onClose: () => 
             <h3 className="text-xl font-bold text-white mb-2">Pending Approval</h3>
             <p className="text-indigo-200/80 text-sm mb-6 leading-relaxed">Your registration request has been sent to your college admin. You will be able to access the platform once they approve your account.</p>
             <button
-              onClick={() => window.location.href = '/auth/student-login'}
+              onClick={() => window.location.href = '/auth/login'}
               className="w-full py-3 bg-[#111827] text-indigo-200 rounded-xl font-bold hover:bg-[#1f2937] transition-all text-sm border border-indigo-500/20 hover:text-white"
             >
               Return to Login

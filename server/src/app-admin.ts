@@ -26,7 +26,19 @@ export const logger = pino({
 const app = express();
 
 app.use(helmet({
-  crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" }
+  crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "https://accounts.google.com", "https://apis.google.com", "https://cdn.jsdelivr.net", "'unsafe-eval'", "'unsafe-inline'"],
+      workerSrc: ["'self'", "blob:"],
+      frameSrc: ["'self'", "https://accounts.google.com"],
+      connectSrc: ["'self'", "https://accounts.google.com", "https://cdn.jsdelivr.net"],
+      imgSrc: ["'self'", "data:", "https:", "blob:"],
+      styleSrc: ["'self'", "https:", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com"],
+      fontSrc: ["'self'", "https:", "data:", "https://fonts.gstatic.com"],
+    },
+  },
 }));
 
 const globalLimiter = rateLimit({
@@ -47,6 +59,9 @@ app.use(express.json({ limit: '50mb' }));
 app.use(cookieParser());
 app.use(pinoHttp({ logger }));
 
+import studentRouter from './routes/student';
+import platformRouter from './routes/platform';
+
 // Admin Routes (Note: auth is still needed for login)
 app.use('/auth', authRouter);
 app.use('/admin/problems', adminProblemRouter);
@@ -56,6 +71,10 @@ app.use('/admin/analytics', adminAnalyticsRouter);
 app.use('/admin/leaderboard', leaderboardRouter);
 app.use('/admin/users', adminUserRouter);
 app.use('/admin/leetleague', leetleagueRouter);
+
+// Mount student and platform routes so Admin UI can scrape/preview problems
+app.use('/student', studentRouter);
+app.use('/platforms', platformRouter);
 
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'Admin Backend is running' });
@@ -81,6 +100,13 @@ app.get('/test-user', async (req, res) => {
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
   logger.error(err);
   res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: 'Internal Server Error' } });
+});
+
+import path from 'path';
+const distPath = path.join(__dirname, '../../apps/admin/dist');
+app.use(express.static(distPath));
+app.use((req, res) => {
+  res.sendFile(path.join(distPath, 'index.html'));
 });
 
 export default app;

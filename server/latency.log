@@ -1970,3 +1970,36 @@
 [Start] Dashboard request
 [Redis Get] took 1ms
 [Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 638ms
+[End] Total time: 2477ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 7ms
+[Cache HIT] Total time: 8ms
+[Start] Dashboard request
+[Redis Get] took 10ms
+[Mega Query] took 593ms
+[End] Total time: 619ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 769ms
+[End] Total time: 778ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Mega Query] took 581ms
+[End] Total time: 620ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Mega Query] took 579ms
+[End] Total time: 595ms
+[Start] Dashboard request
+[Redis Get] took 12ms
+[Mega Query] took 576ms
+[End] Total time: 1415ms

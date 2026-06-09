@@ -24,6 +24,7 @@ export class PlatformSyncService {
             userCalendar {
               streak
               totalActiveDays
+              submissionCalendar
             }
           }
           userContestRanking(username: $username) {
@@ -56,6 +57,34 @@ export class PlatformSyncService {
       const stats = data.matchedUser.submitStats.acSubmissionNum;
       const getCount = (diff: string) => stats.find((s: any) => s.difficulty === diff)?.count || 0;
 
+      let currentStreak = 0;
+      if (data.matchedUser.userCalendar?.submissionCalendar) {
+        try {
+          const calendar = JSON.parse(data.matchedUser.userCalendar.submissionCalendar);
+          const timestamps = Object.keys(calendar).map(Number).sort((a, b) => b - a);
+          if (timestamps.length > 0) {
+            const nowSeconds = Math.floor(Date.now() / 1000);
+            const latest = timestamps[0];
+            if (nowSeconds - latest <= 172800) {
+              currentStreak = 1;
+              let expected = latest - 86400;
+              for (let i = 1; i < timestamps.length; i++) {
+                if (timestamps[i] === expected) {
+                  currentStreak++;
+                  expected -= 86400;
+                } else {
+                  break;
+                }
+              }
+            }
+          }
+        } catch (e) {
+          currentStreak = data.matchedUser.userCalendar?.streak || 0;
+        }
+      } else {
+        currentStreak = data.matchedUser.userCalendar?.streak || 0;
+      }
+
       return {
         username: username,
         rating: Math.round(data.userContestRanking?.rating || 0),
@@ -64,7 +93,7 @@ export class PlatformSyncService {
         solvedMedium: getCount('Medium'),
         solvedHard: getCount('Hard'),
         totalSolved: getCount('All'),
-        streak: data.matchedUser.userCalendar?.streak || 0,
+        streak: currentStreak,
         realName: data.matchedUser.profile?.realName || '',
       };
     } catch (error: any) {
@@ -131,14 +160,40 @@ export class PlatformSyncService {
       // To get total solved, we need user.status. That can be heavy, but we'll try:
       const statusRes = await axios.get(`https://codeforces.com/api/user.status?handle=${handle}`).catch(() => ({ data: { result: [] } }));
       let totalSolved = 0;
+      let cfStreak = 0;
       if (statusRes.data.status === 'OK') {
         const solvedMap = new Set();
+        const activeDays = new Set<string>();
         statusRes.data.result.forEach((sub: any) => {
           if (sub.verdict === 'OK') {
             solvedMap.add(`${sub.problem.contestId}-${sub.problem.index}`);
+            const d = new Date(sub.creationTimeSeconds * 1000);
+            activeDays.add(d.toISOString().split('T')[0]);
           }
         });
         totalSolved = solvedMap.size;
+
+        const sortedDays = Array.from(activeDays).sort((a, b) => b.localeCompare(a));
+        if (sortedDays.length > 0) {
+          const today = new Date();
+          const yesterday = new Date(today.getTime() - 86400000);
+          const todayStr = today.toISOString().split('T')[0];
+          const yesterdayStr = yesterday.toISOString().split('T')[0];
+          
+          if (sortedDays[0] === todayStr || sortedDays[0] === yesterdayStr) {
+            cfStreak = 1;
+            const startStr = sortedDays[0];
+            let current = new Date(startStr);
+            for (let i = 1; i < sortedDays.length; i++) {
+              current.setDate(current.getDate() - 1);
+              if (sortedDays[i] === current.toISOString().split('T')[0]) {
+                cfStreak++;
+              } else {
+                break;
+              }
+            }
+          }
+        }
       }
 
       return {
@@ -149,6 +204,7 @@ export class PlatformSyncService {
         maxRank: info.maxRank || 'Unrated',
         contestCount,
         totalSolved,
+        streak: cfStreak,
         firstName: info.firstName || '',
         lastName: info.lastName || ''
       };
@@ -181,6 +237,7 @@ export class PlatformSyncService {
         maxRank: stats.maxRank,
         totalSolved: stats.totalSolved,
         contestCount: stats.contestCount,
+        streak: stats.streak,
         lastSync: new Date()
       },
       create: {
@@ -192,6 +249,7 @@ export class PlatformSyncService {
         maxRank: stats.maxRank,
         totalSolved: stats.totalSolved,
         contestCount: stats.contestCount,
+        streak: stats.streak,
       }
     });
   }

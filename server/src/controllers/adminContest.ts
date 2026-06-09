@@ -298,25 +298,45 @@ export class AdminContestController {
         });
         
         let solvedCount = 0;
+        let dbTotalScore = 0;
         const problemScores: Record<string, number> = {};
         bestScores.forEach((sScore, pid) => {
           problemScores[pid] = sScore;
+          dbTotalScore += sScore;
           if (sScore > 0 && sScore === (pointsMap.get(pid) || 0)) {
             solvedCount++;
           }
         });
-        userExtraData.set(user.id, { email: user.email, solvedCount, problemScores });
+        userExtraData.set(user.id, { email: user.email, solvedCount, problemScores, dbTotalScore });
+      });
+
+      const contest = await unscopedPrisma.contest.findUnique({
+        where: { id: contestId },
+        select: { scoringMode: true }
       });
 
       const leaderboard = cachedBoard.map(entry => {
-        const extra = userExtraData.get(entry.userId) || { email: '', solvedCount: 0, problemScores: {} };
+        const extra = userExtraData.get(entry.userId) || { email: '', solvedCount: 0, problemScores: {}, dbTotalScore: 0 };
+        
+        let displayScore = entry.score;
+        if (contest?.scoringMode === 'ICPC') {
+          displayScore = Math.max(0, Math.ceil(entry.score / 10000000));
+          if (entry.score === 0 && extra.solvedCount > 0) displayScore = extra.solvedCount;
+        } else {
+          if (entry.score === 0 && extra.dbTotalScore > 0) displayScore = extra.dbTotalScore;
+        }
+
         return {
           ...entry,
+          score: displayScore,
           email: extra.email,
           solvedCount: extra.solvedCount,
           problemScores: extra.problemScores
         };
       });
+
+      // Sort by score descending again in case the fallback values change the order
+      leaderboard.sort((a, b) => b.score - a.score);
 
       res.json(leaderboard);
     } catch (err: any) {
@@ -354,6 +374,9 @@ export class AdminContestController {
         const bestScores = new Map<string, number>();
         const bestCodeKeys = new Map<string, string>();
         
+        let dbTotalScore = 0;
+        let solvedCount = 0;
+        
         user.submissions.forEach((s: any) => {
           const maxPoints = pointsMap.get(s.problemId) || 0;
           let subScore = 0;
@@ -369,7 +392,19 @@ export class AdminContestController {
           }
         });
         
-        userExtraData.set(user.id, { bestScores, bestCodeKeys, email: user.email });
+        bestScores.forEach((sScore, pid) => {
+          dbTotalScore += sScore;
+          if (sScore > 0 && sScore === (pointsMap.get(pid) || 0)) {
+            solvedCount++;
+          }
+        });
+        
+        userExtraData.set(user.id, { bestScores, bestCodeKeys, email: user.email, dbTotalScore, solvedCount });
+      });
+
+      const contest = await unscopedPrisma.contest.findUnique({
+        where: { id: contestId },
+        select: { scoringMode: true }
       });
 
       let csvData = 'Rank,Participant Name,Email,Total Score,';
@@ -380,7 +415,23 @@ export class AdminContestController {
       csvData += '\n';
 
       let rank = 1;
-      for (const entry of cachedBoard) {
+      
+      // Update scores with fallback and sort
+      const updatedBoard = cachedBoard.map(entry => {
+        const extra = userExtraData.get(entry.userId) || { dbTotalScore: 0, solvedCount: 0 };
+        let displayScore = entry.score;
+        if (contest?.scoringMode === 'ICPC') {
+          displayScore = Math.max(0, Math.ceil(entry.score / 10000000));
+          if (entry.score === 0 && extra.solvedCount > 0) displayScore = extra.solvedCount;
+        } else {
+          if (entry.score === 0 && extra.dbTotalScore > 0) displayScore = extra.dbTotalScore;
+        }
+        return { ...entry, score: displayScore };
+      });
+      
+      updatedBoard.sort((a, b) => b.score - a.score);
+
+      for (const entry of updatedBoard) {
         const extra = userExtraData.get(entry.userId) || { bestScores: new Map(), bestCodeKeys: new Map(), email: '' };
         const safeName = (entry.name || '').replace(/"/g, '""');
         const safeEmail = (extra.email || '').replace(/"/g, '""');

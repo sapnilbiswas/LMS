@@ -101,6 +101,12 @@ services:
     depends_on:
       - mirai-app
 
+  cloudflared-admin:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --url http://mirai-app:3666
+    depends_on:
+      - mirai-app
+
 volumes:
   postgres_data:
   redis_data:

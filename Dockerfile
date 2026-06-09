@@ -27,6 +27,9 @@ RUN cd server && npx prisma generate
 # Build student frontend so the backend can serve it statically
 RUN cd apps/student && npx vite build
 
+# Build admin frontend so the backend can serve it statically
+RUN cd apps/admin && npx vite build
+
 # Expose backend ports
 EXPOSE 4000 3666 3333
 
