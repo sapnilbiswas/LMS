@@ -4,12 +4,16 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Trophy, Calendar, Play, ChevronLeft, ChevronRight, Filter } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Skeleton } from '../../components/ui/Skeleton';
+import { UpcomingContests } from './UpcomingContests';
+
 
 export function StudentContests() {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [activeTab, setActiveTab] = useState<'active' | 'upcoming' | 'completed'>('active');
   const [typeFilter, setTypeFilter] = useState<'ALL' | 'CONTEST' | 'ASSIGNMENT'>('ALL');
+  const [upcomingSubTab, setUpcomingSubTab] = useState<'lms' | 'external'>('lms');
+
 
   const { data, isLoading } = useQuery({
     queryKey: ['studentContests', page],
@@ -39,9 +43,9 @@ export function StudentContests() {
   const completedContests = contests.filter((c: any) => c.status === 'ENDED');
 
   // Filter based on type selection
-  const filteredActive = activeContests.filter(c => typeFilter === 'ALL' || c.type === typeFilter);
-  const filteredUpcoming = upcomingContests.filter(c => typeFilter === 'ALL' || c.type === typeFilter);
-  const filteredCompleted = completedContests.filter(c => typeFilter === 'ALL' || c.type === typeFilter);
+  const filteredActive = activeContests.filter((c: any) => typeFilter === 'ALL' || c.type === typeFilter);
+  const filteredUpcoming = upcomingContests.filter((c: any) => typeFilter === 'ALL' || c.type === typeFilter);
+  const filteredCompleted = completedContests.filter((c: any) => typeFilter === 'ALL' || c.type === typeFilter);
 
   const renderContestGrid = (contestList: any[]) => (
     <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mt-4 w-full animate-fadeIn">
@@ -206,19 +210,22 @@ export function StudentContests() {
           </div>
 
           {/* Type Filter Option */}
-          <div className="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-1.5">
-            <Filter size={14} className="text-on-surface-variant" />
-            <select
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value as any)}
-              className="bg-transparent text-xs font-semibold text-on-surface focus:outline-none cursor-pointer pr-2"
-            >
-              <option value="ALL">All Types</option>
-              <option value="CONTEST">Contests</option>
-              <option value="ASSIGNMENT">Assignments</option>
-            </select>
-          </div>
+          {!(activeTab === 'upcoming' && upcomingSubTab === 'external') && (
+            <div className="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-1.5">
+              <Filter size={14} className="text-on-surface-variant" />
+              <select
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value as any)}
+                className="bg-transparent text-xs font-semibold text-on-surface focus:outline-none cursor-pointer pr-2"
+              >
+                <option value="ALL">All Types</option>
+                <option value="CONTEST">Contests</option>
+                <option value="ASSIGNMENT">Assignments</option>
+              </select>
+            </div>
+          )}
         </div>
+
 
         {isLoading ? (
           <div className="w-full py-4">
@@ -235,14 +242,13 @@ export function StudentContests() {
           </div>
         ) : (
           <div className="flex-1 flex flex-col">
-            {/* Show 'Contest are being ready for you' screen if there are no active and no upcoming contests when accessing those tabs */}
-            {noActiveOrUpcoming && (activeTab === 'active' || activeTab === 'upcoming') ? (
+            {activeTab === 'active' && activeContests.length === 0 ? (
               <div className="bg-surface border border-dashed border-outline-variant rounded-xl p-10 text-center flex flex-col items-center justify-center gap-3 my-8">
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                  <Calendar size={24} />
+                  <Play size={24} />
                 </div>
-                <h3 className="font-headline-sm font-bold text-on-surface">Contest are being ready for you</h3>
-                <p className="text-on-surface-variant font-body-sm max-w-md">We are preparing exciting challenges and assessments. Check back soon!</p>
+                <h3 className="font-headline-sm font-bold text-on-surface">No Active Contests</h3>
+                <p className="text-on-surface-variant font-body-sm max-w-md">There are no active contests or assignments at the moment. Check the upcoming tab or check back soon!</p>
               </div>
             ) : (
               <div className="w-full py-4">
@@ -257,13 +263,13 @@ export function StudentContests() {
                 )}
 
                 {activeTab === 'upcoming' && (
-                  filteredUpcoming.length > 0 ? (
-                    renderContestGrid(filteredUpcoming)
-                  ) : (
-                    <div className="text-center text-on-surface-variant py-12 border border-dashed border-outline-variant rounded-xl bg-surface">
-                      No upcoming {typeFilter === 'ALL' ? 'contests or assignments' : typeFilter.toLowerCase() + 's'} scheduled.
-                    </div>
-                  )
+                  <UpcomingContests
+                    upcomingContests={filteredUpcoming}
+                    renderContestGrid={renderContestGrid}
+                    typeFilter={typeFilter}
+                    upcomingSubTab={upcomingSubTab}
+                    setUpcomingSubTab={setUpcomingSubTab}
+                  />
                 )}
 
                 {activeTab === 'completed' && (
@@ -276,11 +282,13 @@ export function StudentContests() {
                   )
                 )}
               </div>
+
             )}
           </div>
         )}
 
-        {totalPages > 1 && (
+        {!(activeTab === 'upcoming' && upcomingSubTab === 'external') && totalPages > 1 && (
+
           <div className="mt-4 flex items-center justify-between bg-surface border border-outline-variant p-4 rounded-xl">
             <p className="text-sm text-on-surface-variant">
               Page <span className="font-bold text-on-surface">{page}</span> of <span className="font-bold text-on-surface">{totalPages}</span>

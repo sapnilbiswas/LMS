@@ -83,6 +83,7 @@ router.use(requireAuth);
 router.use(withTenant);
 
 router.get('/', ContestController.listContests);
+router.get('/external', ContestController.listExternalContests);
 router.get('/:id', ContestController.getContest);
 router.post('/:id/register', ContestController.register);
 
