@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../../api/axios';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Trophy, Calendar, Play, ChevronLeft, ChevronRight, Filter } from 'lucide-react';
+import { Trophy, Calendar, Play, ChevronLeft, ChevronRight, Filter, Globe } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { UpcomingContests } from './UpcomingContests';
@@ -10,9 +10,8 @@ import { UpcomingContests } from './UpcomingContests';
 export function StudentContests() {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
-  const [activeTab, setActiveTab] = useState<'active' | 'upcoming' | 'completed'>('active');
+  const [activeTab, setActiveTab] = useState<'active' | 'upcoming' | 'completed' | 'external'>('active');
   const [typeFilter, setTypeFilter] = useState<'ALL' | 'CONTEST' | 'ASSIGNMENT'>('ALL');
-  const [upcomingSubTab, setUpcomingSubTab] = useState<'lms' | 'external'>('lms');
 
 
   const { data, isLoading } = useQuery({
@@ -207,10 +206,22 @@ export function StudentContests() {
                 {completedContests.length}
               </span>
             </button>
+
+            <button 
+              onClick={() => setActiveTab('external')}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 border ${
+                activeTab === 'external' 
+                  ? 'bg-primary-container/30 text-primary border-primary shadow-sm font-bold' 
+                  : 'bg-surface hover:bg-surface-container border-outline-variant text-on-surface-variant'
+              }`}
+            >
+              <Globe size={16} />
+              <span>External Platforms</span>
+            </button>
           </div>
 
           {/* Type Filter Option */}
-          {!(activeTab === 'upcoming' && upcomingSubTab === 'external') && (
+          {activeTab !== 'external' && (
             <div className="flex items-center gap-2 bg-surface border border-outline-variant rounded-lg px-3 py-1.5">
               <Filter size={14} className="text-on-surface-variant" />
               <select
@@ -267,8 +278,15 @@ export function StudentContests() {
                     upcomingContests={filteredUpcoming}
                     renderContestGrid={renderContestGrid}
                     typeFilter={typeFilter}
-                    upcomingSubTab={upcomingSubTab}
-                    setUpcomingSubTab={setUpcomingSubTab}
+                  />
+                )}
+
+                {activeTab === 'external' && (
+                  <UpcomingContests
+                    upcomingContests={[]}
+                    renderContestGrid={renderContestGrid}
+                    typeFilter={typeFilter}
+                    forceExternal
                   />
                 )}
 
@@ -287,7 +305,7 @@ export function StudentContests() {
           </div>
         )}
 
-        {!(activeTab === 'upcoming' && upcomingSubTab === 'external') && totalPages > 1 && (
+        {activeTab !== 'external' && totalPages > 1 && (
 
           <div className="mt-4 flex items-center justify-between bg-surface border border-outline-variant p-4 rounded-xl">
             <p className="text-sm text-on-surface-variant">

@@ -83,10 +83,23 @@ export function PlatformProfilesCard({
     setModalOpen(true);
   };
 
+  const extractHandle = (input: string) => {
+    let handle = input.trim();
+    if (handle.endsWith('/')) {
+      handle = handle.slice(0, -1);
+    }
+    if (handle.includes('/')) {
+      const parts = handle.split('/');
+      handle = parts[parts.length - 1];
+    }
+    return handle;
+  };
+
   const handleConnect = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPlatform || !username.trim()) return;
-    connectMutation.mutate({ platform: selectedPlatform, username: username.trim() });
+    const handle = extractHandle(username);
+    connectMutation.mutate({ platform: selectedPlatform, username: handle });
   };
 
   const platformsConfig = [
@@ -214,15 +227,23 @@ export function PlatformProfilesCard({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-on-surface-variant mb-1.5 uppercase tracking-wider">Profile Link / Handle</label>
-                <input
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="w-full bg-surface border border-outline-variant rounded-xl px-4 py-2.5 text-on-surface outline-none focus:border-[#ffa116] transition-colors"
-                  placeholder="e.g. https://leetcode.com/u/yourname/"
-                  autoFocus
-                />
+                <label className="block text-xs font-bold text-on-surface-variant mb-1.5 uppercase tracking-wider">Profile Handle</label>
+                <div className="flex w-full bg-surface border border-outline-variant rounded-xl overflow-hidden focus-within:border-[#ffa116] transition-colors">
+                  <span className="px-3 py-2.5 text-on-surface-variant bg-surface-container-low border-r border-outline-variant whitespace-nowrap select-none text-sm flex items-center">
+                    {selectedPlatform === 'leetcode' ? 'https://leetcode.com/u/' : 
+                     selectedPlatform === 'codeforces' ? 'https://codeforces.com/profile/' : 
+                     selectedPlatform === 'codechef' ? 'https://www.codechef.com/users/' : 'Select a platform first'}
+                  </span>
+                  <input
+                    type="text"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    disabled={!selectedPlatform}
+                    className="flex-1 bg-transparent px-3 py-2.5 text-on-surface outline-none text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                    placeholder="harshtripathi"
+                    autoFocus
+                  />
+                </div>
               </div>
 
               <div className="flex items-center gap-3 pt-4">

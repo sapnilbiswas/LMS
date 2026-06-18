@@ -142,12 +142,35 @@ export class PlatformSyncService {
   }
 
   // CODEFORCES
+  static async cfApiGet(url: string, retries = 3): Promise<any> {
+    for (let i = 0; i < retries; i++) {
+      try {
+        const res = await axios.get(url, { timeout: 10000 });
+        if (res.data.status === 'FAILED' && res.data.comment?.includes('limit')) {
+          const err = new Error('Rate limit');
+          (err as any).isRateLimit = true;
+          throw err;
+        }
+        return res;
+      } catch (err: any) {
+        const status = err.response?.status;
+        if (status === 429 || (status >= 500 && status < 600) || err.isRateLimit || err.code === 'ECONNABORTED') {
+          if (i === retries - 1) throw err;
+          await new Promise(r => setTimeout(r, 2000 * (i + 1))); // Exponential backoff
+        } else {
+          throw err;
+        }
+      }
+    }
+  }
+
   static async fetchCodeforcesStats(handle: string) {
     try {
-      const [infoRes, ratingRes] = await Promise.all([
-        axios.get(`https://codeforces.com/api/user.info?handles=${handle}`),
-        axios.get(`https://codeforces.com/api/user.rating?handle=${handle}`).catch(() => ({ data: { result: [] } })) // Rating might fail if 0 contests
-      ]);
+      const infoRes = await this.cfApiGet(`https://codeforces.com/api/user.info?handles=${handle}`);
+      
+      // Delay to respect 1 req/sec Codeforces limit
+      await new Promise(r => setTimeout(r, 1000));
+      const ratingRes = await this.cfApiGet(`https://codeforces.com/api/user.rating?handle=${handle}`).catch(() => ({ data: { result: [] } }));
 
       if (infoRes.data.status !== 'OK' || !infoRes.data.result || infoRes.data.result.length === 0) {
         throw new Error('User not found on Codeforces');
@@ -158,7 +181,8 @@ export class PlatformSyncService {
       const contestCount = ratingHistory.length;
 
       // To get total solved, we need user.status. That can be heavy, but we'll try:
-      const statusRes = await axios.get(`https://codeforces.com/api/user.status?handle=${handle}`).catch(() => ({ data: { result: [] } }));
+      await new Promise(r => setTimeout(r, 1000));
+      const statusRes = await this.cfApiGet(`https://codeforces.com/api/user.status?handle=${handle}`).catch(() => ({ data: { result: [] } }));
       let totalSolved = 0;
       let cfStreak = 0;
       if (statusRes.data.status === 'OK') {
@@ -390,7 +414,7 @@ export class PlatformSyncService {
 
   static async fetchCodeforcesHeatmap(handle: string): Promise<Record<string, number>> {
     try {
-      const res = await axios.get(`https://codeforces.com/api/user.status?handle=${handle}`);
+      const res = await this.cfApiGet(`https://codeforces.com/api/user.status?handle=${handle}`);
       if (res.data.status !== 'OK') return {};
 
       const result: Record<string, number> = {};
@@ -486,7 +510,7 @@ export class PlatformSyncService {
 
   static async fetchCodeforcesRatingHistory(handle: string): Promise<any[]> {
     try {
-      const res = await axios.get(`https://codeforces.com/api/user.rating?handle=${handle}`);
+      const res = await this.cfApiGet(`https://codeforces.com/api/user.rating?handle=${handle}`);
       if (res.data.status !== 'OK') return [];
       
       return res.data.result.map((h: any) => ({

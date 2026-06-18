@@ -1,7 +1,7 @@
 FROM node:20-alpine
 
 # Add necessary build tools and openssl for Prisma
-RUN apk add --no-cache python3 make g++ openssl 
+RUN apk add --no-cache python3 make g++ openssl openjdk17
 
 WORKDIR /app
 

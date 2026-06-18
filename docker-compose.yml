@@ -9,6 +9,9 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - lms_net
+      - judge0_internal
     restart: unless-stopped
 
   redis:
@@ -17,6 +20,9 @@ services:
       - "6379:6379"
     volumes:
       - redis_data:/data
+    networks:
+      - lms_net
+      - judge0_internal
     restart: unless-stopped
 
   minio:
@@ -30,21 +36,18 @@ services:
       - "9001:9001"
     volumes:
       - minio_data:/data
+    networks:
+      - lms_net
     restart: unless-stopped
 
-  # Note: Judge0 requires a specialized setup with Isolate and a worker.
-  # For local dev we use the standard judge0 docker-compose approach (simplified here).
-  # We use the judge0-v1.13.0 image.
   judge0-server:
     image: judge0/judge0:1.13.1
     platform: linux/amd64
     volumes:
       - judge0-server-config:/judge0
-    ports:
-      - "2358:2358"
+    # Port 2358 removed to prevent direct browser access
     privileged: true
     environment:
-      - REDIS_PASSWORD=
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - POSTGRES_USER=lms_user
@@ -52,7 +55,21 @@ services:
       - POSTGRES_HOST=postgres
       - POSTGRES_PORT=5432
       - POSTGRES_DB=judge0_db
-      - AUTH_TOKEN=judge0_secret_token
+      - AUTHN_TOKEN=judge0_secret_token
+      - AUTHZ_TOKEN=judge0_secret_token
+      - ENABLE_NETWORK=false
+      - ALLOW_ENABLE_NETWORK=false
+      - MAX_CPU_TIME_LIMIT=10
+      - MAX_WALL_TIME_LIMIT=15
+      - MAX_MEMORY_LIMIT=512000
+      - MAX_STACK_LIMIT=65536
+      - MAX_PROCESSES_AND_OR_THREADS=120
+      - MAX_EXTRA_MEMORY_LIMIT=256000
+      - ALLOW_ENABLE_PER_PROCESS_AND_THREAD_TIME_LIMIT=false
+      - ALLOW_ENABLE_PER_PROCESS_AND_THREAD_MEMORY_LIMIT=false
+    networks:
+      - lms_net
+      - judge0_internal
     restart: unless-stopped
     depends_on:
       - postgres
@@ -66,7 +83,6 @@ services:
       - judge0-worker-config:/judge0
     privileged: true
     environment:
-      - REDIS_PASSWORD=
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - POSTGRES_USER=lms_user
@@ -74,6 +90,20 @@ services:
       - POSTGRES_HOST=postgres
       - POSTGRES_PORT=5432
       - POSTGRES_DB=judge0_db
+      - AUTHN_TOKEN=judge0_secret_token
+      - AUTHZ_TOKEN=judge0_secret_token
+      - ENABLE_NETWORK=false
+      - ALLOW_ENABLE_NETWORK=false
+      - MAX_CPU_TIME_LIMIT=10
+      - MAX_WALL_TIME_LIMIT=15
+      - MAX_MEMORY_LIMIT=512000
+      - MAX_STACK_LIMIT=65536
+      - MAX_PROCESSES_AND_OR_THREADS=120
+      - MAX_EXTRA_MEMORY_LIMIT=256000
+      - ALLOW_ENABLE_PER_PROCESS_AND_THREAD_TIME_LIMIT=false
+      - ALLOW_ENABLE_PER_PROCESS_AND_THREAD_MEMORY_LIMIT=false
+    networks:
+      - judge0_internal
     restart: unless-stopped
     depends_on:
       - postgres
@@ -87,10 +117,14 @@ services:
     environment:
       - REDIS_URL=redis://redis:6379
       - NODE_ENV=development
+      - JUDGE0_URL=http://judge0-server:2358
+      - JUDGE0_TOKEN=judge0_secret_token
     ports:
       - "4000:4000"
       - "3666:3666"
       - "3333:3333"
+    networks:
+      - lms_net
     depends_on:
       - postgres
       - redis
@@ -98,12 +132,16 @@ services:
   cloudflared:
     image: cloudflare/cloudflared:latest
     command: tunnel --url http://mirai-app:4000
+    networks:
+      - lms_net
     depends_on:
       - mirai-app
 
   cloudflared-admin:
     image: cloudflare/cloudflared:latest
     command: tunnel --url http://mirai-app:3666
+    networks:
+      - lms_net
     depends_on:
       - mirai-app
 
@@ -114,3 +152,7 @@ volumes:
   judge0-server-config:
   judge0-worker-config:
 
+networks:
+  lms_net:
+  judge0_internal:
+    internal: true

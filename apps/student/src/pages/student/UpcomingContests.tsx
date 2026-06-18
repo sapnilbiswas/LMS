@@ -7,16 +7,14 @@ interface UpcomingContestsProps {
   upcomingContests: any[];
   renderContestGrid: (contests: any[]) => React.ReactNode;
   typeFilter: 'ALL' | 'CONTEST' | 'ASSIGNMENT';
-  upcomingSubTab: 'lms' | 'external';
-  setUpcomingSubTab: (tab: 'lms' | 'external') => void;
+  forceExternal?: boolean;
 }
 
 export function UpcomingContests({
   upcomingContests,
   renderContestGrid,
   typeFilter,
-  upcomingSubTab,
-  setUpcomingSubTab,
+  forceExternal = false,
 }: UpcomingContestsProps) {
   const [externalPlatform, setExternalPlatform] = useState<string>('ALL');
   const [externalSearch, setExternalSearch] = useState<string>('');
@@ -29,7 +27,7 @@ export function UpcomingContests({
       const res = await api.get('/contests/external');
       return res.data;
     },
-    enabled: upcomingSubTab === 'external'
+    enabled: forceExternal
   });
 
   const filteredContests = (externalContests || []).filter((c: any) => {
@@ -435,47 +433,28 @@ export function UpcomingContests({
     );
   };
 
+  // If forceExternal, render external view directly without sub-tabs
+  if (forceExternal) {
+    return (
+      <div className="flex flex-col gap-6 w-full animate-fadeIn">
+        {renderExternalContestsView()}
+      </div>
+    );
+  }
+
+  // Otherwise render LMS upcoming contests (no sub-tab toggle needed)
   return (
     <div className="flex flex-col gap-6 w-full animate-fadeIn">
-      {/* Sub Tab Selection */}
-      <div className="flex gap-2 border-b border-outline-variant/30 pb-3">
-        <button
-          onClick={() => setUpcomingSubTab('lms')}
-          className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-            upcomingSubTab === 'lms'
-              ? 'bg-primary text-on-primary shadow-sm'
-              : 'bg-surface hover:bg-surface-container border border-outline-variant text-on-surface-variant'
-          }`}
-        >
-          LMS Contests
-        </button>
-        <button
-          onClick={() => setUpcomingSubTab('external')}
-          className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-            upcomingSubTab === 'external'
-              ? 'bg-primary text-on-primary shadow-sm'
-              : 'bg-surface hover:bg-surface-container border border-outline-variant text-on-surface-variant'
-          }`}
-        >
-          <Calendar size={14} />
-          External Platforms
-        </button>
-      </div>
-
-      {upcomingSubTab === 'lms' ? (
-        upcomingContests.length > 0 ? (
-          renderContestGrid(upcomingContests)
-        ) : (
-          <div className="bg-surface border border-dashed border-outline-variant rounded-xl p-10 text-center flex flex-col items-center justify-center gap-3 my-8">
-            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-              <Calendar size={24} />
-            </div>
-            <h3 className="font-headline-sm font-bold text-on-surface">Contests are being ready for you</h3>
-            <p className="text-on-surface-variant font-body-sm max-w-md">We are preparing exciting challenges and assessments. Check back soon!</p>
-          </div>
-        )
+      {upcomingContests.length > 0 ? (
+        renderContestGrid(upcomingContests)
       ) : (
-        renderExternalContestsView()
+        <div className="bg-surface border border-dashed border-outline-variant rounded-xl p-10 text-center flex flex-col items-center justify-center gap-3 my-8">
+          <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+            <Calendar size={24} />
+          </div>
+          <h3 className="font-headline-sm font-bold text-on-surface">Contests are being ready for you</h3>
+          <p className="text-on-surface-variant font-body-sm max-w-md">We are preparing exciting challenges and assessments. Check back soon!</p>
+        </div>
       )}
     </div>
   );

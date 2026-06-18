@@ -2003,3 +2003,81 @@
 [Redis Get] took 12ms
 [Mega Query] took 576ms
 [End] Total time: 1415ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 1253ms
+[End] Total time: 2992ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 1607ms
+[End] Total time: 1609ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Mega Query] took 1338ms
+[End] Total time: 1343ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Mega Query] took 1564ms
+[End] Total time: 1567ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Mega Query] took 1630ms
+[End] Total time: 1637ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Mega Query] took 3281ms
+[End] Total time: 3285ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 0ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 0ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 1ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Mega Query] took 1238ms
+[End] Total time: 2976ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Mega Query] took 1686ms
+[End] Total time: 1691ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Cache HIT] Total time: 3ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Mega Query] took 1330ms
+[End] Total time: 1333ms
+[Start] Dashboard request
+[Redis Get] took 2ms
+[Mega Query] took 1640ms
+[End] Total time: 3583ms
+[Start] Dashboard request
+[Redis Get] took 1ms
+[Cache HIT] Total time: 2ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Mega Query] took 1299ms
+[End] Total time: 5014ms
+[Start] Dashboard request
+[Redis Get] took 3ms
+[Mega Query] took 1694ms
+[End] Total time: 1701ms
