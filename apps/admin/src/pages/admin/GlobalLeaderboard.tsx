@@ -326,9 +326,9 @@ export function GlobalLeaderboard() {
                               <span className="text-xs text-outline font-medium truncate max-w-[280px] flex items-center gap-1.5">
                                 @{entry.username || entry.userId}
                                 {entry.isVerified ? (
-                                  <CheckCircle2 size={12} className="text-[#2cbb5d]" title="Verified Profile" />
+                                  <span title="Verified Profile" className="inline-flex"><CheckCircle2 size={12} className="text-[#2cbb5d]" /></span>
                                 ) : (
-                                  <AlertTriangle size={12} className="text-[#ef4743]" title="Unverified Profile" />
+                                  <span title="Unverified Profile" className="inline-flex"><AlertTriangle size={12} className="text-[#ef4743]" /></span>
                                 )}
                               </span>
                             )}

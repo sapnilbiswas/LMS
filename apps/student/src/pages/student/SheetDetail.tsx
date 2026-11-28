@@ -116,7 +116,7 @@ function CustomSheetSetup({ sheetId, onProblemsAdded }: { sheetId: string, onPro
               const { data } = await api.get('/student/scrape-code360?slug=' + slug);
               if (data && data.data && data.data.offerable && data.data.offerable.problem) {
                 const prob = data.data.offerable.problem;
-                let companies = [];
+                const companies: string[] = [];
                 let logos: Record<string, string> = {};
                 if (prob.company_list && prob.company_list.length > 0) {
                   prob.company_list.forEach((c: any) => {
@@ -563,7 +563,7 @@ export function SheetDetail() {
 
   const { solvedMap, toggle } = useSheetProgress(sheetId || '');
   const { solvedSet, isConnected } = useCodeforcesSolvedSlugs();
-  const isCodeforcesSheet = baseSheet?.topCompanies?.includes('Codeforces') || sheetId === 'harsh-bhaiya-cp';
+  const isCodeforcesSheet = (baseSheet?.topCompanies as string[] | undefined)?.includes('Codeforces') || sheetId === 'harsh-bhaiya-cp';
   
   // Custom Sheet Storage
   const customProblems: any[] = useMemo(() => {

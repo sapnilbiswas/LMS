@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../../api/axios';
 import { ArrowLeft, Save, Play, Upload, Trash2, Terminal, Plus, Link as LinkIcon, Loader2, HelpCircle, Download, FileText, Code, List, FileSignature, Sparkles } from 'lucide-react';
 import { Loader } from '../../components/ui/Loader';
@@ -11,6 +11,7 @@ import TurndownService from 'turndown';
 
 export function ProblemEditor() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [problem, setProblem] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);

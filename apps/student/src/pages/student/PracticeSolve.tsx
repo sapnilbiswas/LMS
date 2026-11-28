@@ -384,14 +384,14 @@ export function PracticeSolve() {
           </div>
           <div className="flex-1 flex flex-col min-h-0 bg-surface">
             {(() => {
-              const filteredProblems = allProblems.filter(p => p.title.toLowerCase().includes(problemSearch.toLowerCase()) || p.displayId?.toString().includes(problemSearch));
+              const filteredProblems = allProblems.filter((p: any) => p.title.toLowerCase().includes(problemSearch.toLowerCase()) || p.displayId?.toString().includes(problemSearch));
               const totalPages = Math.ceil(filteredProblems.length / PROBLEMS_PER_PAGE) || 1;
               const paginatedProblems = filteredProblems.slice((problemListPage - 1) * PROBLEMS_PER_PAGE, problemListPage * PROBLEMS_PER_PAGE);
               
               return (
                 <>
                   <div className="flex-1 overflow-y-auto custom-scrollbar">
-                    {paginatedProblems.map(p => {
+                    {paginatedProblems.map((p: any) => {
                       const isActive = p.id === problem?.id;
                       const isSolved = p.status === 'SOLVED';
                       

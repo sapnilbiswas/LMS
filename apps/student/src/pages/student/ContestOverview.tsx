@@ -244,7 +244,7 @@ export function ContestOverview() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant">
-                  {paginatedLeaderboard.map((entry) => (
+                  {paginatedLeaderboard.map((entry: any) => (
                     <tr key={entry.rank} className="hover:bg-surface-container-lowest transition-colors">
                       <td className="px-4 py-3 font-semibold text-on-surface">{entry.rank}</td>
                       <td className="px-4 py-3 font-medium text-on-surface flex items-center gap-2">
