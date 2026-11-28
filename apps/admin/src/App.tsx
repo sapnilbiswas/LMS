@@ -1,19 +1,26 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthLayout } from './components/layout/AuthLayout';
 import { AdminLayout } from './components/layout/AdminLayout';
-import { AdminLogin } from './pages/auth/AdminLogin';
-import { AdminDashboard } from './pages/admin/AdminDashboard';
-import { AdminStudents } from './pages/admin/AdminStudents';
-import { AdminProblemBank } from './pages/admin/AdminProblemBank';
-import { ProblemEditor } from './pages/admin/ProblemEditor';
-import { ContestManager } from './pages/admin/ContestManager';
-import { LiveMonitor } from './pages/admin/LiveMonitor';
-import { Classrooms } from './pages/admin/Classrooms';
-import { GlobalLeaderboard } from './pages/admin/GlobalLeaderboard';
-import { AccountApprovals } from './pages/admin/AccountApprovals';
 import { Loader } from './components/ui/Loader';
+import { Toaster } from 'react-hot-toast';
+
+function lazyNamed<T extends Record<string, any>>(loader: () => Promise<T>, key: keyof T) {
+  return lazy(() => loader().then((m) => ({ default: m[key] })));
+}
+
+const AdminLogin = lazyNamed(() => import('./pages/auth/AdminLogin'), 'AdminLogin');
+const AdminDashboard = lazyNamed(() => import('./pages/admin/AdminDashboard'), 'AdminDashboard');
+const AdminStudents = lazyNamed(() => import('./pages/admin/AdminStudents'), 'AdminStudents');
+const AdminProblemBank = lazyNamed(() => import('./pages/admin/AdminProblemBank'), 'AdminProblemBank');
+const ProblemEditor = lazyNamed(() => import('./pages/admin/ProblemEditor'), 'ProblemEditor');
+const ContestManager = lazyNamed(() => import('./pages/admin/ContestManager'), 'ContestManager');
+const LiveMonitor = lazyNamed(() => import('./pages/admin/LiveMonitor'), 'LiveMonitor');
+const Classrooms = lazyNamed(() => import('./pages/admin/Classrooms'), 'Classrooms');
+const GlobalLeaderboard = lazyNamed(() => import('./pages/admin/GlobalLeaderboard'), 'GlobalLeaderboard');
+const AccountApprovals = lazyNamed(() => import('./pages/admin/AccountApprovals'), 'AccountApprovals');
 
 const NotFound = () => <div className="p-8 text-center"><h1 className="text-4xl font-bold">404</h1><p>Not Found</p></div>;
 
@@ -39,14 +46,13 @@ function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode,
   return <>{children}</>;
 }
 
-import { Toaster } from 'react-hot-toast';
-
 function App() {
   return (
     <AuthProvider>
       <ThemeProvider>
       <Toaster position="bottom-right" />
       <Router>
+        <Suspense fallback={<Loader fullScreen message="Loading..." />}>
         <Routes>
           <Route path="/" element={<Navigate to="/admin" replace />} />
           <Route path="/auth" element={<AuthLayout />}>
@@ -69,6 +75,7 @@ function App() {
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </Router>
       </ThemeProvider>
     </AuthProvider>

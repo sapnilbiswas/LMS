@@ -1,25 +1,34 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AuthLayout } from './components/layout/AuthLayout';
 import { StudentLayout } from './components/layout/StudentLayout';
-import { StudentLogin } from './pages/auth/StudentLogin';
-import { Signup } from './pages/auth/Signup';
-import { LandingPage } from './pages/LandingPage';
-import { StudentDashboard } from './pages/student/StudentDashboard';
-import { StudentContests } from './pages/student/StudentContests';
-import { ContestOverview } from './pages/student/ContestOverview';
-import { ContestArena } from './pages/student/ContestArena';
-import { LiveLeaderboard } from './pages/student/LiveLeaderboard';
-import { PracticeArchive } from './pages/student/PracticeArchive';
-import { PracticeSolve } from './pages/student/PracticeSolve';
-import { MySubmissions } from './pages/student/MySubmissions';
-import { SubmissionDetail } from './pages/student/SubmissionDetail';
-import { GlobalLeaderboard } from './pages/student/GlobalLeaderboard';
-import { LeetCodeProfile } from './pages/student/LeetCodeProfile';
-import { CodeforcesProfile } from './pages/student/CodeforcesProfile';
-import { CodeChefProfile } from './pages/student/CodeChefProfile';
-import { SheetDetail } from './pages/student/SheetDetail';
+import { Loader } from './components/ui/Loader';
+import { ThemeProvider } from './contexts/ThemeContext';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+function lazyNamed<T extends Record<string, any>>(loader: () => Promise<T>, key: keyof T) {
+  return lazy(() => loader().then((m) => ({ default: m[key] })));
+}
+
+const StudentLogin = lazyNamed(() => import('./pages/auth/StudentLogin'), 'StudentLogin');
+const Signup = lazyNamed(() => import('./pages/auth/Signup'), 'Signup');
+const LandingPage = lazyNamed(() => import('./pages/LandingPage'), 'LandingPage');
+const StudentDashboard = lazyNamed(() => import('./pages/student/StudentDashboard'), 'StudentDashboard');
+const StudentContests = lazyNamed(() => import('./pages/student/StudentContests'), 'StudentContests');
+const ContestOverview = lazyNamed(() => import('./pages/student/ContestOverview'), 'ContestOverview');
+const ContestArena = lazyNamed(() => import('./pages/student/ContestArena'), 'ContestArena');
+const LiveLeaderboard = lazyNamed(() => import('./pages/student/LiveLeaderboard'), 'LiveLeaderboard');
+const PracticeArchive = lazyNamed(() => import('./pages/student/PracticeArchive'), 'PracticeArchive');
+const PracticeSolve = lazyNamed(() => import('./pages/student/PracticeSolve'), 'PracticeSolve');
+const MySubmissions = lazyNamed(() => import('./pages/student/MySubmissions'), 'MySubmissions');
+const SubmissionDetail = lazyNamed(() => import('./pages/student/SubmissionDetail'), 'SubmissionDetail');
+const GlobalLeaderboard = lazyNamed(() => import('./pages/student/GlobalLeaderboard'), 'GlobalLeaderboard');
+const LeetCodeProfile = lazyNamed(() => import('./pages/student/LeetCodeProfile'), 'LeetCodeProfile');
+const CodeforcesProfile = lazyNamed(() => import('./pages/student/CodeforcesProfile'), 'CodeforcesProfile');
+const CodeChefProfile = lazyNamed(() => import('./pages/student/CodeChefProfile'), 'CodeChefProfile');
+const SheetDetail = lazyNamed(() => import('./pages/student/SheetDetail'), 'SheetDetail');
 
 
 const NotFound = () => (
@@ -35,8 +44,6 @@ const NotFound = () => (
     </Link>
   </div>
 );
-
-import { Loader } from './components/ui/Loader';
 
 function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode, allowedRoles?: string[] }) {
   const { user, isLoading, logout } = useAuth();
@@ -58,9 +65,6 @@ function ProtectedRoute({ children, allowedRoles }: { children: React.ReactNode,
   return <>{children}</>;
 }
 
-import { ThemeProvider } from './contexts/ThemeContext';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -77,6 +81,7 @@ function App() {
       <ThemeProvider>
         <AuthProvider>
           <Router>
+            <Suspense fallback={<Loader fullScreen message="Loading..." />}>
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/auth" element={<AuthLayout />}>
@@ -106,6 +111,7 @@ function App() {
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </Suspense>
           </Router>
         </AuthProvider>
       </ThemeProvider>
