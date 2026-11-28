@@ -9,10 +9,13 @@ export class LeaderboardService {
     let finalScore = 0;
 
     if (contest.scoringMode === 'POINTS') {
+      const problemMap = new Map<string, any>(
+        contest.contestProblems.map((p: any) => [p.problemId, p])
+      );
       const problemMaxScores = new Map<string, {score: number, timeMs: number}>();
       
       for (const sub of submissions) {
-        const cp = contest.contestProblems.find((p: any) => p.problemId === sub.problemId);
+        const cp = problemMap.get(sub.problemId);
         if (!cp) continue;
 
         let subScore = 0;
@@ -81,24 +84,39 @@ export class LeaderboardService {
   }
 
   static async recalculateUserScore(contestId: string, userId: string) {
-    const contest = await prisma.contest.findUnique({
-      where: { id: contestId },
-      include: { contestProblems: true }
-    });
+    const [contest, allSubmissions, registration] = await Promise.all([
+      prisma.contest.findUnique({
+        where: { id: contestId },
+        select: {
+          id: true,
+          scoringMode: true,
+          startTime: true,
+          endTime: true,
+          contestProblems: { select: { problemId: true, points: true } }
+        }
+      }),
+      prisma.submission.findMany({
+        where: { contestId, userId, context: 'CONTEST' },
+        select: {
+          problemId: true,
+          verdict: true,
+          passedCount: true,
+          totalCount: true,
+          context: true,
+          createdAt: true,
+          judgedAt: true
+        },
+        orderBy: { createdAt: 'asc' }
+      }),
+      prisma.contestRegistration.findUnique({
+        where: { contestId_userId: { contestId, userId } },
+        select: { scorePenalty: true }
+      })
+    ]);
 
     if (!contest) return;
 
-    const allSubmissions = await prisma.submission.findMany({
-      where: { contestId, userId },
-      orderBy: { createdAt: 'asc' }
-    });
-
-    const submissions = allSubmissions.filter(sub => sub.context === 'CONTEST' && sub.createdAt <= contest.endTime);
-    
-    const registration = await prisma.contestRegistration.findUnique({
-      where: { contestId_userId: { contestId, userId } }
-    });
-
+    const submissions = allSubmissions.filter(sub => sub.createdAt <= contest.endTime);
     const finalScore = this.calculateUserScore(contest, submissions, registration?.scorePenalty || 0);
     const key = `leaderboard:${contestId}`;
     await redisConnection.zadd(key, finalScore, userId);
@@ -110,20 +128,40 @@ export class LeaderboardService {
   static async getLeaderboard(contestId: string, limit: number = 100) {
     const contest = await prisma.contest.findUnique({
       where: { id: contestId },
-      include: { contestProblems: true }
+      select: {
+        id: true,
+        scoringMode: true,
+        startTime: true,
+        endTime: true,
+        contestProblems: { select: { problemId: true, points: true } }
+      }
     });
 
     if (!contest) return [];
 
-    const registrations = await prisma.contestRegistration.findMany({
-      where: { contestId },
-      include: { user: { select: { id: true, name: true } } }
-    });
-
-    const allSubmissions = await prisma.submission.findMany({
-      where: { contestId, context: 'CONTEST' },
-      orderBy: { createdAt: 'asc' }
-    });
+    const [registrations, allSubmissions] = await Promise.all([
+      prisma.contestRegistration.findMany({
+        where: { contestId },
+        select: {
+          userId: true,
+          scorePenalty: true,
+          user: { select: { id: true, name: true } }
+        }
+      }),
+      prisma.submission.findMany({
+        where: { contestId, context: 'CONTEST' },
+        select: {
+          userId: true,
+          problemId: true,
+          verdict: true,
+          passedCount: true,
+          totalCount: true,
+          createdAt: true,
+          judgedAt: true
+        },
+        orderBy: { createdAt: 'asc' }
+      })
+    ]);
 
     const submissionsByUser = new Map<string, any[]>();
     for (const sub of allSubmissions) {
