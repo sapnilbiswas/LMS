@@ -1,19 +1,25 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthLayout } from './components/layout/AuthLayout';
 import { SuperLayout } from './components/layout/SuperLayout';
-import { SuperLogin } from './pages/auth/SuperLogin';
-import { SuperDashboard } from './pages/super/SuperDashboard';
-import { CollegesList } from './pages/super/CollegesList';
-import { CollegeDetail } from './pages/super/CollegeDetail';
-import { GlobalProblemBank } from './pages/super/GlobalProblemBank';
-import { ProblemEditor } from './pages/super/ProblemEditor';
-import { StudentsList } from './pages/super/StudentsList';
-import { StudentProfile } from './pages/super/StudentProfile';
-import { AdminsList } from './pages/super/AdminsList';
-import { GlobalContests } from './pages/super/GlobalContests';
 import { Loader } from './components/ui/Loader';
+
+function lazyNamed<T extends Record<string, any>>(loader: () => Promise<T>, key: keyof T) {
+  return lazy(() => loader().then((m) => ({ default: m[key] })));
+}
+
+const SuperLogin = lazyNamed(() => import('./pages/auth/SuperLogin'), 'SuperLogin');
+const SuperDashboard = lazyNamed(() => import('./pages/super/SuperDashboard'), 'SuperDashboard');
+const CollegesList = lazyNamed(() => import('./pages/super/CollegesList'), 'CollegesList');
+const CollegeDetail = lazyNamed(() => import('./pages/super/CollegeDetail'), 'CollegeDetail');
+const GlobalProblemBank = lazyNamed(() => import('./pages/super/GlobalProblemBank'), 'GlobalProblemBank');
+const ProblemEditor = lazyNamed(() => import('./pages/super/ProblemEditor'), 'ProblemEditor');
+const StudentsList = lazyNamed(() => import('./pages/super/StudentsList'), 'StudentsList');
+const StudentProfile = lazyNamed(() => import('./pages/super/StudentProfile'), 'StudentProfile');
+const AdminsList = lazyNamed(() => import('./pages/super/AdminsList'), 'AdminsList');
+const GlobalContests = lazyNamed(() => import('./pages/super/GlobalContests'), 'GlobalContests');
 
 const NotFound = () => <div className="p-8 text-center"><h1 className="text-4xl font-bold">404</h1><p>Not Found</p></div>;
 
@@ -30,6 +36,7 @@ function App() {
     <AuthProvider>
       <ThemeProvider>
       <Router>
+        <Suspense fallback={<Loader fullScreen message="Loading..." />}>
         <Routes>
           <Route path="/" element={<Navigate to="/super" replace />} />
           <Route path="/auth" element={<AuthLayout />}>
@@ -52,6 +59,7 @@ function App() {
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </Router>
       </ThemeProvider>
     </AuthProvider>
