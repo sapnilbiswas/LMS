@@ -1,4 +1,33 @@
 import { Request, Response } from 'express';
+import fs from 'fs';
+import path from 'path';
+import { redis } from '../config/redis';
+
+let companyMapCache: Record<string, string[]> | null = null;
+
+export function resetCompanyMapCache(): void {
+  companyMapCache = null;
+}
+
+function getCompanyMap(): Record<string, string[]> {
+  if (companyMapCache !== null) {
+    return companyMapCache;
+  }
+
+  try {
+    const companiesPath = path.join(__dirname, '..', '..', 'data', 'leetcode-companies.json');
+    if (fs.existsSync(companiesPath)) {
+      companyMapCache = JSON.parse(fs.readFileSync(companiesPath, 'utf8'));
+    } else {
+      companyMapCache = {};
+    }
+  } catch (err) {
+    console.error('Error fetching leetcode companies map', err);
+    companyMapCache = {};
+  }
+
+  return companyMapCache!;
+}
 
 export class StudentController {
   static async scrapeUrl(req: Request, res: Response) {
@@ -31,19 +60,10 @@ export class StudentController {
       if (!slug || typeof slug !== 'string') return res.status(400).json({ error: 'slug is required' });
       const response = await fetch(`https://alfa-leetcode-api.onrender.com/select?titleSlug=${slug}`);
       const data = await response.json();
-      
-      try {
-        const fs = require('fs');
-        const path = require('path');
-        const companiesPath = path.join(__dirname, '..', '..', 'data', 'leetcode-companies.json');
-        if (fs.existsSync(companiesPath)) {
-          const companyMap = JSON.parse(fs.readFileSync(companiesPath, 'utf8'));
-          if (companyMap[slug]) {
-            data.companies = companyMap[slug];
-          }
-        }
-      } catch (err) {
-        console.error('Error fetching leetcode companies map', err);
+
+      const companyMap = getCompanyMap();
+      if (companyMap[slug]) {
+        data.companies = companyMap[slug];
       }
 
       res.json(data);
@@ -53,23 +73,13 @@ export class StudentController {
   }
 
   static async getDashboardStats(req: Request, res: Response) {
-    const startTotal = Date.now();
-    const logFile = require("fs").createWriteStream("latency.log", {flags: "a"});
-    logFile.write(`[Start] Dashboard request\n`);
     try {
       const userId = req.user!.id;
-      
-      const { redis } = require('../config/redis');
       const cacheKey = `dashboard:stats:${userId}`;
-      const startRedisGet = Date.now();
       const cached = await redis.get(cacheKey);
-      logFile.write(`[Redis Get] took ${Date.now() - startRedisGet}ms\n`);
       if (cached) {
-        console.log(`[Dashboard] Cache HIT for ${userId}`);
-        logFile.write(`[Cache HIT] Total time: ${Date.now() - startTotal}ms\n`);
         return res.json(JSON.parse(cached));
       }
-      console.log(`[Dashboard] Cache MISS for ${userId}`);
 
       const prisma = req.prisma;
 
@@ -98,7 +108,6 @@ export class StudentController {
 
       const { grandTotalProblems, totalEasy: totalEasyCount, totalMedium: totalMediumCount, totalHard: totalHardCount } = JSON.parse(globalStats);
 
-      const startDb = Date.now();
       const [megaQueryResult] = await Promise.all([
         prisma.$queryRaw`
           SELECT
@@ -156,7 +165,6 @@ export class StudentController {
             (SELECT COUNT(*) FROM "ContestRegistration" WHERE "userId" = ${userId}) as "contestsJoined"
         `
       ]);
-      logFile.write(`[Mega Query] took ${Date.now() - startDb}ms\n`);
 
       const mega = (megaQueryResult as any[])[0] || {};
       const recentACs = (mega.recentACs || []).map((ac: any) => {
@@ -217,10 +225,7 @@ export class StudentController {
         recentContests
       };
 
-      const startRedis = Date.now();
       await redis.setex(cacheKey, 43200, JSON.stringify(responseData));
-      console.log(`[Dashboard] Redis set took ${Date.now() - startRedis}ms`);
-      logFile.write(`[End] Total time: ${Date.now() - startTotal}ms\n`);
       res.json(responseData);
     } catch (err: any) {
       console.error('Dashboard Stats Error:', err);

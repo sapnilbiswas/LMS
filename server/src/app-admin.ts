@@ -7,6 +7,8 @@ import pinoHttp from 'pino-http';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import path from 'path';
+import { applyCompression, serveStaticSpa } from './utils/httpPerf';
 
 import authRouter from './routes/auth';
 import adminProblemRouter from './routes/adminProblem';
@@ -55,6 +57,7 @@ app.use(cors({
   credentials: true,
 }));
 
+applyCompression(app);
 app.use(express.json({ limit: '50mb' }));
 app.use(cookieParser());
 app.use(pinoHttp({ logger }));
@@ -102,11 +105,7 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   res.status(500).json({ error: { code: 'INTERNAL_SERVER_ERROR', message: 'Internal Server Error' } });
 });
 
-import path from 'path';
 const distPath = path.join(__dirname, '../../apps/admin/dist');
-app.use(express.static(distPath));
-app.use((req, res) => {
-  res.sendFile(path.join(distPath, 'index.html'));
-});
+serveStaticSpa(app, distPath);
 
 export default app;

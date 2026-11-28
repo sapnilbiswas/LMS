@@ -6,6 +6,7 @@ import pinoHttp from 'pino-http';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import { applyCompression } from './utils/httpPerf';
 
 import authRouter from './routes/auth';
 import superAdminRouter from './routes/superAdmin';
@@ -36,6 +37,7 @@ app.use(cors({
   credentials: true,
 }));
 
+applyCompression(app);
 app.use(express.json({ limit: '50mb' }));
 app.use(cookieParser());
 app.use(pinoHttp({ logger }));
