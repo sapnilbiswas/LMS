@@ -8,6 +8,7 @@ import pinoHttp from 'pino-http';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import { applyCompression, serveStaticSpa } from './utils/httpPerf';
 
 import authRouter from './routes/auth';
 import classroomRouter from './routes/classroom';
@@ -55,6 +56,7 @@ app.use(cors({
   credentials: true,
 }));
 
+applyCompression(app);
 app.use(express.json({ limit: '50mb' }));
 app.use(cookieParser());
 app.use(pinoHttp({ logger }));
@@ -90,10 +92,7 @@ app.get('/health', (req, res) => {
 });
 
 const distPath = path.join(__dirname, '../../apps/student/dist');
-app.use(express.static(distPath));
-app.use((req, res) => {
-  res.sendFile(path.join(distPath, 'index.html'));
-});
+serveStaticSpa(app, distPath);
 
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
   logger.error(err);
