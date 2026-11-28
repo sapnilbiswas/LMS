@@ -7,6 +7,7 @@ import { io } from '../server-student';
 import { logger } from '../utils/logger';
 import { evaluateTestcaseResult, aggregateSubmissionResults } from '../utils/judgeEvaluation';
 import { LeaderboardService } from '../services/leaderboard';
+import { deleteByPattern } from '../utils/cache';
 
 function emitSubmissionUpdate(userId: string, payload: Record<string, unknown>) {
   io.to(`user:${userId}`).emit('submission_update', payload);
@@ -108,12 +109,7 @@ export const judgeWorker = new Worker('judge', async (job) => {
     // Invalidate the dashboard cache so the student sees their new streak/submission
     try {
       await redisConnection.del(`dashboard:stats:${updatedSubmission.userId}`);
-      
-      // Invalidate leaderboard cache
-      const keys = await redisConnection.keys('leaderboard:*');
-      if (keys.length > 0) {
-        await redisConnection.del(...keys);
-      }
+      await deleteByPattern(redisConnection as any, 'leaderboard:*');
     } catch (e) {
       logger.error(`Failed to invalidate caches: ${e}`);
     }

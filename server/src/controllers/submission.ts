@@ -4,6 +4,8 @@ import { SubmissionService } from '../services/submission';
 import { Judge0Service } from '../services/judge0';
 import { getS3Text } from '../config/s3';
 import { evaluateTestcaseResult } from '../utils/judgeEvaluation';
+import { redis } from '../config/redis';
+import { invalidateSubmissionListCache } from '../utils/cache';
 
 const RUN_TESTCASE_LIMIT = 3;
 
@@ -131,11 +133,7 @@ export class SubmissionController {
       });
 
       // Invalidate submissions cache for this user
-      const { redis } = require('../config/redis');
-      const keys = await redis.keys(`submissions:list:${userId}:*`);
-      if (keys.length > 0) {
-        await redis.del(...keys);
-      }
+      await invalidateSubmissionListCache(userId);
 
       res.status(202).json(submission);
     } catch (err: any) {
@@ -158,7 +156,6 @@ export class SubmissionController {
       if (problemId) where.problemId = problemId;
 
       // Caching logic
-      const { redis } = require('../config/redis');
       const cacheKey = `submissions:list:${req.user!.id}:${contestId || ''}:${problemId || ''}:${page}:${limit}`;
       const cached = await redis.get(cacheKey);
       if (cached) {
