@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { LogOut, LayoutDashboard, Database, Trophy, Users, Shield, ArrowRight, Sun, Moon, ChevronLeft, ChevronRight, UserCheck } from 'lucide-react';
 import { api } from '../../api/axios';
+import { LogOut, LayoutDashboard, Database, Trophy, Users, Shield, ArrowRight, Sun, Moon, ChevronLeft, ChevronRight, UserCheck } from 'lucide-react';
 
 export function AdminLayout() {
   const { user, logout } = useAuth();
@@ -12,6 +12,16 @@ export function AdminLayout() {
   const location = useLocation();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
+  const [collegeName, setCollegeName] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (user?.collegeId) {
+      api.get('/auth/colleges').then(({ data }) => {
+        const myCollege = data.find((c: any) => c.id === user.collegeId);
+        if (myCollege) setCollegeName(myCollege.name);
+      }).catch(() => {});
+    }
+  }, [user?.collegeId]);
 
   const handleLogout = async () => {
     await logout();
@@ -50,7 +60,7 @@ export function AdminLayout() {
             <div className="p-2 shrink-0 bg-surface-container-highest border border-outline-variant rounded-xl flex items-center justify-center">
               <Shield className="text-primary" size={24} />
             </div>
-            {!isCollapsed && <span className="font-headline-sm font-bold tracking-tight text-primary truncate">Admin Portal</span>}
+            {!isCollapsed && <span className="font-headline-sm font-bold tracking-tight text-primary truncate">{collegeName ? `${collegeName} Admin` : 'Admin Portal'}</span>}
           </div>
         </div>
 

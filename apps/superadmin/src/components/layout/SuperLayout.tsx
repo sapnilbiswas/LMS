@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import { api } from '../../api/axios';
 import { LogOut, LayoutDashboard, Building2, Globe, ShieldAlert, Users, Trophy, Code2, Sun, Moon, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export function SuperLayout() {
@@ -9,6 +10,16 @@ export function SuperLayout() {
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [collegeName, setCollegeName] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (user?.collegeId) {
+      api.get('/auth/colleges').then(({ data }) => {
+        const myCollege = data.find((c: any) => c.id === user.collegeId);
+        if (myCollege) setCollegeName(myCollege.name);
+      }).catch(() => {});
+    }
+  }, [user?.collegeId]);
 
   const handleLogout = async () => {
     await logout();
@@ -35,7 +46,7 @@ export function SuperLayout() {
             <div className="p-2 shrink-0 bg-surface-container-highest border border-outline-variant rounded-xl flex items-center justify-center">
               <ShieldAlert className="text-primary" size={24} />
             </div>
-            {!isCollapsed && <span className="font-headline-sm font-bold tracking-tight text-primary truncate">SuperAdmin</span>}
+            {!isCollapsed && <span className="font-headline-sm font-bold tracking-tight text-primary truncate">{collegeName ? `${collegeName} SuperAdmin` : 'SuperAdmin'}</span>}
           </div>
         </div>
 
