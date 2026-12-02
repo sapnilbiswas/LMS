@@ -3,6 +3,32 @@ import { s3, getBucketName } from '../config/s3';
 import { PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import crypto from 'crypto';
 
+const S3_BATCH_CONCURRENCY = 10;
+
+/**
+ * Runs async work across items with bounded concurrency to avoid sequential
+ * network waterfalls while preventing socket exhaustion on large testcase sets.
+ */
+async function mapWithConcurrency<T, R>(
+  items: T[],
+  concurrency: number,
+  fn: (item: T, index: number) => Promise<R>
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let nextIndex = 0;
+
+  async function worker() {
+    while (nextIndex < items.length) {
+      const idx = nextIndex++;
+      results[idx] = await fn(items[idx], idx);
+    }
+  }
+
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, () => worker());
+  await Promise.all(workers);
+  return results;
+}
+
 export class ProblemService {
   static async createProblem(prisma: any, createdById: string, collegeId: string | null, data: {
     title: string;
@@ -86,17 +112,22 @@ export class ProblemService {
 
     const bucket = getBucketName();
     if (problem.testcases && problem.testcases.length > 0) {
-      for (const tc of problem.testcases) {
+      await mapWithConcurrency(problem.testcases, S3_BATCH_CONCURRENCY, async (tc: any) => {
         try {
-          const inRes = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: tc.inputKey }));
-          (tc as any).input = await inRes.Body?.transformToString();
-          
-          const outRes = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: tc.outputKey }));
-          (tc as any).output = await outRes.Body?.transformToString();
+          const [inRes, outRes] = await Promise.all([
+            s3.send(new GetObjectCommand({ Bucket: bucket, Key: tc.inputKey })),
+            s3.send(new GetObjectCommand({ Bucket: bucket, Key: tc.outputKey })),
+          ]);
+          const [input, output] = await Promise.all([
+            inRes.Body?.transformToString(),
+            outRes.Body?.transformToString(),
+          ]);
+          tc.input = input;
+          tc.output = output;
         } catch (err) {
           console.error(`Failed to fetch testcase ${tc.id} from S3`, err);
         }
-      }
+      });
     }
 
     return problem;
@@ -126,39 +157,32 @@ export class ProblemService {
     // 2. Delete existing testcases in DB
     await prisma.testcase.deleteMany({ where: { problemId } });
 
-    // 3. Upload new cases to S3 and insert to DB
+    // 3. Upload new cases to S3 concurrently and batch-insert rows to DB
+    if (cases.length === 0) return 0;
+
     const bucket = getBucketName();
-    let ordering = 1;
-    
-    for (const tc of cases) {
+    const testcaseRows = await mapWithConcurrency(cases, S3_BATCH_CONCURRENCY, async (tc, idx) => {
+      const ordering = idx + 1;
       const inputKey = `problems/${problemId}/testcases/${ordering}_in.txt`;
       const outputKey = `problems/${problemId}/testcases/${ordering}_out.txt`;
-      
-      await s3.send(new PutObjectCommand({
-        Bucket: bucket,
-        Key: inputKey,
-        Body: tc.input
-      }));
 
-      await s3.send(new PutObjectCommand({
-        Bucket: bucket,
-        Key: outputKey,
-        Body: tc.output
-      }));
+      await Promise.all([
+        s3.send(new PutObjectCommand({ Bucket: bucket, Key: inputKey, Body: tc.input })),
+        s3.send(new PutObjectCommand({ Bucket: bucket, Key: outputKey, Body: tc.output })),
+      ]);
 
-      await prisma.testcase.create({
-        data: {
-          problemId,
-          inputKey,
-          outputKey,
-          isSample: tc.isSample || false,
-          ordering
-        }
-      });
-      ordering++;
-    }
+      return {
+        problemId,
+        inputKey,
+        outputKey,
+        isSample: tc.isSample || false,
+        ordering,
+      };
+    });
 
-    return ordering - 1; // count
+    await prisma.testcase.createMany({ data: testcaseRows });
+
+    return testcaseRows.length;
   }
 
   static async validateProblem(prisma: any, id: string) {
