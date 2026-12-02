@@ -30,21 +30,30 @@ export class ProctorController {
         }
       });
 
-      // Apply penalties for major violations
+      // Apply penalties atomically for major violations to prevent lost updates
       let updatedReg = reg;
       if (data.type === 'TAB_BLUR' || data.type === 'FULLSCREEN_EXIT') {
-        const newViolations = reg.proctorViolations + 1;
-        const isTerminated = newViolations >= 3;
-        
         updatedReg = await req.prisma.contestRegistration.update({
           where: { contestId_userId: { contestId, userId } },
           data: {
-            proctorViolations: newViolations,
-            timePenaltySeconds: reg.timePenaltySeconds + 600, // 10 minutes
-            scorePenalty: reg.scorePenalty + 15,
-            isTerminated
+            proctorViolations: { increment: 1 },
+            timePenaltySeconds: { increment: 600 }, // 10 minutes
+            scorePenalty: { increment: 15 },
           }
         });
+
+        if (updatedReg.proctorViolations >= 3 && !updatedReg.isTerminated) {
+          await req.prisma.contestRegistration.updateMany({
+            where: {
+              contestId,
+              userId,
+              proctorViolations: { gte: 3 },
+              isTerminated: false,
+            },
+            data: { isTerminated: true },
+          });
+          updatedReg = { ...updatedReg, isTerminated: true };
+        }
       }
 
       res.status(201).json({ event, registration: updatedReg });
@@ -60,6 +69,7 @@ export class ProctorController {
     try {
       const contestId = req.params.id;
       const userId = req.query.userId as string;
+      const limit = Math.max(1, Math.min(500, parseInt(req.query.limit as string, 10) || 200));
       
       const where: any = { contestId };
       if (userId) where.userId = userId;
@@ -67,6 +77,7 @@ export class ProctorController {
       const events = await req.prisma.proctorEvent.findMany({
         where,
         orderBy: { createdAt: 'desc' },
+        take: limit,
         include: {
           user: { select: { name: true, email: true } }
         }
@@ -83,10 +94,14 @@ export class ProctorController {
       const contestId = req.params.id;
       const userId = req.user!.id;
 
-      await req.prisma.contestRegistration.update({
-        where: { contestId_userId: { contestId, userId } },
+      const result = await req.prisma.contestRegistration.updateMany({
+        where: { contestId, userId },
         data: { lastHeartbeatAt: new Date() }
       });
+
+      if (result.count === 0) {
+        return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Contest registration not found' } });
+      }
 
       res.json({ success: true });
     } catch (err: any) {
